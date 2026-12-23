@@ -117,7 +117,7 @@ const CHARS = [
   },
   /* ---------------------------------------------------------------- ANIL */
   {
-    id: 'anil', name: 'ANIL', full: 'ANIL', nick: 'FIRTINA', cm: 178, kg: 92, build: 'GÖBEKLİ AMA KUVVETLİ',
+    id: 'anil', name: 'ANIL', full: 'ANIL', nick: 'FIRTINA', cm: 178, kg: 78, build: 'GÖBEKLİ AMA KUVVETLİ',
     about: 'Trabzonlu. Hamsisi taze, yumruğu daha taze.',
     body: BODY({ sh: 13.6, chest: 12.6, waist: 11.2, hip: 10.2, belly: 3.2, delt: 6, rArm: 5.2, rElb: 3.9, rFore: 4.6, rWri: 3, rThi: 8.3, rKnee: 5.4, rCalf: 6, rAnk: 3.2, neck: 4.9, fist: 1.14, head: 1.09, def: .4 }),
     outfit: { sleeve: .66, slvW: 1.42, shortLen: .72, sock: .8, shoe: 'krampon', hem: -.16 },
@@ -234,7 +234,7 @@ const CHARS = [
   },
   /* ---------------------------------------------------------------- SEZER */
   {
-    id: 'sezer', name: 'SEZER', full: 'SEZER', nick: 'KOLSUZ KAHRAMAN', cm: 181, kg: 86, build: 'HAFİF GÖBEKLİ',
+    id: 'sezer', name: 'SEZER', full: 'SEZER', nick: 'KOLSUZ KAHRAMAN', cm: 181, kg: 79, build: 'HAFİF GÖBEKLİ',
     about: 'Elini veren kolunu kaptırır. O kolunu fırlatır.',
     body: BODY({ sh: 12.2, chest: 11.4, waist: 10.4, hip: 9.8, belly: 3.3, delt: 5.1, rArm: 4.3, rElb: 3.4, rFore: 3.8, rWri: 2.7, rThi: 7.8, rKnee: 5.1, rCalf: 5.3, neck: 4.3, fist: 1.08, head: 1.05, def: 0 }),
     outfit: { sleeve: .6, slvW: 1.5, legW: 1.12, cuff: 1.35, shoe: 'terlik', hem: -.15 },

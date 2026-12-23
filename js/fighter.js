@@ -3,17 +3,20 @@
 
 // wf/wb: yürüme, jx: zıplama ileri hızı, atk/def: çarpanlar
 const STATS = {
-  mete: { wf: 4.5, wb: 3.6, jx: 6.8, atk: 1.07, def: 1.06, bob: [.115, .8], bars: [7, 7, 7], flip: 1 },
-  omar: { wf: 4, wb: 3.2, jx: 6.1, atk: 1.1, def: 1.08, bob: [.1, 1], bars: [8, 5, 8] },
-  anil: { wf: 4.4, wb: 3.4, jx: 6.4, atk: .96, def: .97, bob: [.17, 1], bars: [6, 7, 6] },
-  bora: { wf: 4.7, wb: 4.1, jx: 7.2, atk: .98, def: .92, bob: [.09, .7], bars: [6, 9, 5] },
-  ilker: { wf: 3.6, wb: 2.8, jx: 5.6, atk: 1.04, def: 1.05, bob: [.085, .8], bars: [10, 3, 10] },
-  ugur: { wf: 4.1, wb: 3.3, jx: 6.3, atk: .91, def: .95, bob: [.1, .4], bars: [7, 6, 8] },
-  sezer: { wf: 4.3, wb: 3.6, jx: 6.6, atk: 1.12, def: 1.1, bob: [.095, .9], bars: [6, 6, 7] },
+  mete: { wf: 4.5, wb: 3.6, jx: 6.8, atk: 1.05, def: 1.05, bob: [.115, .8], bars: [7, 7, 7], flip: 1 },
+  omar: { wf: 3.6, wb: 2.8, jx: 5.6, atk: 1.17, def: 1.12, bob: [.1, 1], bars: [9, 4, 8] },
+  anil: { wf: 4.8, wb: 3.8, jx: 6.9, atk: .97, def: .97, bob: [.17, 1], bars: [6, 8, 6] },
+  bora: { wf: 5, wb: 4.3, jx: 7.5, atk: .96, def: .9, bob: [.09, .7], bars: [6, 10, 5] },
+  ilker: { wf: 3.1, wb: 2.4, jx: 5, atk: 1.16, def: 1.14, bob: [.085, .8], bars: [10, 2, 10] },
+  ugur: { wf: 4.2, wb: 3.4, jx: 6.4, atk: .91, def: .95, bob: [.1, .4], bars: [7, 6, 8] },
+  sezer: { wf: 4.7, wb: 3.9, jx: 6.9, atk: 1.12, def: 1.1, bob: [.095, .9], bars: [6, 8, 6] },
 };
-// enerji: boy ve kilo depoyu büyütür, kilo arttıkça dolması yavaşlar
-const enMaxOf = ch => Math.round(100 + (ch.cm - 180) + (ch.kg - 88) * .8);
-const enRegOf = ch => .5 * Math.pow(88 / ch.kg, .7);
+// boya göre kilo (kg / m²): düşükse ince ve atletik, yüksekse güçlü ama hantal
+const bulk = ch => ch.kg / (ch.cm / 100) ** 2;
+const enMaxOf = ch => Math.round(clamp(100 + (25 - bulk(ch)) * 4, 60, 125));   // ince olanın deposu büyük
+const enRegOf = ch => .5 * Math.pow(25 / bulk(ch), 1.3);                        // ve daha çabuk dolar
+const heavyLag = ch => clamp(Math.round((bulk(ch) - 27) / 2.5), 0, 4);          // sert vuruştan sonra geç toparlanma (kare)
+const jumpOf = ch => JUMP_V - clamp((bulk(ch) - 27) * .2, 0, 2);                // ağır olan daha alçak zıplar
 const EN = { light: 6, heavy: 14, special: 22, throw: 14, wait: 26 };
 const GRAV = .98, JUMP_V = 21;
 const BTN = [['su', B_SU], ['sp', B_SP], ['hp', B_HP], ['hk', B_HK], ['lp', B_LP], ['lk', B_LK]];
@@ -26,7 +29,7 @@ class Fighter extends Actor {
     this.W = W; this.side = side; this.palIdx = pal; this.S = STATS[ch.id]; this.mvs = MOVES[ch.id];
     this.H = ch.cm * PPC; this.half = (ch.body.waist * .8 + 6.5) * this.U * .92;
     this.hpMax = 1000; this.hp = this.lag = 1000; this.meter = 0; this.wins = 0; this.score = 0;
-    this.enMax = this.en = enMaxOf(ch); this.enReg = enRegOf(ch); this.enT = 0;
+    this.enMax = this.en = enMaxOf(ch); this.enReg = enRegOf(ch); this.enT = 0; this.hv = heavyLag(ch); this.jv = jumpOf(ch);
     this.floorY = FLOOR + 6; this.inp = { f: 0, b: 0, u: 0, d: 0, g: 0 };
     this.spin = 0;
   }
@@ -248,7 +251,7 @@ class Fighter extends Actor {
         if (i.f || i.b) { this.vx = (i.f ? this.S.wf : -this.S.wb) * this.dir; this.walk(i.f ? 1 : -1); } else this.breathe();
         break;
       }
-      case 'pre': this.use('squat', .55); if (this.st >= 4) { this.go('air'); this.h = 1; this.vy = JUMP_V; this.vx = this.jd * this.S.jx * this.dir; Audio2.sfx('jump'); FX.dust(this.x, FLOOR + 4, 4); } break;
+      case 'pre': this.use('squat', .55); if (this.st >= 4) { this.go('air'); this.h = 1; this.vy = this.jv; this.vx = this.jd * this.S.jx * this.dir; Audio2.sfx('jump'); FX.dust(this.x, FLOOR + 4, 4); } break;
       case 'air':
         if (live && this.act('a')) break;
         if (this.S.flip && this.jd) { const u = clamp((JUMP_V - this.vy) / (JUMP_V * 2), 0, 1); this.use('jtuck', .4); this.tp = Object.assign({}, this.tp, { rot: easeIO(clamp((u - .12) / .76, 0, 1)) * 360 * this.jd }); this.p.rot = this.tp.rot; } else this.use(this.vy > 7 ? 'jup' : this.vy > -9 ? 'jtuck' : 'jdown', .25);
@@ -299,7 +302,7 @@ class Fighter extends Actor {
     this.tp = t; this.tk = .5;
   }
   stepAttack() {
-    const m = this.mv, t = this.st, tot = m.su + m.ac + m.rc, i = this.inp;
+    const m = this.mv, t = this.st, tot = m.su + m.ac + m.rc + (m.light || m.air ? 0 : this.hv), i = this.inp;
     if (!m.air) this.vx = m.cr || !(i.f || i.b) ? 0 : (i.f ? this.S.wf : -this.S.wb) * (m.kick ? .5 : .75) * this.dir;
     if (t <= m.su * .6) this.use(m.w, .5); else if (t <= m.su + m.ac + Math.min(5, m.rc * .3)) this.use(m.h, .72); else if (m.air) this.use(m.h, .3); else { this.use(m.cr ? 'crouch' : null, .27); }
     if (this.p.rot && m.air) this.p.rot = 0;
