@@ -4,8 +4,8 @@
 // wf/wb: yürüme, jx: zıplama ileri hızı, def: savunma çarpanı, bars: hız ve savunma göstergesi (güç ve enerji boy-kilodan hesaplanır)
 const STATS = {
   mete: { wf: 4.5, wb: 3.6, jx: 6.8, def: 1.06, bob: [.115, .8], bars: [7, 7], flip: 1 },
-  omar: { wf: 3.6, wb: 2.8, jx: 5.6, def: 1.14, bob: [.1, 1], bars: [4, 8] },
-  anil: { wf: 4.8, wb: 3.8, jx: 6.9, def: 1, bob: [.17, 1], bars: [8, 6] },
+  omar: { wf: 4.1, wb: 3.3, jx: 6.2, def: 1.17, bob: [.1, 1], bars: [6, 8] },
+  anil: { wf: 4.8, wb: 3.8, jx: 6.9, def: .98, bob: [.17, 1], bars: [8, 6] },
   bora: { wf: 5, wb: 4.3, jx: 7.5, def: .9, bob: [.09, .7], bars: [10, 5] },
   ilker: { wf: 3.1, wb: 2.4, jx: 5, def: 1.14, bob: [.085, .8], bars: [2, 10] },
   ugur: { wf: 4.2, wb: 3.4, jx: 6.4, def: .88, bob: [.1, .4], bars: [6, 5] },

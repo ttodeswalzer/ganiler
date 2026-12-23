@@ -83,7 +83,7 @@ const CHARS = [
   },
   /* ---------------------------------------------------------------- OMAR */
   {
-    id: 'omar', name: 'OMAR', full: 'OMAR', nick: 'MAKARACI', cm: 187, kg: 104, build: 'İRİ YARI',
+    id: 'omar', name: 'OMAR', full: 'OMAR', nick: 'MAKARACI', cm: 187, kg: 92, build: 'İRİ YARI',
     about: 'Şakası ağırdır. Makarası daha da ağır.',
     body: BODY({ sh: 14.8, chest: 13.8, waist: 12.4, hip: 11.2, belly: 1.4, delt: 6.5, rArm: 5.4, rElb: 4.1, rFore: 4.8, rWri: 3.2, rThi: 8.4, rKnee: 5.5, rCalf: 5.9, rAnk: 3.4, neck: 5.2, fist: 1.2, head: 1.05, def: .25 }),
     outfit: { sleeve: .64, slvW: 1.5, shortLen: .84, sock: .34, shoe: 'sneaker', hem: -.2 },
