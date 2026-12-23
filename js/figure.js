@@ -93,6 +93,20 @@ function limbPath(L, r0, r1, bt, bb, pt = .38, pb = .45) {
   p.closePath();
   return { path: p, L, r: Math.max(r0, r1), m: Math.max(r0, r1, bt, bb) };
 }
+// bol paça: dizden aşağı genişler, düz kesimle ayakkabının üstüne düşer (-y ön, +y arka)
+function wideLeg(L, r0, w, drop) {
+  const p = new Path2D(), a = L + drop, b = L + drop + 1.1;
+  p.moveTo(0, -r0);
+  p.bezierCurveTo(L * .3, -r0 * 1.04, L * .62, -w * .86, a - 3.4, -w * .97);
+  p.quadraticCurveTo(a - .4, -w * 1.04, a, -w * .84);
+  p.quadraticCurveTo(a - .9, -w * .2, b - .5, w * .3);
+  p.quadraticCurveTo(b + .5, w * .7, b, w * .92);
+  p.quadraticCurveTo(b - .6, w * 1.12, b - 3.4, w * 1.04);
+  p.bezierCurveTo(L * .7, w * 1.04, L * .34, r0 * 1.22, 0, r0);
+  p.arc(0, 0, r0, Math.PI / 2, -Math.PI / 2);
+  p.closePath();
+  return { path: p, L, r: Math.max(r0, w), m: Math.max(r0 * 1.22, w * 1.14, drop + 2), cloth: 1 };
+}
 const limbPathC = (...a) => Object.assign(limbPath(...a), { cloth: 1 });
 function toBone(c, part, a, b) {
   const dx = b[0] - a[0], dy = b[1] - a[1], ang = Math.atan2(dy, dx), L = Math.hypot(dx, dy);
@@ -232,6 +246,7 @@ function buildParts(ch) {
   const w = o.legW || 1.08;
   P.pth = limbPathC(B.legU, B.rThi * w, B.rKnee * w * 1.08, B.rThi * w * 1.04, B.rThi * w, .4, .4);
   P.psh = limbPathC(B.legL + (o.cuffDrop || 0), B.rKnee * w * 1.08, B.rAnk * (o.cuff || 1.5), B.rCalf * w * .98, B.rCalf * w * 1.2, .3, .25);
+  if (o.wide) P.psh = wideLeg(B.legL, B.rKnee * w * 1.08, o.wide, 2.3);
   if (o.shortLen) P.shorts = limbPathC(B.legU * o.shortLen, B.rThi * 1.14, B.rThi * 1.24, B.rThi * 1.2, B.rThi * 1.24, .5, .5);
   if (o.sleeve) P.slv = limbPathC(B.armU * o.sleeve, B.delt * 1.07, B.rArm * (o.slvW || 1.3), B.delt * 1.12, B.rArm * 1.3, .5, .5);
 }
@@ -306,6 +321,13 @@ function drawLeg(c, A, near) {
     paintPart(c, P.pth, H, K, t, (k, L) => { ch.legArt && ch.legArt(k, 'th', L, t, pal, far, A); }, key);
     paintPart(c, P.psh, K, F, t, (k, L) => {
       ch.legArt && ch.legArt(k, 'sh', L, t, pal, far, A);
+      if (o.wide) {                                       // paça dikişi ve bol kumaş kıvrımları
+        const W = o.wide; k.lineCap = 'round'; k.strokeStyle = t.s; k.lineWidth = .7;
+        k.beginPath(); k.moveTo(L + .5, -W); k.quadraticCurveTo(L - .4, -W * .2, L + 1.5, W * 1.1); k.stroke();
+        k.strokeStyle = t.l; k.lineWidth = .75; k.globalAlpha = .75; k.beginPath();
+        k.moveTo(L - 3.2, -W * .95); k.quadraticCurveTo(L - 5.4, -W * .4, L - 4.4, W * .15); k.moveTo(L - 6.6, W * 1.02); k.quadraticCurveTo(L - 8, W * .5, L - 6.2, W * .1);
+        k.moveTo(L - 10.5, -W * .85); k.quadraticCurveTo(L - 11.6, -W * .35, L - 10.2, 0); k.stroke(); k.globalAlpha = 1;
+      }
       k.strokeStyle = t.l; k.lineWidth = .5; k.globalAlpha = .6;
       k.beginPath(); k.moveTo(1, -B.rKnee * .9); k.quadraticCurveTo(3, 0, 1.4, B.rKnee * .8); k.moveTo(3.4, -B.rKnee * .9); k.quadraticCurveTo(5, -.8, 3.6, B.rKnee * .4); k.stroke(); k.globalAlpha = 1;
     }, key);

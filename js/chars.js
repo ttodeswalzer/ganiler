@@ -146,7 +146,7 @@ const CHARS = [
     id: 'bora', normals: { s_lp: { h: 'lpHb', dmg: 46, kb: 5.8 }, s_hp: { dmg: 100 } }, name: 'BORA', full: 'BORA', nick: 'MÜHENDİS', cm: 192, kg: 74, build: 'TEL GİBİ',
     about: 'Gündüz statik hesap, gece death metal.',
     body: BODY({ torso: 29, legU: 24.4, legL: 23, armU: 17.4, armL: 16, sh: 10.4, chest: 8.8, waist: 6.7, hip: 7, delt: 4, rArm: 3.1, rElb: 2.6, rFore: 2.9, rWri: 2, rThi: 5.2, rKnee: 3.7, rCalf: 3.8, rAnk: 2.4, neck: 3.2, fist: .96, head: .95, def: 0 }),
-    outfit: { sleeve: .62, slvW: 1.75, legW: 1.06, cuff: 1.45, shoe: 'sneaker', hem: -.2 },
+    outfit: { sleeve: .62, slvW: 1.75, legW: 1.46, wide: 7.6, shoe: 'sneaker', hem: -.2 },
     pals: [
       { skin: '#ecc3a4', hair: '#73431f', shirt: '#1b1b22', art: '#e2cf9a', pants: '#7d9bc0', shoe: ['#22222a', '#f2f2f2'], cord: '#c43a3a' },
       { skin: '#ecc3a4', hair: '#73431f', shirt: '#5c1420', art: '#f0e6d0', pants: '#33343f', shoe: ['#8a2a2a', '#f2f2f2'], cord: '#3a76c4' },
@@ -239,8 +239,8 @@ const CHARS = [
     body: BODY({ sh: 12.2, chest: 11.4, waist: 10.4, hip: 9.8, belly: 3.3, delt: 5.1, rArm: 4.3, rElb: 3.4, rFore: 3.8, rWri: 2.7, rThi: 7.8, rKnee: 5.1, rCalf: 5.3, neck: 4.3, fist: 1.08, head: 1.05, def: 0 }),
     outfit: { sleeve: .6, slvW: 1.5, legW: 1.12, cuff: 1.35, shoe: 'terlik', hem: -.15 },
     pals: [
-      { skin: '#e6b08b', hair: '#1d161c', shirt: '#4c9f45', trim: '#f6c935', pants: '#232b48', stripe: '#f4f4f6', shoe: ['#2a62b8', '#ffffff', '#f1f1f3'] },
-      { skin: '#e6b08b', hair: '#1d161c', shirt: '#e8792b', trim: '#ffffff', pants: '#1f1f27', stripe: '#e8792b', shoe: ['#222229', '#ffffff', '#f1f1f3'] },
+      { skin: '#e6b08b', hair: '#1d161c', shirt: '#1e1e25', trim: '#c4c8d4', pants: '#17171d', stripe: '#8b8f9e', shoe: ['#1b1b22', '#c4c8d4', '#2e2e38'] },
+      { skin: '#e6b08b', hair: '#1d161c', shirt: '#34353f', trim: '#e0303c', pants: '#17171d', stripe: '#e0303c', shoe: ['#1b1b22', '#e0303c', '#2e2e38'] },
     ],
     chains: [{ id: 'b', at: [-26, 0], n: 5, seg: 17.5, dx: -3.6 }, { id: 'f', at: [43, 4], n: 3, seg: 16, dx: -.5 }, { id: 'n', at: [-20, 14], n: 4, seg: 17, dx: -1.4 }],
     idle: { lean: 1, bend: 3, nhx: 2, nhy: 24, fhx: 25, fhy: 13, nt: 'fist', ft: 'grab' },
