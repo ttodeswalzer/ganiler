@@ -31,10 +31,13 @@ Haritalar: Kadıköy, Grange Bar, Modsan Sanayi Sitesi.
 | Hafif / sert tekme | F / G | Num 1 / 2 ya da K / L |
 | Özel | Y | Num 6 ya da P |
 | Süper | H | Num 3 ya da Ş |
+| Blok | Boşluk | Num 0 ya da J |
 
 - İkinci özel: aşağı + özel
-- Savunma: geri yönü basılı tut
-- Fırlatma: yakındayken ileri ya da geri + sert yumruk
+- Blok tuşu her yükseklikteki vuruşu tutar. Geri yönü basılı tutmak da savunur, ama alçak vuruşlara karşı eğilmek gerekir
+- Fırlatma: yakındayken blok + sert yumruk
+- Yürürken yumruk ve tekme atılabilir
+- Enerji: vuruş, özel güç ve blok enerji harcar, bekleyince dolar. Depo boy ve kiloya göre büyür, ağır dövüşçüde daha yavaş dolar. Enerji blokta biterse savunma kırılır
 - Süper, alttaki çubuk dolunca çıkar
 
 Tuşlar Ayarlar menüsünden değiştirilebilir. Telefonda ekran tuşları çıkar.

@@ -143,7 +143,7 @@ const CHARS = [
   },
   /* ---------------------------------------------------------------- BORA */
   {
-    id: 'bora', name: 'BORA', full: 'BORA', nick: 'MÜHENDİS', cm: 192, kg: 74, build: 'TEL GİBİ',
+    id: 'bora', normals: { s_lp: { h: 'lpHb', dmg: 46, kb: 5.8 }, s_hp: { dmg: 100 } }, name: 'BORA', full: 'BORA', nick: 'MÜHENDİS', cm: 192, kg: 74, build: 'TEL GİBİ',
     about: 'Gündüz statik hesap, gece death metal.',
     body: BODY({ torso: 29, legU: 24.4, legL: 23, armU: 17.4, armL: 16, sh: 10.4, chest: 8.8, waist: 6.7, hip: 7, delt: 4, rArm: 3.1, rElb: 2.6, rFore: 2.9, rWri: 2, rThi: 5.2, rKnee: 3.7, rCalf: 3.8, rAnk: 2.4, neck: 3.2, fist: .96, head: .95, def: 0 }),
     outfit: { sleeve: .62, slvW: 1.75, legW: 1.06, cuff: 1.45, shoe: 'sneaker', hem: -.2 },

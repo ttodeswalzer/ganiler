@@ -182,6 +182,7 @@ class AI {
     if (o.h > 70 && o.vy < 3 && d < 200 && o.s !== 'fall' && this.aaK !== W.t - o.st) { this.aaK = W.t - o.st; if (R() < lerp(.08, .85, L)) { const a = this.r.aa; this.push(a ? 'D' : 'D', 1).push(a ? 'D+sp' : 'D+hp', 2); return 0; } }
     if (--this.wait > 0) return this.idleMove(d, o);
     this.wait = Math.round(lerp(30, 7, L) * rnd(.6, 1.4));
+    if (m.en < EN.special && R() < lerp(.25, .75, L)) { if (d < 230) this.go('B', irnd(12, 26)); else this.wait = irnd(10, 24); return 0; }   // yorulunca soluklanır
     this.think(m, o, d);
     return 0;
   }
@@ -219,7 +220,7 @@ class AI {
     } else {
       const k = R();
       if (k < .42) this.combo(m);
-      else if (k < .54 && d < reach + 18 && o.throwable()) this.push(R() < .5 ? 'F' : 'B', 1).push(R() < .5 ? 'F+hp' : 'B+hp', 2);
+      else if (k < .54 && d < reach + 18 && o.throwable()) this.push(R() < .5 ? 'bl+hp' : 'B+bl+hp', 2);
       else if (k < .66) this.push('D+hk', 2);
       else if (inr(r.near, .5)) this.push('D+sp', 2);
       else if (k < .76) this.push(pick(['hp', 'hk']), 2);

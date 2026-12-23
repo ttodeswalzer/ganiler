@@ -5,12 +5,16 @@
 const STATS = {
   mete: { wf: 4.5, wb: 3.6, jx: 6.8, atk: 1.07, def: 1.06, bob: [.115, .8], bars: [7, 7, 7], flip: 1 },
   omar: { wf: 4, wb: 3.2, jx: 6.1, atk: 1.1, def: 1.08, bob: [.1, 1], bars: [8, 5, 8] },
-  anil: { wf: 4.4, wb: 3.4, jx: 6.4, atk: .99, def: .99, bob: [.17, 1], bars: [7, 7, 7] },
-  bora: { wf: 4.7, wb: 4.1, jx: 7.2, atk: .93, def: .92, bob: [.09, .7], bars: [5, 9, 5] },
+  anil: { wf: 4.4, wb: 3.4, jx: 6.4, atk: .96, def: .97, bob: [.17, 1], bars: [6, 7, 6] },
+  bora: { wf: 4.7, wb: 4.1, jx: 7.2, atk: .98, def: .92, bob: [.09, .7], bars: [6, 9, 5] },
   ilker: { wf: 3.6, wb: 2.8, jx: 5.6, atk: 1.04, def: 1.05, bob: [.085, .8], bars: [10, 3, 10] },
   ugur: { wf: 4.1, wb: 3.3, jx: 6.3, atk: .91, def: .95, bob: [.1, .4], bars: [7, 6, 8] },
   sezer: { wf: 4.3, wb: 3.6, jx: 6.6, atk: 1.12, def: 1.1, bob: [.095, .9], bars: [6, 6, 7] },
 };
+// enerji: boy ve kilo depoyu büyütür, kilo arttıkça dolması yavaşlar
+const enMaxOf = ch => Math.round(100 + (ch.cm - 180) + (ch.kg - 88) * .8);
+const enRegOf = ch => .5 * Math.pow(88 / ch.kg, .7);
+const EN = { light: 6, heavy: 14, special: 22, throw: 14, wait: 26 };
 const GRAV = .98, JUMP_V = 21;
 const BTN = [['su', B_SU], ['sp', B_SP], ['hp', B_HP], ['hk', B_HK], ['lp', B_LP], ['lk', B_LK]];
 const _poseCache = {};
@@ -22,14 +26,15 @@ class Fighter extends Actor {
     this.W = W; this.side = side; this.palIdx = pal; this.S = STATS[ch.id]; this.mvs = MOVES[ch.id];
     this.H = ch.cm * PPC; this.half = (ch.body.waist * .8 + 6.5) * this.U * .92;
     this.hpMax = 1000; this.hp = this.lag = 1000; this.meter = 0; this.wins = 0; this.score = 0;
-    this.floorY = FLOOR + 6; this.inp = { f: 0, b: 0, u: 0, d: 0 };
+    this.enMax = this.en = enMaxOf(ch); this.enReg = enRegOf(ch); this.enT = 0;
+    this.floorY = FLOOR + 6; this.inp = { f: 0, b: 0, u: 0, d: 0, g: 0 };
     this.spin = 0;
   }
   get opp() { return this.W.f[1 - this.side]; }
   reset(x, dir) {
     this.x = x; this.h = 0; this.vx = this.vy = this.kb = 0; this.dir = dir; this.y = FLOOR;
     this.hp = this.lag = this.hpMax; this.stun = 0; this.combo = 0; this.comboDmg = 0; this.hs = 0; this.jug = 0; this.walkPh = 0;
-    this.hist = []; this.buf = {}; this.inv = 0; this.dead = false; this.flash = 0; this.lagT = 0;
+    this.hist = []; this.buf = {}; this.inv = 0; this.dead = false; this.flash = 0; this.lagT = 0; this.en = this.enMax; this.enT = this.enFl = 0; this.weak = 0;
     this.armGone = this.armsGone = 0; this.noNear = this.noFar = false; this.noInk = false; this.grav = 0;
     this.endMove(); this.go('idle');
     this.pose(this.poseOf(null), 1); this.p.rot = 0; this.resolve(); this.hair(true);
@@ -81,7 +86,7 @@ class Fighter extends Actor {
   /* ---- girdi ---- */
   feed(bits, press) {
     const R = this.dir > 0, i = this.inp;
-    i.f = bits & (R ? B_RT : B_LT) ? 1 : 0; i.b = bits & (R ? B_LT : B_RT) ? 1 : 0; i.u = bits & B_UP ? 1 : 0; i.d = bits & B_DN ? 1 : 0;
+    i.f = bits & (R ? B_RT : B_LT) ? 1 : 0; i.b = bits & (R ? B_LT : B_RT) ? 1 : 0; i.u = bits & B_UP ? 1 : 0; i.d = bits & B_DN ? 1 : 0; i.g = bits & B_BL ? 1 : 0;
     if (i.f && i.b) i.f = i.b = 0;
     const d = i.d ? (i.f ? 3 : i.b ? 1 : 2) : i.u ? (i.f ? 9 : i.b ? 7 : 8) : i.f ? 6 : i.b ? 4 : 5;
     const h = this.hist; if (!h.length || h[h.length - 1][0] !== d) { h.push([d, this.t]); if (h.length > 16) h.shift(); }
@@ -103,6 +108,10 @@ class Fighter extends Actor {
     for (const n of ['hp', 'hk', 'lp', 'lk']) if (b[n] > 0) return n;
     return null;
   }
+  /* ---- enerji ---- */
+  spend(v) { this.en = Math.max(0, this.en - v); this.enT = EN.wait; }
+  tired() { if (!(this.enFl > 0)) this.W.note(this.side, 'ENERJİ BİTTİ!'); this.enFl = 40; }
+  get guard() { return this.inp.g && this.h <= 0; }
   clearBuf() { this.buf = {}; }
   canSpecial(n) {
     const m = this.mvs[n]; if (!m) return false;
@@ -113,11 +122,15 @@ class Fighter extends Actor {
   }
   startSpecial(n) {
     this.endMove(); this.clearBuf(); this.hist.length = 0;
-    this.sp = this.mvs[n]; this.spN = n; this.spT = 0; this.conn = 0; this.hitIds = new Set(); this.go('special'); this.vx = 0; this.lt = 0;
-    if (n === 'su') { this.meter = 0; this.W.superFlash(this, this.sp.name); } else this.meter = Math.min(100, this.meter + 2);
+    this.sp = this.mvs[n]; this.spN = n; this.spT = 0; this.conn = 0; this.hitIds = new Set(); this.go('special'); this.vx = 0; this.lt = 0; this.weak = 0;
+    if (n === 'su') { this.meter = 0; this.W.superFlash(this, this.sp.name); } else this.spend(EN.special);
+    if (n !== 'su') this.meter = Math.min(100, this.meter + 2);
   }
   startNormal(n) {
     if (this.ch.id === 'sezer') { if (this.armsGone) n = n.replace('p', 'k'); else if (this.armGone && n.endsWith('hp')) n = n.replace('hp', 'lp'); }
+    // enerji yetmezse sert vuruş hafife döner, hafif vuruş zayıf çıkar
+    if (!NORMALS[n].light && !NORMALS[n].air && this.en < EN.heavy) { this.tired(); n = n.replace('_h', '_l'); }
+    const cost = n[2] === 'l' ? EN.light : EN.heavy; this.weak = this.en < cost ? 1 : 0; if (this.weak) this.tired(); this.spend(cost);
     const o = (this.ch.normals || {})[n];
     this.mv = o ? Object.assign({}, NORMALS[n], o) : NORMALS[n]; this.mvN = n; this.conn = 0; this.hitIds = new Set(); this.go('attack'); this.clearBuf();
     if (!this.mv.air) this.vx = 0;
@@ -129,7 +142,10 @@ class Fighter extends Actor {
     const w = this.want(); if (!w) return false;
     if (w === 'su' || w === 'sp1' || w === 'sp2') {
       if (ctx === 'a') return false;
-      if (this.canSpecial(w)) { this.startSpecial(w); return true; }
+      if (this.canSpecial(w)) {
+        if (w === 'su' || this.en >= EN.special) { this.startSpecial(w); return true; }
+        this.tired(); this.buf.sp = 0;
+      }
       if (ctx === 'c') return false;
       if (w !== 'su') { const f = ['hp', 'hk', 'lp', 'lk'].find(n => this.buf[n] > 0); if (f) { this.startNormal((this.inp.d ? 'c_' : 's_') + f); return true; } }
       return false;
@@ -137,18 +153,19 @@ class Fighter extends Actor {
     if (ctx === 'a') { this.startNormal('j_' + w); return true; }
     if (ctx === 'c') { if (NORMALS['s_' + w].light && this.mv.light) { this.startNormal((this.inp.d ? 'c_' : 's_') + w); return true; } return false; }
     const o = this.opp, near = Math.abs(o.x - this.x) < this.half + o.half + 20;
-    if (w === 'hp' && !this.inp.d && (this.inp.f || this.inp.b) && near && o.throwable() && !this.noNear && !this.noFar) { this.startThrow(this.inp.b); return true; }
+    if (w === 'hp' && !this.inp.d && this.inp.g && near && o.throwable() && !this.noNear && !this.noFar) { this.startThrow(this.inp.b); return true; }
     this.startNormal((this.inp.d ? 'c_' : 's_') + w); return true;
   }
   startThrow(back) {
-    const o = this.opp; this.endMove(); this.clearBuf(); this.go('throw'); this.thB = back; this.vx = 0;
+    const o = this.opp; this.endMove(); this.clearBuf(); this.go('throw'); this.thB = back; this.vx = 0; this.spend(EN.throw);
     o.endMove(); o.go('held'); o.vx = o.kb = 0; o.h = 0; o.dir = -this.dir; Audio2.sfx('grab');
   }
 
   /* ---- isabet alma ---- */
   blocking(b) {
-    if (!this.inp.b || this.h > 0) return false;
+    if (!(this.inp.b || this.inp.g) || this.h > 0) return false;
     if (!(this.s === 'idle' || this.s === 'crouch' || this.s === 'block')) return false;
+    if (this.inp.g) return true;                          // blok tuşu her yüksekliği tutar
     if (b.lvl === 'l' && !this.inp.d) return false;
     if (b.lvl === 'h' && this.inp.d) return false;
     return true;
@@ -162,7 +179,12 @@ class Fighter extends Actor {
       this.hp = Math.max(0, this.hp - chip); this.go('block'); this.bs = b.bs || 14; this.kb = k * (b.kb || 6) * 1.05; this.vx = 0;
       FX.spark(at[0], at[1], 'block', heavy ? 1.1 : .8); Audio2.sfx('block'); this.hs = att.hs = src === 'melee' ? (heavy ? 9 : 6) : 4; if (src !== 'melee') att.hs = 0;
       att.gain(b.mg === 0 ? 0 : 2); this.gain(2);
+      this.spend(clamp(b.dmg * .13, 4, 16));
       if (this.hp <= 0) this.ko(k, b);
+      else if (this.en <= 0) {                              // enerji biterse savunma dağılır
+        this.en = this.enMax * .35; this.go('dizzy'); this.dz = 62; this.stun = 0; this.mash = 0;
+        W.note(att.side, 'BLOK KIRILDI!'); Audio2.sfx('dizzy'); FX.spark(at[0], at[1], 'heavy', 1.3); W.shake(9, 14);
+      }
       return 'block';
     }
     if (this.armor > 0 && this.s === 'special' && !b.su && src === 'melee') {   // zırh: darbeyi yarım yutar
@@ -172,7 +194,7 @@ class Fighter extends Actor {
     const inCombo = this.s === 'hit' || this.s === 'fall' || this.s === 'laugh';
     att.comboN = inCombo ? (att.comboN || 0) + 1 : 1;
     const n = att.comboN, sc = b.su ? Math.max(.62, 1 - (n - 1) * .055) : Math.max(.3, 1 - (n - 1) * .13);
-    let dmg = b.dmg * att.S.atk / this.S.def * sc * (counter ? 1.2 : 1) * (W.dmgMul ? W.dmgMul[att.side] : 1);
+    let dmg = b.dmg * att.S.atk / this.S.def * sc * (att.weak && src === 'melee' ? .65 : 1) * (counter ? 1.2 : 1) * (W.dmgMul ? W.dmgMul[att.side] : 1);
     dmg = Math.max(1, Math.round(dmg)); this.hp = Math.max(0, this.hp - dmg); this.lagT = 40;
     att.comboD = n === 1 ? dmg : (att.comboD || 0) + dmg; att.comboT = 70; if (n > (att.maxCombo || 0)) att.maxCombo = n;
     att.score += Math.round(dmg / 10) * 100 + (n > 1 ? n * 100 : 0);
@@ -205,6 +227,8 @@ class Fighter extends Actor {
     if (this.comboT > 0 && --this.comboT === 0) this.comboN = 0;
     if (this.lagT > 0) this.lagT--; else if (this.lag > this.hp) this.lag = Math.max(this.hp, this.lag - 9);
     this.stun = Math.max(0, this.stun - .085);
+    if (this.enFl > 0) this.enFl--;
+    if (this.enT > 0) this.enT--; else if (this.s !== 'attack' && this.s !== 'special' && this.s !== 'block') this.en = Math.min(this.enMax, this.en + this.enReg * (this.inp.g ? .4 : 1));
     if (this.hs > 0) { this.hs--; return; }
     this.st++; this.t++; if (--this.blink < -5) this.blink = irnd(70, 240);
     this.hb = null; this.use(null, .22);
@@ -216,6 +240,7 @@ class Fighter extends Actor {
         if (!live) { this.s = 'idle'; break; }
         if (this.stun >= 62) { this.go('dizzy'); this.stun = 0; this.dz = 130; Audio2.sfx('dizzy'); break; }
         if (this.act('n')) break;
+        if (i.g) { if (i.d) { this.s = 'crouch'; this.use('cblock', .5); } else { this.s = 'idle'; this.use('block', .5); } break; }
         if (i.u) { this.go('pre'); this.jd = i.f ? 1 : i.b ? -1 : 0; break; }
         if (i.d) { this.s = 'crouch'; const g = i.b && this.threat(); this.use(g ? 'cblock' : 'crouch', .42); break; }
         this.s = 'idle';
@@ -263,6 +288,8 @@ class Fighter extends Actor {
     if (this.hp < 250) { t.lean += 7; t.head += 8; t.py -= 1.5; t.ex = this.t % 90 < 45 ? 'grit' : t.ex; }
     this.tp = t; this.tk = .25;
   }
+  // yürürken yumruk: üst gövde vuruşta, bacaklar adımda
+  stride(d) { const p = this.tp; this.walk(d); const w = this.tp; this.tp = Object.assign({}, p); for (const k of ['nfx', 'nfy', 'nfa', 'ffx', 'ffy', 'ffa']) this.tp[k] = w[k]; this.tk = .6; }
   walk(d) {
     const sp = Math.abs(this.vx) / this.U, SL = 19; this.walkPh = (this.walkPh + d * sp * .6 / SL + 1) % 1;
     const F = ph => { ph = (ph % 1 + 1) % 1; if (ph < .6) return [SL * (.5 - ph / .6), 0, 0]; const q = (ph - .6) / .4; return [SL * (-.5 + easeIO(q)), Math.sin(q * Math.PI) * 5.5, Math.sin(q * Math.PI) * 16]; };
@@ -272,13 +299,15 @@ class Fighter extends Actor {
     this.tp = t; this.tk = .5;
   }
   stepAttack() {
-    const m = this.mv, t = this.st, tot = m.su + m.ac + m.rc;
+    const m = this.mv, t = this.st, tot = m.su + m.ac + m.rc, i = this.inp;
+    if (!m.air) this.vx = m.cr || !(i.f || i.b) ? 0 : (i.f ? this.S.wf : -this.S.wb) * (m.kick ? .5 : .75) * this.dir;
     if (t <= m.su * .6) this.use(m.w, .5); else if (t <= m.su + m.ac + Math.min(5, m.rc * .3)) this.use(m.h, .72); else if (m.air) this.use(m.h, .3); else { this.use(m.cr ? 'crouch' : null, .27); }
     if (this.p.rot && m.air) this.p.rot = 0;
     if (t > m.su && t <= m.su + m.ac) { const b = this.boxOf(m, this.mvN); this.hb = Object.assign({ id: 1, x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1 }, m); }
+    if (this.vx && !m.air && !m.kick) this.stride(i.f ? 1 : -1);
     // vurunca iptal (kombo)
     if (m.cancel && this.conn && t > m.su && t < m.su + m.ac + 12) { const w = this.want(); if (w && (w[0] === 's' || (m.light && t > m.su + m.ac)) && this.act('c')) return; }
-    if (!m.air && t >= tot) { const c = m.cr && this.inp.d; this.mv = null; this.conn = 0; this.go(c ? 'crouch' : 'idle'); }
+    if (!m.air && t >= tot) { this.vx = 0; const c = m.cr && this.inp.d; this.mv = null; this.conn = 0; this.go(c ? 'crouch' : 'idle'); }
   }
   stepThrow() {
     const o = this.opp, t = this.st, d = this.dir;

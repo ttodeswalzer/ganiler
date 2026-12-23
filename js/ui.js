@@ -104,7 +104,7 @@ class List {
 }
 // alt bilgi satırı
 function hint(c, s, y = 694) { c.fillStyle = 'rgba(4,4,20,.72)'; c.fillRect(-60, y - 20, VW + 120, 60); lab(c, s, VW / 2, y + 2, 21, '#dfe8ff', { sw: 0, st: null, max: 1220 }); }
-const KT = { sp: 'ÖZEL', su: 'SÜPER', lp: 'HAFİF YUMRUK', hp: 'SERT YUMRUK', lk: 'HAFİF TEKME', hk: 'SERT TEKME' };
+const KT = { sp: 'ÖZEL', su: 'SÜPER', lp: 'HAFİF YUMRUK', hp: 'SERT YUMRUK', lk: 'HAFİF TEKME', hk: 'SERT TEKME', bl: 'BLOK' };
 const kl = (p, a) => Input.isTouch && KT[a] ? KT[a] : keyLabel(Settings.keys[p][a][0]);
 
 /* ================= DÖVÜŞ GÖSTERGELERİ ================= */
@@ -125,12 +125,20 @@ const HUD = {
     if (full) txt(c, 'SÜPER!', flip ? x + w - 58 : x + 62, y + 9, 24, { it: 1, fill: t % 10 < 5 ? '#d81a0a' : '#7a0a3a' });
     c.restore();
   },
+  // enerji: can çubuğunun altında, uzunluğu dövüşçünün deposuna göre
+  energy(c, f, flip, t) {
+    const w = 330 * f.enMax / 125, h = 9, y = 115, x = flip ? VW - 116 - w : 116, v = f.en / f.enMax, low = f.en < EN.special, X = q => flip ? x + w - q : x + q;
+    lab(c, 'ENERJİ', flip ? VW - 116 : 116, y + 23, 15, f.enFl > 0 && t % 8 < 4 ? '#ff5a3a' : '#c8f4d0', { al: flip ? 'right' : 'left' });
+    c.save(); c.fillStyle = '#05051a'; c.fillRect(x - 4, y - 4, w + 8, h + 8); c.fillStyle = f.enFl > 0 && t % 8 < 4 ? '#ff3a2a' : '#dfe8ff'; c.fillRect(x - 2, y - 2, w + 4, h + 4); c.fillStyle = '#10241c'; c.fillRect(x, y, w, h);
+    c.fillStyle = low ? '#ff8a2a' : '#4ae08a'; c.fillRect(Math.min(X(0), X(w * v)), y, w * v, h); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(Math.min(X(0), X(w * v)), y + 1, w * v, 2); c.restore();
+  },
   wins(c, x, y, f, R, dir) { for (let i = 0; i < R; i++) { const X = x + dir * i * 30; circ(c, X, y, 11); c.fillStyle = f.wins > i ? '#ffd21e' : 'rgba(8,8,34,.7)'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#05051a'; c.stroke(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke(); if (f.wins > i) txt(c, 'G', X, y + 1, 17, { fill: '#8a1010', it: 1 }); } },
   draw(c, M, S) {
     const [a, b] = M.f, t = M.t, o = S.o || {}, W = 470, y = 50;
     // skor satırı
     if (!M.o.training) { lab(c, `1P ${fmt(a.score)}`, 60, 24, 23, '#fff', { al: 'left' }); lab(c, `REKOR ${fmt(Math.max(Settings.hi, a.score, o.p2 ? b.score : 0))}`, VW / 2, 24, 23, '#ff8a7a'); lab(c, `${o.p2 ? '2P' : 'CPU'} ${fmt(b.score)}`, VW - 60, 24, 23, '#fff', { al: 'right' }); }
     this.bar(c, 116, y, W, 24, a, 0, a.hp < 250, t); this.bar(c, VW - 116 - W, y, W, 24, b, 1, b.hp < 250, t);
+    this.energy(c, a, 0, t); this.energy(c, b, 1, t);
     // yüzler
     for (const [f, x, d] of [[a, 24, 1], [b, VW - 24 - 76, -1]]) { const ex = f.s === 'hit' || f.s === 'fall' ? 'hurt' : f.hp < 250 ? 'grit' : 'fight'; c.save(); rr(c, x, 40, 76, 72, 8); c.lineWidth = 8; c.strokeStyle = '#05051a'; c.stroke(); c.fillStyle = vgrad(c, 40, 112, ACC[f.ch.id], ACC2[f.ch.id]); c.fill(); c.save(); c.clip(); put(c, portrait(f.ch.id, f.palIdx || 0, 76, 72, 1.02, { ex, dir: d, cy: .54, cx: d > 0 ? .5 : .5, bruised: f.hp < 250 }), x, 40); if (f.flash > 0) { c.fillStyle = 'rgba(255,60,40,.5)'; c.fillRect(x, 40, 76, 72); } c.restore(); c.lineWidth = 2.6; c.strokeStyle = f.side ? '#4fb0ff' : '#ff4a3a'; c.stroke(); c.restore(); }
     // KO + süre

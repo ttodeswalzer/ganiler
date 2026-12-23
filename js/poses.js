@@ -14,6 +14,7 @@ const P = {
   lpW: { lean: 4, tw: .25, nhx: 8, nhy: 10, fhx: 15, fhy: 6 },
   lpH: { lean: 13, tw: -.6, px: 2, nhx: 4, nhy: 10, fhx: 44, fhy: 0, nfa: 14, nfy: .8, ex: 'grit' },
   hpW: { lean: -3, tw: -.9, px: -3, nhx: -12, nhy: 4, fhx: 24, fhy: 4, ex: 'grit' },
+  lpHb: { py: 40, lean: 24, bend: 8, tw: -.75, px: 6, nhx: 6, nhy: 10, fhx: 45, fhy: -13, nfx: -19, nfa: 24, nfy: 2, ffx: 18, ex: 'grit' },
   hpH: { lean: 20, tw: 1, px: 7, py: 43, nhx: 44, nhy: -1, fhx: 4, fhy: 14, nfx: -19, nfy: 3, nfa: 36, ffx: 18, ex: 'shout' },
   lkW: { lean: -2, nhx: 8, nhy: 10, fhx: 19, fhy: 6, ffx: 12, ffy: 20, ffa: 20, py: 46.5 },
   lkH: { lean: -9, px: -1, py: 46.5, nhx: 2, nhy: 12, fhx: 18, fhy: 8, ffx: 39, ffy: 22, ffa: -42, ex: 'grit' },
