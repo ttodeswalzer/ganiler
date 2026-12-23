@@ -6,7 +6,7 @@
   const c = cv.getContext('2d', { alpha: false });
   const coarse = matchMedia('(pointer: coarse)').matches;
   Input.isTouch = coarse;
-  let q = 1.5, scale = 1, inFight = null;                       // q: çözünürlük tavanı, yavaş cihazda düşer
+  let q = 1.5, scale = 1, inFight = null, hz = 60;              // q: çözünürlük tavanı, yavaş cihazda düşer
 
   /* ---------- ekran ölçüsü ---------- */
   function fit() {
@@ -49,7 +49,8 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); }); addEventListener('blur', halt);
 
   /* ---------- döngü ---------- */
-  const STEP = 1000 / 60; let last = 0, acc = 0, slow = 0, cnt = 0, bad = 0;
+  const STEP = 1000 / 60; let last = 0, acc = 0, sum = 0, cnt = 0, bad = 0, first = 0, fixed = 0, fast = 0;
+  function level(v) { Fast.lv = v; const Q = QUAL[v]; q = Q.q; Fast.rate = v === 0 && Fast.best < 7 && hz < 80 ? 1 : Q.rate; fit(); }
   function guard(fn) {
     try { fn(); } catch (e) {                    // bir sahne patlarsa oyun donmasın, menüye dönsün
       console.error(e); if (++bad > 6) return; Audio2.mute = 0; FX.clear(); Game.stack.length = 0; Game.tr = Game.next = null; Game.scene = new Menu();
@@ -57,20 +58,30 @@
   }
   function frame(now) {
     requestAnimationFrame(frame);
-    let dt = now - last; last = now; if (dt > 400 || dt < 0) dt = STEP; if (Math.abs(dt - STEP) < 1.6) dt = STEP;
+    let dt = now - last; last = now; const raw = dt; if (dt > 400 || dt < 0) dt = STEP; if (Math.abs(dt - STEP) < 1.6) dt = STEP;
     acc += dt; let n = 0;
     while (acc >= STEP - .01 && n < 4) { acc -= STEP; n++; Input.poll(); guard(() => Game.tick()); Input.endTick(); }
-    if (n === 4) acc = 0; if (!n) return; Fast.n++;
+    if (n === 4) acc = 0;
+    const live = Game.scene instanceof Fight && !Game.stack.length; if (raw < 12.5) { if (fast < 40) fast++; } else if (fast) fast--;
+    const smooth = live && fast > 20 && Fast.lv < 2; Fast.al = smooth ? clamp(acc / STEP, 0, 1) : 1; if (!n && !smooth) return; Fast.n++;
     c.setTransform(scale, 0, 0, scale, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; guard(() => Game.draw(c));
     const inF = Game.scene instanceof Fight && !Game.stack.length; if (inF !== inFight) { inFight = inF; document.body.classList.toggle('dovus', inF); }
-    // yavaş cihazda çözünürlüğü kademeli düşür
-    if (Game.scene instanceof Fight && !Game.stack.length && !document.hidden) { cnt++; if (dt > 22) slow++; if (cnt >= 120) { if (slow > 70) { if (Fast.rate < 3) Fast.rate = 3; else if (q > .6) { q = Math.max(.6, Math.min(q, scale) - .25); fit(); } } cnt = slow = 0; } }
+    // yavaşlama ölçülür ölçülmez kalite bir basamak iner; hiç işe yaramıyorsa (tarayıcı 30 kareye sabitlemişse) geri çıkar
+    if (live && !document.hidden && raw < 250) {
+      cnt++; sum += Math.min(raw, 90); if (cnt >= 45) {
+        const m = sum / cnt; cnt = sum = 0; if (m < 12 && hz < 80) { hz = 1000 / m; level(Fast.lv); }
+        if (!fixed && m > 18.6) { if (!first) first = m; if (Fast.lv < 3) level(Fast.lv + 1); else { fixed = 1; if (m > first * .93) level(1); } }
+      }
+    }
   }
 
   /* ---------- başla ---------- */
   Store.load(); Input.init(cv); Fast.main = c; fit();
   const fonts = document.fonts ? Promise.all(['900 40px Kanit', 'italic 900 40px Kanit', '700 40px Kanit'].map(f => document.fonts.load(f, 'GANİLERşğ'))) : Promise.resolve();
   Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).catch(() => { }).then(() => {
-    probeSpeed(); $('yukle').remove(); Game.scene = new Title(); last = performance.now(); requestAnimationFrame(frame); window.focus();
+    probeSpeed();
+    // ekran kartı kullanılamıyorsa (donanım hızlandırma kapalı) hafif kaliteden başla
+    let hw = true; try { hw = !!document.createElement('canvas').getContext('webgl', { failIfMajorPerformanceCaveat: true }); } catch (e) { hw = false; }
+    level(!hw || Fast.best > 16 ? 2 : coarse || Fast.best > 10 ? 1 : 0); $('yukle').remove(); Game.scene = new Title(); last = performance.now(); requestAnimationFrame(frame); window.focus();
   });
 })();

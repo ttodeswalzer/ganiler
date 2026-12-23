@@ -212,8 +212,17 @@ class Fight {
     this.S = S || mkStage(o.map, [o.a, o.b]); Audio2.music(STAGES[o.map].music, { restart: 1, delay: .3 }); this.bon = null;
   }
   leave() { Audio2.dim(1); FX.clear(); }
+  // Ekran 60'tan hızlıysa iki oyun adımının arası hesaplanır: hareket akıcı görünür
+  mark() { const M = this.M, k = this.pv || (this.pv = {}); k.t = Game.t; k.x = M.cam.x; k.z = M.cam.z; k.f = M.f.map(f => [f.x, f.y]); for (const p of M.proj) { p.px = p.x; p.py = p.y; } }
+  lerpIn() {
+    const M = this.M, k = this.pv, a = Fast.al; if (!k || k.t !== Game.t || a >= 1) return null;
+    const L = (o, x, y) => { const X = o.x, Y = o.y; if (Math.abs(X - x) < 70 && Math.abs(Y - y) < 70) { o.x = lerp(x, X, a); o.y = lerp(y, Y, a); } return () => { o.x = X; o.y = Y; }; };
+    const u = M.f.map((f, i) => { (f.spr || (f.spr = new FigSprite())).update(f, f.zoom || 1.07); f.noUpd = 1; const r = L(f, ...k.f[i]); return () => { r(); f.noUpd = 0; }; });
+    for (const p of M.proj) if (p.px !== undefined) u.push(L(p, p.px, p.py));
+    const C = M.cam, x = C.x, z = C.z; if (Math.abs(x - k.x) < 70) { C.x = lerp(k.x, x, a); C.z = lerp(k.z, z, a); } u.push(() => { C.x = x; C.z = z; }); return u;
+  }
   tick() {
-    const M = this.M; this.t++;
+    const M = this.M; this.t++; this.mark();
     if (this.demo) { if (Input.any || this.t > 1700) { Game.go(() => new Title(1)); return; } }
     else if (Input.menu.start || this.wantPause) { this.wantPause = 0; if (M.phase !== 'done') { Audio2.sfx('back'); Game.push(new Pause(this)); return; } }
     let b = Input.bits, p = Input.press;
@@ -229,11 +238,12 @@ class Fight {
     if (sc > Settings.hi) { Settings.hi = sc; Store.save(); } if (w < 0) w = M.f[0].hp >= M.f[1].hp ? 0 : 1;
     const r = { w, o, score: M.f[0].score, combo: M.f[0].maxCombo || 0 }; Game.go(() => new WinQuote(r));
   }
-  draw(c) {
+  draw(c) { const u = this.lerpIn(); try { this.paint(c); } finally { if (u) for (const f of u) f(); } }
+  paint(c) {
     const M = this.M, cam = M.cam, F = M.f, act = f => f.s === 'attack' || f.s === 'special' || f.s === 'throw'; let sx = 0, sy = 0; if (M.shT > 0 && !Game.stack.length) { const k = M.sh * M.shT / M.shM; sx = rnd(-k, k); sy = rnd(-k, k) * .7; }
     if (act(F[0])) this.top = 0; else if (act(F[1])) this.top = 1;
     c.save(); c.translate(VW / 2 + sx, FLOOR + sy); c.scale(cam.z, cam.z); c.translate(-VW / 2, -FLOOR);
-    const kof = Settings.shake && M.phase === 'ko' && M.pt < 13; if (kof) bgRays(c, this.t * 3, '#d81a1a', '#ffe23a', M.f.find(f => f.dead).x - cam.x, 420, 22, .01); else this.S.back(c, cam);
+    const kof = Settings.shake && M.phase === 'ko' && M.pt < 13; if (kof) bgRays(c, this.t * 3, '#d81a1a', '#ffe23a', M.f.find(f => f.dead).x - cam.x, 420, 22, .01); else drawBack(c, this.S, cam);
     if (M.sf) { const k = Math.min(1, M.sf.t / 6, (M.sf.dur - M.sf.t) / 6); c.fillStyle = `rgba(4,2,26,${.74 * k})`; c.fillRect(-120, -120, VW + 240, VH + 240); }
     c.save(); c.translate(-cam.x, 0); if (!kof) for (const f of F) f.drawShadow(c); FX.draw(c, true); F[1 - this.top].draw(c); F[this.top].draw(c); for (const p of M.proj) if (!p.dead) p.draw(c); FX.draw(c, false); c.restore();
     if (!kof) this.S.front(c, cam); c.restore();

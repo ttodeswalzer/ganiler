@@ -4,7 +4,21 @@
    Bu yüzden her karakter küçük bir ara tuvale çizilir ve ekrana resim olarak basılır.
    Yazılar da bir kez çizilip saklanır. */
 
-const Fast = { main: null, sw: true, px: 1.25, tx: 1.5, rate: 2, n: 0, bones: true };
+const Fast = { main: null, sw: true, px: 1.25, tx: 1.5, rate: 2, n: 0, bones: true, al: 1, lv: 0, best: 9, bg: null };
+/* Kalite basamakları. q: çözünürlük tavanı, rate: karakter kaç çizimde bir yenilenir,
+   bg: arka plan kaç çizimde bir yenilenir (0: her çizimde doğrudan), bs: arka plan çözünürlüğü */
+const QUAL = [{ q: 1.5, rate: 2, bg: 0, bs: 1 }, { q: 1.25, rate: 2, bg: 2, bs: 1 }, { q: 1, rate: 3, bg: 3, bs: .75 }, { q: .75, rate: 3, bg: 4, bs: .6 }];
+// Zayıf cihazda arka plan ara resme çizilir, aradaki karelerde kamerayla kaydırılıp basılır
+const BM = 40;
+function drawBack(c, S, cam) {
+  const Q = QUAL[Fast.lv]; if (!Q.bg) { S.back(c, cam); return; }
+  let b = S.bc; const w = Math.round((VW + BM * 2) * Q.bs), h = Math.round((VH + BM * 2) * Q.bs);
+  if (!b || b.k.width !== w) { const k = mkCanvas(w, h); b = S.bc = { k, g: k.getContext('2d', { alpha: false }), n: -99, x: 0 }; }
+  if (Fast.n - b.n >= Q.bg || Math.abs(cam.x - b.x) > BM) {
+    const g = Fast.bg = b.g; g.setTransform(Q.bs, 0, 0, Q.bs, BM * Q.bs, BM * Q.bs); g.globalAlpha = 1; S.back(g, cam); b.n = Fast.n; b.x = cam.x;
+  }
+  c.drawImage(b.k, -BM - (cam.x - b.x) * .72, -BM, VW + BM * 2, VH + BM * 2);
+}
 
 class FigSprite {
   // figürün ayak noktasına göre kapladığı kutu (oyun pikseli)
@@ -35,7 +49,7 @@ class FigSprite {
 /* ---------- yazı belleği ---------- */
 const _tx = new Map(), _tm = document.createElement('canvas').getContext('2d');
 function txt(c, s, x, y, size, o = {}) {
-  if (c !== Fast.main || o.raw || !s) return txtRaw(c, s, x, y, size, o);
+  if ((c !== Fast.main && c !== Fast.bg) || o.raw || !s) return txtRaw(c, s, x, y, size, o);
   const f = o.fill, key = s + '|' + size + '|' + (o.it ? 1 : 0) + (o.w || 900) + (o.font || '') + (o.al || '') + (o.base || '') + (o.ls || 0) + '|' + (o.max || 0) + (Array.isArray(f) ? f.join() : f) + '|' + (o.st || '') + (o.sw || '') + (o.st2 || '') + (o.sw2 || '') + (o.drop || '') + (o.dropCol || '') + Fast.tx;
   let q = _tx.get(key);
   if (!q) {
@@ -61,7 +75,7 @@ function probeSpeed() {
       Fast.sw = sw; Bone.m.clear(); const q = new FigSprite(), go = n => { for (let i = 0; i < n; i++) { f.p.lean = i % 5; f.p.nhx = 8 + i % 4; f.resolve(); q.render(f, 1.07); vc.setTransform(1, 0, 0, 1, 300, 440); q.draw(vc); } one.drawImage(v, 0, 0, 1, 1); one.getImageData(0, 0, 1, 1); };
       go(6); const t = performance.now(); go(12); return (performance.now() - t) / 12;
     }, s = run(true), h = run(false), b = Math.min(s, h);
-    Fast.sw = s < h * .8; Fast.ms = { islemci: +s.toFixed(1), kart: +h.toFixed(1) }; Fast.rate = b > 16 ? 4 : b > 9 ? 3 : 2;
+    Fast.sw = s < h * .8; Fast.ms = { islemci: +s.toFixed(1), kart: +h.toFixed(1) }; Fast.best = b;
   } catch (e) { Fast.sw = true; }
   Bone.m.clear();
 }

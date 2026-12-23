@@ -313,7 +313,7 @@ class Fighter extends Actor {
 
   /* ---- çizim ---- */
   drawBody(c) {
-    const q = this.spr || (this.spr = new FigSprite()); q.update(this, this.zoom || 1.07);
+    const q = this.spr || (this.spr = new FigSprite()); if (!this.noUpd) q.update(this, this.zoom || 1.07);
     c.save(); c.translate(this.x, this.y); if (this.spin) { const k = Math.cos(this.spin); c.scale(Math.abs(k) < .3 ? .3 * sgn(k) : k, 1); }
     q.draw(c); c.restore();
   }
