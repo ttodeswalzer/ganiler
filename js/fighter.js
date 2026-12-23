@@ -1,17 +1,19 @@
 'use strict';
 /* GANİLER — dövüşçü durum makinesi */
 
-// wf/wb: yürüme, jx: zıplama ileri hızı, atk/def: çarpanlar
+// wf/wb: yürüme, jx: zıplama ileri hızı, def: savunma çarpanı, bars: hız ve savunma göstergesi (güç ve enerji boy-kilodan hesaplanır)
 const STATS = {
-  mete: { wf: 4.5, wb: 3.6, jx: 6.8, atk: 1.05, def: 1.05, bob: [.115, .8], bars: [7, 7, 7], flip: 1 },
-  omar: { wf: 3.6, wb: 2.8, jx: 5.6, atk: 1.17, def: 1.12, bob: [.1, 1], bars: [9, 4, 8] },
-  anil: { wf: 4.8, wb: 3.8, jx: 6.9, atk: .97, def: .97, bob: [.17, 1], bars: [6, 8, 6] },
-  bora: { wf: 5, wb: 4.3, jx: 7.5, atk: .96, def: .9, bob: [.09, .7], bars: [6, 10, 5] },
-  ilker: { wf: 3.1, wb: 2.4, jx: 5, atk: 1.16, def: 1.14, bob: [.085, .8], bars: [10, 2, 10] },
-  ugur: { wf: 4.2, wb: 3.4, jx: 6.4, atk: .91, def: .95, bob: [.1, .4], bars: [7, 6, 8] },
-  sezer: { wf: 4.7, wb: 3.9, jx: 6.9, atk: 1.12, def: 1.1, bob: [.095, .9], bars: [6, 8, 6] },
+  mete: { wf: 4.5, wb: 3.6, jx: 6.8, def: 1.06, bob: [.115, .8], bars: [7, 7], flip: 1 },
+  omar: { wf: 3.6, wb: 2.8, jx: 5.6, def: 1.14, bob: [.1, 1], bars: [4, 8] },
+  anil: { wf: 4.8, wb: 3.8, jx: 6.9, def: 1, bob: [.17, 1], bars: [8, 6] },
+  bora: { wf: 5, wb: 4.3, jx: 7.5, def: .9, bob: [.09, .7], bars: [10, 5] },
+  ilker: { wf: 3.1, wb: 2.4, jx: 5, def: 1.14, bob: [.085, .8], bars: [2, 10] },
+  ugur: { wf: 4.2, wb: 3.4, jx: 6.4, def: .88, bob: [.1, .4], bars: [6, 5] },
+  sezer: { wf: 4.7, wb: 3.9, jx: 6.9, def: 1.28, bob: [.095, .9], bars: [8, 8] },
 };
 // boya göre kilo (kg / m²): düşükse ince ve atletik, yüksekse güçlü ama hantal
+const powOf = ch => Math.pow(ch.kg / 85, .6);                                    // vuruş gücü doğrudan kiloyla artar
+const powBar = ch => clamp(Math.round(4 + (ch.kg - 74) / 44 * 6), 1, 10);
 const bulk = ch => ch.kg / (ch.cm / 100) ** 2;
 const enMaxOf = ch => Math.round(clamp(100 + (25 - bulk(ch)) * 4, 60, 125));   // ince olanın deposu büyük
 const enRegOf = ch => .5 * Math.pow(25 / bulk(ch), 1.3);                        // ve daha çabuk dolar
@@ -26,7 +28,7 @@ const _boxCache = {};
 class Fighter extends Actor {
   constructor(ch, pal, side, W) {
     super(ch, pal);
-    this.W = W; this.side = side; this.palIdx = pal; this.S = STATS[ch.id]; this.mvs = MOVES[ch.id];
+    this.W = W; this.side = side; this.palIdx = pal; this.S = Object.assign({ atk: powOf(ch) }, STATS[ch.id]); this.mvs = MOVES[ch.id];
     this.H = ch.cm * PPC; this.half = (ch.body.waist * .8 + 6.5) * this.U * .92;
     this.hpMax = 1000; this.hp = this.lag = 1000; this.meter = 0; this.wins = 0; this.score = 0;
     this.enMax = this.en = enMaxOf(ch); this.enReg = enRegOf(ch); this.enT = 0; this.hv = heavyLag(ch); this.jv = jumpOf(ch);

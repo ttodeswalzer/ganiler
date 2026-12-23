@@ -37,6 +37,7 @@ Haritalar: Kadıköy, Grange Bar, Modsan Sanayi Sitesi.
 - Blok tuşu her yükseklikteki vuruşu tutar. Geri yönü basılı tutmak da savunur, ama alçak vuruşlara karşı eğilmek gerekir
 - Fırlatma: yakındayken blok + sert yumruk
 - Yürürken yumruk ve tekme atılabilir
+- Güç: vuruş hasarı kiloyla artar
 - Enerji: vuruş, özel güç ve blok enerji harcar, bekleyince dolar. Boyuna göre ince olan dövüşçünün deposu büyüktür ve çabuk dolar; boyuna göre ağır olan sert vurur ama yavaştır ve çabuk yorulur. Enerji blokta biterse savunma kırılır
 - Süper, alttaki çubuk dolunca çıkar
 
