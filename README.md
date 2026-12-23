@@ -1,0 +1,52 @@
+# Ganiler
+
+Tarayıcıda çalışan, Street Fighter tarzı 2D dövüş oyunu. Kütüphane ve derleme adımı yok; çizimler ve sesler kodla üretiliyor.
+
+**Oyna:** https://ttodeswalzer.github.io/ganiler/
+
+## Çalıştırma
+
+`index.html` dosyasını tarayıcıda aç. Sunucuyla açmak istersen:
+
+```
+python -m http.server 8000
+```
+
+Sonra `http://localhost:8000` adresine git. İnternet yalnızca Kanit yazı tipi için gerekiyor.
+
+## Modlar
+
+- Tek oyuncu: turnuva ya da tek maç, dört zorluk
+- İki oyuncu: aynı klavyede ya da oyun kollarıyla
+- Antrenman ve hareket listesi
+
+Haritalar: Kadıköy, Grange Bar, Modsan Sanayi Sitesi.
+
+## Kontroller
+
+| | 1. oyuncu | 2. oyuncu |
+|---|---|---|
+| Hareket | W A S D | Yön tuşları |
+| Hafif / sert yumruk | R / T | Num 4 / 5 ya da I / O |
+| Hafif / sert tekme | F / G | Num 1 / 2 ya da K / L |
+| Özel | Y | Num 6 ya da P |
+| Süper | H | Num 3 ya da Ş |
+
+- İkinci özel: aşağı + özel
+- Savunma: geri yönü basılı tut
+- Fırlatma: yakındayken ileri ya da geri + sert yumruk
+- Süper, alttaki çubuk dolunca çıkar
+
+Tuşlar Ayarlar menüsünden değiştirilebilir. Telefonda ekran tuşları çıkar.
+
+## Dövüşçüler
+
+| Dövüşçü | Özel | İkinci özel | Süper |
+|---|---|---|---|
+| Mete | Dövme Ejderi | Ejder Aparkatı | Ejder Uyanışı |
+| Omar | Makara | Kahkaha Krizi | Makaranın Dibi |
+| Anıl | Hamsi Fırtınası | Horon Tepmesi | Karadeniz Dalgası |
+| Bora | Death Growl | Headbang | Diferansiyel Solo |
+| İlker Abi | Kasırga | Buzdolabı Şarjı | Barbar Öfkesi |
+| Uğur | Kare Dalga | Küp Kafa | Sıradan Yumruk |
+| Sezer | Kol Fırlatma | Kol Sopası | Tokat Manyağı |
