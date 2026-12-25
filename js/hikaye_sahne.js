@@ -7,7 +7,7 @@
    { git: { ece: 900 }, v: 4, yan: 1 }  yürüt. yan: 1 beklemeden sıradaki adıma geçer
    { poz: { ece: 'otur' } }             duruş: POZ ya da poses.js P anahtarı, null = dövüş duruşu, 'kazan' = zafer hareketi
    { yon: { ece: -1 } }                 yüzünü çevir (1 sağ, -1 sol)
-   { tut: { dayi: fn } }                eline eşya ver: fn(c, A), null = bırak
+   { tut: { bigo: fn } }                eline eşya ver: fn(c, A), null = bırak
    { kam: 500 }  { bekle: 60 }  { ses: 'horn' }  { muzik: 'title' }  { titre: 12 }
    { kart: 'yazı' }                     karartıp zaman geçti kartı gösterir; kart: 'x', yap: fn ekran karanlıkken çalışır
    { yap: S => ... }                    serbest. S = Sahne; false dönerse sonraki karede yeniden çağrılır (animasyon beklemek için)
@@ -20,6 +20,7 @@ const POZ = {
   kollar: { ...P.stand, nhx: 13, nhy: 19, fhx: 9, fhy: 17, armFront: 1, ex: 'smirk' },
   eller: { ...P.stand, lean: -4, nhx: 14, nhy: 2, fhx: 24, fhy: 0, nt: 'open', ft: 'open', ex: 'saskin' },
   uzat: { ...P.stand, lean: 14, fhx: 38, fhy: 14, ft: 'grab', ex: 'smirk' },
+  gitar: { py: 47, lean: -3, head: 6, nhx: 1, nhy: 24, fhx: 25, fhy: 12, ft: 'grab', ex: 'flat', nfx: -12, ffx: 12 }, telefon: { ...P.stand, fhx: 15, fhy: -4, ft: 'grab', head: 8, ex: 'flat' },
   yat: { ...P.lie }, diz: { ...P.kneel }, tehdit: { ...P.stand, lean: 12, head: 6, ex: 'fight' },
 };
 
@@ -77,6 +78,7 @@ class Oyuncu extends Show {
         approachPose(a.p, a.tp, .45); a.resolve(); a.hair(); return;
       }
     }
+    if (this.cal) { const t = this.t, k = Math.sin(t * 1.25); this.fix = { ...POZ.gitar, head: 6 + Math.sin(t * .31) * 14, nhy: 24 + k * 2.6, fhy: 12 + Math.sin(t * .13) * 3 }; this.a.mid = strapGuitar; }   // cal: gitar çalıyor (Remi)
     super.tick();
   }
 }
@@ -89,7 +91,7 @@ class Sahne {
     this.gir(D.kadro || {}); if (D.kur) D.kur(this); this.sonraki();
   }
   leave() { FX.clear(); Audio2.dim(1); }
-  gir(k) { for (const id in k) this.o[id] = new Oyuncu(id, k[id]); }
+  gir(k) { for (const id in k) { this.o[id] = new Oyuncu(id, k[id]); if (k[id].cal) this.o[id].cal = 1; } }
   bit() { if (this.son) return; this.son = 1; this.bitti(); }
   sonraki() {
     for (; ;) {

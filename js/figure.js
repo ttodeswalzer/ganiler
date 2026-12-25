@@ -259,7 +259,7 @@ function drawArm(c, A, near) {
   const S = near ? J.ns : J.fs, E = near ? J.ne : J.fe, H = near ? J.nh : J.fh;
   const sk = tone(pal.skin, far), ha = Math.atan2(H[1] - E[1], H[0] - E[0]) + (near ? p.nha : p.fha) * D2R, key = boneKey(A, near);
   inkPart(c, P.ua, S, E); inkPart(c, P.fa, E, H);
-  drawHand(c, near ? p.nt : p.ft, H, ha, B.fist, ch.el ? tone(ch.el, far) : sk);   // ch.el: eli başka renk (Dayı'nın tahta elleri)
+  drawHand(c, near ? p.nt : p.ft, H, ha, B.fist, ch.el ? tone(ch.el, far) : sk);   // ch.el: eli başka renk (Bigo'nun tahta elleri)
   paintPart(c, P.ua, S, E, sk, (k, L, t) => { muscleArm(k, L, t, B); ch.ink && !A.noInk && ch.ink(k, 'ua', L, near, pal, A); }, key);
   paintPart(c, P.fa, E, H, sk, (k, L, t) => { muscleFore(k, L, t, B); ch.ink && !A.noInk && ch.ink(k, 'fa', L, near, pal, A); }, key);
   if (ch.wrist) { c.save(); toBone(c, P.fa, E, H); const w = g => ch.wrist(g, B, pal, far, near); if (Bone.on) boneImg(c, 'w' + key + far + ch.id, -4, -10, B.armL + 8, 10, w); else w(c); c.restore(); }

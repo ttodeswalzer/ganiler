@@ -25,12 +25,13 @@ Betikler ortak kapsamda, `index.html` içindeki sırayla yüklenir (modül yok).
 | `js/moves.js` | Özel güçler, süperler, galibiyet hareketleri |
 | `js/fighter.js` | Dövüşçü durumları, `STATS`, güç, enerji, blok |
 | `js/match.js` | Raund, çarpışma, kamera, yapay zekâ (`AI`, `AIP`) |
+| `js/chars_ek.js` | Bigo ve Remi: bütün parçaları tek dosyada; ortak eşofman çizimi (`KUMAS`), pasta, zaza |
 | `js/fx.js`, `js/audio.js` | Efekt ve mermiler; kodla üretilen ses ve müzik |
-| `js/stages.js`, `js/stage_*.js` | Harita altyapısı; Kadıköy, Grange Bar, Modsan, Çamsan Park AVM (gündüz ve gece) |
+| `js/stages.js`, `js/stage_*.js` | Harita altyapısı; Kadıköy, Grange Bar, Modsan, Çamsan Park AVM (gündüz ve gece), Üsküdar, Yenidoğan, Havacılar. `apartman` ve `dukkan` ortak çizimler |
 | `js/ui.js`, `js/scenes.js`, `js/main.js` | Göstergeler, menüler ve ekranlar, ana döngü |
 | `js/hikaye.js` | Hikâye modu: bölümler, diyaloglar, maç ayarları (`BOLUMLER`) |
 | `js/hikaye_sahne.js` | Ara sahne motoru: `Sahne`, `Oyuncu`, konuşma kutusu, Getz |
-| `js/hikaye_karakter.js` | Berko, Tayfo, Baron, Ece, Dayı |
+| `js/hikaye_karakter.js` | Yalnızca hikâyedekiler: Berko, Tayfo, Sarp, Şevko, Cemo, Baron, Ece |
 | `araclar/denge.html` | Yapay zekâyı kendisiyle dövüştürüp kazanma oranı ölçer (`?sn=40&lv=1,3`) |
 
 ## Karakterler
@@ -46,6 +47,8 @@ Tarifler oyunun sahibinden geldi. Görünüşü değiştirirken bunlara sadık k
 | `ilker` | Buzdolabı gibi, uzun saç ve sakallı metalci, Warcraft tişörtlü barbar | 180 / 118 |
 | `ugur` | Kare kafalı, sade biri, biraz yapılı | 178 / 84 |
 | `sezer` | Uzun saçlı, sakalsız, hafif göbekli, siyah giyinir; özel gücü kolunu çıkarıp fırlatmak | 181 / 79 |
+| `bigo` | Kel, kalın enseli, sarı camlı damla gözlük, bordo eşofman, tahta eller; cümle sonunda "cürüm" der | 187 / 100 |
+| `remi` | Sıska metalci, uzun kumral saç, ters lacivert şapka, bıyık ve keçi sakal; kimsenin tarafını tutmaz | 181 / 62 |
 
 ## Dövüş kuralları
 
@@ -68,16 +71,19 @@ Diyalog değiştirmek ya da bölüm eklemek için yalnızca `hikaye.js` yeter. A
 { poz: { sezer: 'otur' }, bekle: 40 },         // duruş, 40 kare bekle
 ```
 
+- **Omurga:** Sezer'in çalınan telefonu (içinde rahmetli babasının sesli mesajı). Getz Omar'ındır ve hikâye onun üzerinden yürümez.
+- **Dil:** diyaloglar günlük ve gerçekçi; nutuk, süper kahraman lafı yok. Sezer'in kafe sahnesi ve Bigo'nun zaza sahnesi mutlaka kalır.
+- **Anıl** hikâyeye kel başlar (`pals` sonundaki `kel: 1`), 5. bölümün sonunda saçı çıkar. Remi ve Bigo hikâyede oynanmaz.
 - **Takım maçı:** `mac: { biz: ['omar', 'ilker'], onlar: ['berko', 'tayfo'], harita: 'camsan' }`. `kaybet: 1` maçı kazanılamaz yapar (`Match.yazgi`).
 - Takım maçında `f[0]` ve `f[1]` değişir; dövüşçüyü değişkende saklama.
-- Hikâye karakterleri `CHARS` dizisinde değil yalnızca `CH` içindedir, çünkü seçim ekranı 7 kişiye göre çizili.
+- Hikâye karakterleri `CHARS` dizisinde değil yalnızca `CH` içindedir, bu yüzden seçim ekranında ve turnuvada çıkmazlar.
 - `Fight`'tan türemeyen dövüş ekranı otomatik duraklamaz ve dokunmatik tuşları göstermez (`main.js`).
 - `Show` kurucusu `tick`'i çağırır: alt sınıfın alanları o sırada tanımsızdır.
 - Denemek için konsoldan `Hikaye.basla(5)` (0'dan sayar), sahneyi atlayıp dövüşe girmek için `Hikaye.basla(5, 1)`.
 
 ## Yeni içerik eklerken
 
-- **Karakter:** `CHARS` (chars.js), `HEADS` (heads.js), `MOVES` ve `WIN` (moves.js), `STATS` (fighter.js), `AIP` (match.js), `ACC`, `ACC2` ve `HOME` (ui.js), ses (audio.js), kapaktaki sıra (scenes.js başındaki `order`). Bazı ekranlar 7 karaktere göre yazıldı; `scenes.js` içinde sabit 7 ve 8 sayılarını, "6 RAKİP" yazısını kontrol et.
+- **Karakter:** `CHARS` (chars.js), `HEADS` (heads.js), `MOVES` ve `WIN` (moves.js), `STATS` (fighter.js), `AIP` (match.js), `ACC`, `ACC2` ve `HOME` (ui.js), ses (audio.js), kapaktaki sıra (scenes.js başındaki `order`). Hepsini tek dosyada tutmak için `chars_ek.js` örnek alınabilir. Ekranlar `IDS.length`'e göre çizilir; yalnızca seçim ızgarası 5 x 2 (9 dövüşçü + rastgele), 10. dövüşçü için `Select.cell` ve `mv` değişmeli.
 - **Harita:** yeni `js/stage_*.js` dosyası (`STAGES` kaydı), `index.html` içine betik satırı, `MAPS` (ui.js), turnuva haritasındaki `PIN` (scenes.js), müzik (audio.js). Harita seçme ekranı `MAPS` uzunluğuna göre çizilir; `scenes.js` içindeki `thumb` kamera tablosuna da ekle.
 - **Tuş:** `ACT`, `ACT_LIST`, `ACT_NAME`, `DEFAULT_KEYS` ve oyun kolu eşlemesi (core.js), dokunmatik düğme (index.html), README tablosu. Eski kayıtlı ayarlarda yeni tuş bulunmaz, `Store.load` bunu tamamlar.
 - **Vuruş:** Vuruş kutusu pozdaki uzuvdan hesaplanır (`boxOf`). Poz değişince menzil de değişir.
@@ -99,5 +105,6 @@ Diyalog değiştirmek ya da bölüm eklemek için yalnızca `hikaye.js` yeter. A
 ## Açık işler
 
 - Grange Bar ve Modsan hayal edilerek çizildi, gerçek fotoğraflara göre düzeltilebilir.
-- Omar dışındaki kilolar tahmin; gerçekleri gelince girilecek.
+- Yenidoğan ve Havacılar fotoğraf görülmeden çizildi.
+- Omar ve Bigo dışındaki kilolar tahmin; gerçekleri gelince girilecek.
 - Gerçek telefonda ve gerçek oyun kolunda denenmedi.

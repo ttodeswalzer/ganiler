@@ -1,5 +1,5 @@
 'use strict';
-/* GANİLER — 7 karakterin görünüşü, ölçüleri, lafları */
+/* GANİLER — ilk 7 karakterin görünüşü, ölçüleri, lafları (Bigo ve Remi: chars_ek.js) */
 
 const flood = (c, col) => { c.fillStyle = col; c.fillRect(-120, -190, 240, 240); };
 const BODY = (o) => Object.assign({
@@ -124,6 +124,8 @@ const CHARS = [
     pals: [
       { skin: '#efb692', hair: '#ea6a1c', shirt: '#7d1535', s2: '#3c9fdb', trim: '#ffffff', pants: '#7d1535', p2: '#3c9fdb', sock: '#7d1535', sock2: '#3c9fdb', shoe: ['#f4f4f6', '#1d1d24'], num: '#ffffff' },
       { skin: '#efb692', hair: '#ea6a1c', shirt: '#f1f1f4', s2: '#dfe6ee', trim: '#7d1535', pants: '#3c9fdb', p2: '#7d1535', sock: '#f1f1f4', sock2: '#7d1535', shoe: ['#1d1d24', '#f2c230'], num: '#7d1535' },
+      // hikâyenin ilk yarısı: saçı dökülmüş (kel). En sonda kalsın, hikaye.js son palet diye buluyor
+      { kel: 1, skin: '#efb692', hair: '#ea6a1c', shirt: '#7d1535', s2: '#3c9fdb', trim: '#ffffff', pants: '#7d1535', p2: '#3c9fdb', sock: '#7d1535', sock2: '#3c9fdb', shoe: ['#f4f4f6', '#1d1d24'], num: '#ffffff' },
     ],
     chains: [],
     idle: { lean: 9, bend: 6, nhx: 8, nhy: 17, fhx: 27, fhy: 4, py: 44.4 },

@@ -289,6 +289,10 @@ function goatee(c, col, m, t, full = 1) {
       for (const f of [[-1, 8], [3, 10.5], [7, 8.4], [1, 13], [9.6, 11.4], [34, 8], [32.4, 11]]) dot(c, mix(t.b, '#b4501e', .65), f[0], f[1], 1.05);
       c.globalAlpha = 1;
       drawFace(c, A, { iris: '#2f8f8a', brow: mix(A.pal.hair, '#7a2c08', .35), bth: 6.4, nose: 1.22, hook: 3.4, lid: 1, dy: 1.8 });
+      if (A.pal.kel) {                                   // hikâyenin başı: saçkıran. Kaş ve sakal duruyor, tepede birkaç tutam kök
+        c.save(); c.clip(face); c.fillStyle = 'rgba(255,248,232,.5)'; oval(c, 2, -40, 18, 6.4, -.1); c.fill(); c.fillStyle = A.pal.hair; c.globalAlpha = .28; oval(c, -30, -14, 9, 13, .2); c.fill();
+        const R = seeded(4); c.globalAlpha = .7; for (let i = 0; i < 26; i++) c.fillRect(-40 + R() * 20, -30 + R() * 28, 1.4, 2.2); c.restore(); return;
+      }
       hairFill(c, hair, h, st);
     },
   };

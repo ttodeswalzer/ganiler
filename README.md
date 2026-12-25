@@ -16,12 +16,12 @@ Sonra `http://localhost:8000` adresine git. İnternet yalnızca Kanit yazı tipi
 
 ## Modlar
 
-- Hikâye: Çamsan'da başlayan 7 bölüm; diyaloglar, ara sahneler, takım maçları ve boss
+- Hikâye: Çamsan'da başlayan 8 bölüm; diyaloglar, ara sahneler, takım maçları ve boss
 - Tek oyuncu: turnuva ya da tek maç, dört zorluk
 - İki oyuncu: aynı klavyede ya da oyun kollarıyla
 - Antrenman ve hareket listesi
 
-Haritalar: Kadıköy, Grange Bar, Modsan Sanayi Sitesi, Çamsan Park AVM.
+Haritalar: Kadıköy, Grange Bar, Modsan Sanayi Sitesi, Çamsan Park AVM, Üsküdar, Yenidoğan, Havacılar.
 
 ## Kontroller
 
@@ -56,6 +56,8 @@ Tuşlar Ayarlar menüsünden değiştirilebilir. Telefonda ekran tuşları çık
 | İlker Abi | Kasırga | Buzdolabı Şarjı | Barbar Öfkesi |
 | Uğur | Kare Dalga | Küp Kafa | Sıradan Yumruk |
 | Sezer | Kol Fırlatma | Kol Sopası | Tokat Manyağı |
+| Bigo | Pasta Servisi | Tahta Şaplak | Zaza Bulutu |
+| Remi | Feedback | Stage Dive | Son Şarkı |
 
 ## Geliştirme
 

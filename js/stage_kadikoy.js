@@ -188,6 +188,7 @@
     const g = c.createLinearGradient(0, FY0, 0, G.y1); g.addColorStop(0, 'rgba(70,20,80,.42)'); g.addColorStop(.35, 'rgba(255,150,90,.08)'); g.addColorStop(1, 'rgba(60,16,70,.38)'); c.fillStyle = g; c.fillRect(0, FY0, G.W, G.y1 - FY0);
   }
 
+  window.MANZARA = { mosque, vapur, gull };      // Üsküdar ve Havacılar da kullanıyor
   STAGES.kadikoy = {
     name: 'KADIKÖY', sub: 'Rıhtım, gün batımı', music: 'kadikoy', col: '#ff8a4a', amb: AMB,
     build() {

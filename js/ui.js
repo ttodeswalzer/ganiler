@@ -1,11 +1,11 @@
 'use strict';
 /* GANİLER — arayüz parçaları: portre, logo, menü listesi, dövüş göstergeleri */
 
-const ACC = { mete: '#25b4ea', omar: '#ff8f1f', anil: '#b3264c', bora: '#8d55e0', ilker: '#3d6cf0', ugur: '#93a1b8', sezer: '#2fae52' };
-const ACC2 = { mete: '#0c3f7a', omar: '#0d7d7a', anil: '#2a78b8', bora: '#2a1a4a', ilker: '#5a2a12', ugur: '#3a4458', sezer: '#0c4a2a' };
+const ACC = { mete: '#25b4ea', omar: '#ff8f1f', anil: '#b3264c', bora: '#8d55e0', ilker: '#3d6cf0', ugur: '#93a1b8', sezer: '#2fae52', bigo: '#c81e34', remi: '#c89a5a' };
+const ACC2 = { mete: '#0c3f7a', omar: '#0d7d7a', anil: '#2a78b8', bora: '#2a1a4a', ilker: '#5a2a12', ugur: '#3a4458', sezer: '#0c4a2a', bigo: '#7a4a08', remi: '#16203c' };
 const IDS = CHARS.map(c => c.id);
-const HOME = { mete: 'grange', omar: 'kadikoy', anil: 'modsan', bora: 'grange', ilker: 'modsan', ugur: 'kadikoy', sezer: 'camsan' };
-const MAPS = ['kadikoy', 'grange', 'modsan', 'camsan'];
+const HOME = { mete: 'yenidogan', omar: 'kadikoy', anil: 'havacilar', bora: 'grange', ilker: 'modsan', ugur: 'uskudar', sezer: 'camsan', bigo: 'camsan', remi: 'grange' };
+const MAPS = ['kadikoy', 'grange', 'modsan', 'camsan', 'uskudar', 'yenidogan', 'havacilar'];
 const fmt = n => String(Math.min(9999999, n | 0)).padStart(6, '0');
 const inR = (m, r) => m.x >= r[0] && m.x <= r[0] + r[2] && m.y >= r[1] && m.y <= r[1] + r[3];
 

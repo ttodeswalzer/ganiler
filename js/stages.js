@@ -98,6 +98,29 @@ function npcDraw(c, o, fr) {
   arm(1, eR); if (oh) arm(-1, elb);
   c.restore();
 }
+// Mahalle apartmanı: (x, y) sol alt köşe. o: renk, kat, cephe düzeni; R tohumlu rastgele
+function apartman(c, R, x, y, w, kat, o = {}) {
+  const kh = o.kh || 62, h = kat * kh, q = o.col, S = mix(q, '#1c1430', .28), OL = '#2a2030', n = Math.max(2, Math.round(w / 74)), bw = w / n;
+  bx(c, x, y - h, w, h, q, OL, 3); c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(x + 2, y - h + 2, w * .12, h - 4); c.fillStyle = 'rgba(30,16,50,.16)'; c.fillRect(x + w * .8, y - h + 2, w * .2 - 2, h - 4); bx(c, x - 6, y - h - 9, w + 12, 11, S, OL, 2.6);
+  for (let k = 0; k < kat; k++) { const Y = y - h + k * kh; c.fillStyle = S; c.fillRect(x + 1.5, Y + kh - 5, w - 3, 4);
+    for (let i = 0; i < n; i++) {
+      const X = x + i * bw, bal = o.bal !== 0 && (i + (o.sf || 0)) % 2 === 0, lit = R() < (o.lit || .12), cam = lit ? '#ffe0a0' : '#54708c';
+      bx(c, X + bw * .2, Y + 11, bw * .6, bal ? kh - 16 : kh * .5, cam, OL, 2.2); c.fillStyle = 'rgba(255,255,255,.3)'; fillPoly(c, 'rgba(255,255,255,.26)', [X + bw * .24, Y + kh * .5, X + bw * .34, Y + kh * .5, X + bw * .5, Y + 13, X + bw * .4, Y + 13]); c.strokeStyle = OL; c.lineWidth = 1.8; line(c, X + bw * .5, Y + 11, X + bw * .5, Y + 11 + (bal ? kh - 16 : kh * .5));
+      if (R() < .4) { c.fillStyle = ['#f4ece0', '#d8a0a0', '#a8c0a0'][Math.floor(R() * 3)]; c.fillRect(X + bw * .22, Y + 13, bw * .14, kh * .42); }                             // perde
+      if (bal) { bx(c, X + 3, Y + kh * .56, bw - 6, kh * .36, mix(q, '#ffffff', .35), OL, 2.4); c.strokeStyle = 'rgba(42,32,48,.5)'; c.lineWidth = 1.6; for (let j = 1; j < 6; j++) line(c, X + 3 + j * (bw - 6) / 6, Y + kh * .58, X + 3 + j * (bw - 6) / 6, Y + kh * .9);
+        if (R() < .45) { c.strokeStyle = OL; c.lineWidth = 1.4; line(c, X + 4, Y + kh * .5, X + bw - 4, Y + kh * .5); for (let j = 0; j < 4; j++) bx(c, X + 8 + j * (bw - 18) / 4, Y + kh * .5, (bw - 26) / 4, 13 + R() * 9, ['#e0485a', '#f4f0e8', '#3a7ac0', '#e8b83a', '#5aa06a'][Math.floor(R() * 5)], OL, 1.5); } }   // çamaşır
+      else if (R() < .35) { bx(c, X + bw * .28, Y + kh * .7, bw * .4, 13, '#e4e6ea', OL, 1.8, 1); circ(c, X + bw * .42, Y + kh * .7 + 6.5, 4.4); c.strokeStyle = '#8a90a0'; c.stroke(); }   // klima
+    } }
+  for (let i = 0; i < 3; i++) if (R() < .7) { const X = x + w * (.16 + i * .3), Y = y - h - 9; c.strokeStyle = OL; c.lineWidth = 3; line(c, X, Y, X, Y - 15); c.save(); c.translate(X, Y - 20); c.rotate(-.5); oval(c, 0, 0, 12, 14); c.fillStyle = '#d8dce4'; c.fill(); c.lineWidth = 2.4; c.stroke(); c.restore(); }   // çanak anten
+  if (o.depo !== 0 && R() < .6) { bx(c, x + w * .7, y - h - 38, 34, 26, '#b8bcc8', OL, 2.4, 8); c.strokeStyle = OL; line(c, x + w * .7 + 5, y - h - 12, x + w * .7 + 5, y - h - 7); line(c, x + w * .7 + 29, y - h - 12, x + w * .7 + 29, y - h - 7); }                                          // su deposu
+}
+// Zemin katta dükkân: tabela, tente, vitrin
+function dukkan(c, x, y, w, ad, o = {}) {
+  const OL = '#2a2030'; bx(c, x, y - 128, w, 128, '#4a4652', OL, 3); bx(c, x + 8, y - 78, w - 62, 66, o.cam || '#ffe4ac', OL, 3); bx(c, x + w - 46, y - 80, 38, 80, '#3a4a5c', OL, 3); c.fillStyle = o.cam || '#ffe4ac'; c.fillRect(x + w - 41, y - 75, 28, 48);
+  if (o.ic) { c.save(); c.beginPath(); c.rect(x + 9, y - 77, w - 64, 64); c.clip(); c.translate(x + 8, y - 12); o.ic(c, w - 62); c.restore(); } fillPoly(c, 'rgba(255,255,255,.22)', [x + 20, y - 13, x + 42, y - 13, x + 74, y - 77, x + 52, y - 77]);
+  sig(c, ad, x + 2, y - 126, w - 4, 34, { bg: o.bg, fg: o.fg, size: o.size || 23, mx: 14 });
+  if (o.tente) { const n = Math.round(w / 22); for (let i = 0; i < n; i++) { fillPoly(c, i % 2 ? '#f4f0e8' : o.tente, [x + i * w / n, y - 92, x + (i + 1) * w / n, y - 92, x + (i + 1) * (w + 12) / n - 6, y - 70, x + i * (w + 12) / n - 6, y - 70]); } c.strokeStyle = OL; c.lineWidth = 2.6; poly(c, [x, y - 92, x + w, y - 92, x + w + 6, y - 70, x - 6, y - 70]); c.stroke(); }
+}
 const _spr = {};
 function sprite(key, w, h, fn, sc = LAY) { return _spr[key] || (_spr[key] = (() => { const k = mkCanvas(w * sc, h * sc), c = k.getContext('2d'); c.scale(sc, sc); c.translate(w / 2, h - 12); c.lineJoin = c.lineCap = 'round'; fn(c); return { k, w, h }; })()); }
 function tint(s, col, a) { if (s.tn) return s; const c = s.k.getContext('2d'); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = a; c.fillStyle = col; c.fillRect(0, 0, s.k.width, s.k.height); c.restore(); s.tn = 1; return s; }
