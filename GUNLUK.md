@@ -2,6 +2,36 @@
 
 En yeni kayıt üstte. Her iş için bir başlık aç: ne değişti, neden, hangi dosyada, nasıl denendi, ne eksik kaldı.
 
+## 2026-12-25: Kaçırılan Ece, Deniz, Kız Kulesi, metal öfkesi
+
+**İstek:** İlk kavgada Sezer'in deri ceketi yırtılsın, Ece'yi eski sevgilisi kaçırsın ve telefon yerine o aransın; Bigo ile Remi'nin rolü aynı kalsın; final boss mor saçlı feminist bir kadın olsun, Bora önce yenilsin, herkes moral versin, metal öfkesiyle dönsün ve dövüş epik yeni bir haritaya taşınsın; Bora 360 TL'ye rezalet soslu döner satan dönerciyle dövüşsün; dil yetişkin ve ağzı bozuk olsun; Deniz sahnelere alakasız laflarla girsin, diğer modlarda oynansın ve yalnızca konuşarak hasar versin.
+
+**Yeni dosyalar:** `js/chars_deniz.js` (Deniz), `js/hikaye_rakip.js` (Hıdır Usta, Belgin), `js/stage_kule.js` (Kız Kulesi haritası).
+
+**Hikâye (11 bölüm):** 1 Sezer (kazanılamaz, ceket yırtılır), 2 Omar + İlker, ardından Ece kaçırılır, 3 Uğur - Sarp, 4 Mete - Şevko, 5 Anıl (kel) - Cemo, 6 Bora - Hıdır Usta, 7 Anıl + Bora - Cemo + Sarp, 8 İlker - Baron (kazanılamaz), 9 İlker (zazadan sonra) - Baron, 10 Bora - Belgin (kazanılamaz), 11 Bora (metal öfkesi) - Belgin, Kız Kulesi.
+
+**Var olan dosyalarda**
+
+- `fighter.js`: `laf` vuruşları, `lafaTut`, metal vuruş efektleri. `match.js`: `kanserTick` (zamanla işleyen hasar).
+- `hikaye.js`: bölümler baştan yazıldı; ceket yırtılması, ekran bozulması (`bozul`, `dalgaCiz`); bölüm listesi 11 satıra sığacak kadar sıkıştı.
+- `chars.js`, `figure.js`, `heads.js`: Sezer'in deri ceketli ve yırtık ceketli paletleri, Bora'nın metal paleti. Seçim ekranı yalnızca ilk iki paleti kullanır.
+- `scenes.js`: seçim ızgarası 6 x 2, kapakta 10 kişi, turnuva 9 rakip. `ui.js`: Bora'nın turnuva haritası Kız Kulesi oldu.
+- `hikaye_sahne.js`: `getz` çizimi `renk` alır; kaçıran siyah araba da bununla çizilir.
+- `audio.js`: `kule` şarkısı, distortion ve gök gürültüsü sesleri, konuşma sesi.
+
+**Denge (yapay zekâ kendisiyle, zorluk başına dövüşçü başı yaklaşık 530 maç, hata payı ±4 puan)**
+
+| | Mete | Omar | Anıl | Bora | İlker | Uğur | Sezer | Bigo | Remi | Deniz |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Normal | 48 | 50 | 47 | 48 | 61 | 49 | 44 | 53 | 53 | 45 |
+| Gani | 49 | 50 | 51 | 58 | 38 | 50 | 48 | 45 | 51 | 55 |
+
+Deniz'in `def` değeri bu tablodan sonra .98'den .94'e indi; Deniz sütunu yeni değerle ayrıca ölçüldü.
+
+**Denendi:** bütün ara sahneler sona kadar; 1, 8 ve 10. maç hiç kazanılamıyor, diğerleri Normal ayarında %54-79 kazanılıyor; klavyeyle seçim, harita ve dövüş; dokunmayla seçim; 10 dövüşçünün turnuva sonu.
+
+**Eksik:** Gerçek telefonda ve oyun kolunda denenmedi. İlker Normal'de güçlü, Gani'de zayıf. Deniz'in boyu ve kilosu tahmin. Eski kaydı olan oyuncuda yeni bölümlerin bir kısmı açık gelir.
+
 ## 2026-12-25: Bigo, Remi, üç yeni harita, hikâye baştan yazıldı
 
 **İstek:** Dayı'nın adı Bigo olsun, cümle sonunda "cürüm" desin, zaza uzatsın; Bigo ve metalci Remi hikâye dışında oynanabilsin; Getz Omar'ın olsun ve hikâye onun üzerinden ilerlemesin; Anıl kel başlayıp saçına kavuşsun; rakip çeşidi artsın; Üsküdar, Yenidoğan, Havacılar eklensin; diyaloglar gerçekçi olsun. Sezer'in ilk sahnesi ve Bigo'nun final sahnesi korunsun.

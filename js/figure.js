@@ -248,6 +248,7 @@ function buildParts(ch) {
   P.psh = limbPathC(B.legL + (o.cuffDrop || 0), B.rKnee * w * 1.08, B.rAnk * (o.cuff || 1.5), B.rCalf * w * .98, B.rCalf * w * 1.2, .3, .25);
   if (o.wide) P.psh = wideLeg(B.legL, B.rKnee * w * 1.08, o.wide, 2.3);
   if (o.shortLen) P.shorts = limbPathC(B.legU * o.shortLen, B.rThi * 1.14, B.rThi * 1.24, B.rThi * 1.2, B.rThi * 1.24, .5, .5);
+  if (ch.pals.some(p => p.deri)) P.slvD = limbPathC(B.armU, B.delt * 1.1, B.rElb * 1.35, B.delt * 1.16, B.rArm * 1.34, .5, .5);   // Sezer'in deri ceketi: kol tam boy
   if (o.sleeve) P.slv = limbPathC(B.armU * o.sleeve, B.delt * 1.07, B.rArm * (o.slvW || 1.3), B.delt * 1.12, B.rArm * 1.3, .5, .5);
 }
 
@@ -267,10 +268,14 @@ function drawArm(c, A, near) {
 }
 function drawSleeve(c, A, S, E, far) {
   const { ch, pal } = A, P = ch.parts, k = ch.outfit.sleeve;
+  if (pal.deri && !(pal.yirtik && !far)) {                                // deri ceket (hikâye). yirtik: yakın kol kopmuş, alttaki tişört görünür
+    inkPart(c, P.slvD, S, E); paintPart(c, P.slvD, S, E, tone(pal.deri, far), (x, L, t) => { x.strokeStyle = t.h; x.lineWidth = .7; for (const q of [.5, .66, .84]) line(x, L * q, -B0(ch), L * q + 1.4, B0(ch) * .5); }, boneKey(A, !far)); return;
+  }
   const E2 = [lerp(S[0], E[0], k), lerp(S[1], E[1], k)];
   inkPart(c, P.slv, S, E2);
   paintPart(c, P.slv, S, E2, tone(pal.shirt, far), (x, L, t) => ch.sleeveArt && ch.sleeveArt(x, L, t, pal, far, ch.body), boneKey(A, !far));
 }
+const B0 = ch => ch.body.rArm;
 function muscleArm(c, L, t, B) {
   if (!B.def) return;
   c.strokeStyle = t.l; c.lineCap = 'round'; c.globalAlpha = .55 * B.def; c.lineWidth = .55;

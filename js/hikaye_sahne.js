@@ -27,7 +27,8 @@ const POZ = {
 /* ---------- eşyalar ---------- */
 // 2005 model okyanus mavisi Hyundai Getz, yandan. (0, 0) = iki tekerin ortası, yer hizası. Sağa bakar.
 function getz(c, x, y, o = {}) {
-  const M = '#1478b4', H = '#3ba6dc', S = '#0b4a78', OL = '#14101c', yol = o.yol || 0;
+  const [M, H, S] = o.renk || ['#1478b4', '#3ba6dc', '#0b4a78'],   // renk: başka bir arabaysa [orta, açık, koyu], yazısı da çıkmaz
+     OL = '#14101c', yol = o.yol || 0;
   c.save(); c.translate(x, y + Math.sin((o.t || 0) * .7) * (o.motor ? 1.3 : 0)); c.scale(o.dir || 1, 1); c.rotate(o.egim || 0); c.lineJoin = 'round'; c.lineCap = 'round';
   c.fillStyle = 'rgba(4,2,16,.4)'; oval(c, 0, 2, 380, 17); c.fill();
   // gövde: kısa burun, dik bagaj
@@ -46,7 +47,7 @@ function getz(c, x, y, o = {}) {
   for (const X of [-60, -194]) bx(c, X, -160, 34, 9, H, OL, 2.6, 4); c.fillStyle = '#1c2a3c'; c.fillRect(-300, -112, 560, 10); bx(c, 86, -206, 32, 26, M, OL, 4, 8);
   // farlar, stop, plaka, yakıt kapağı
   fillPoly(c, '#f4f8ff', [286, -154, 322, -140, 342, -114, 300, -122]); c.strokeStyle = OL; c.lineWidth = 4; c.stroke(); dot(c, '#ffe9a0', 316, -128, 8); fillPoly(c, '#e01c2c', [-352, -168, -334, -176, -326, -116, -354, -112]); c.stroke(); c.fillStyle = '#ff9a3a'; c.fillRect(-350, -132, 20, 9); bx(c, 326, -86, 26, 13, '#ffb43a', OL, 3, 3); circ(c, -276, -140, 13); c.strokeStyle = 'rgba(8,20,40,.6)'; c.lineWidth = 2.6; c.stroke();
-  txt(c, 'GETZ', -262, -92, 20, { fill: '#e8eef8', it: 1 }); if (o.far) { c.globalCompositeOperation = 'lighter'; const g = c.createLinearGradient(330, 0, 700, 0); g.addColorStop(0, 'rgba(255,240,180,.55)'); g.addColorStop(1, 'rgba(255,240,180,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(326, -140); c.lineTo(700, -190); c.lineTo(700, 0); c.lineTo(326, -112); c.fill(); c.globalCompositeOperation = 'source-over'; }
+  if (!o.renk) txt(c, 'GETZ', -262, -92, 20, { fill: '#e8eef8', it: 1 }); if (o.far) { c.globalCompositeOperation = 'lighter'; const g = c.createLinearGradient(330, 0, 700, 0); g.addColorStop(0, 'rgba(255,240,180,.55)'); g.addColorStop(1, 'rgba(255,240,180,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(326, -140); c.lineTo(700, -190); c.lineTo(700, 0); c.lineTo(326, -112); c.fill(); c.globalCompositeOperation = 'source-over'; }
   // tekerler: çelik jant kapağı
   for (const X of [-226, 226]) { c.fillStyle = OL; c.beginPath(); c.arc(X, -56, 70, Math.PI, 0); c.fill(); dot(c, OL, X, -52, 57); dot(c, '#2c2a32', X, -52, 51); c.save(); c.translate(X, -52); c.rotate(yol / 52); dot(c, '#c4cad6', 0, 0, 34); c.fillStyle = '#6a7284'; for (let i = 0; i < 7; i++) { c.rotate(TAU / 7); c.fillRect(-3.4, 11, 6.8, 18); } dot(c, '#e8ecf4', 0, 0, 9); c.restore(); }
   c.restore();

@@ -56,6 +56,14 @@ class Match {
     if (this.ft > 2400) f.S.atk *= 1.0005;
     if (this.ft > 4800 && !l.dead && l.h <= 0) { FX.spark(l.x, l.y - l.H * .7, 'heavy', 1.6); Audio2.sfx('hitX'); l.ko(-l.dir, {}); }
   }
+  /* Zamanla işleyen hasar (Deniz'in süperi). f.kanser = { t: kalan kare, v: kare başına can }. Blok, zırh, kombo saymaz;
+     raunt başında reset() temizler. Can biterse dövüşçü yere yığılır. */
+  kanserTick(f) {
+    const k = f.kanser; if (f.dead || --k.t <= 0) { f.kanser = null; return; }
+    f.hp = Math.max(f.hpMin, f.hp - k.v); f.lagT = 10;
+    if (k.t % 80 === 0 && !this.headless) { FX.word(f.x + rnd(-30, 30), f.y - f.H - 26, pick(['OF...', 'BİTMEDİ Mİ?', 'BAŞIM...', 'ALLAH’IM...', 'KANSER OLDUM']), { size: 32, life: 46, fill: ['#eaffc0', '#8ad03a'] }); f.flash = 3; }
+    if (f.hp <= 0) { if (f.s === 'held') f.hp = 1; else f.ko(-f.dir, {}); }
+  }
   fire(f, type, o) { const p = new Proj(this, f, type, o); this.proj.push(p); return p; }
   shake(v, t = 16) { if (Settings.shake) { this.sh = Math.max(this.sh * (this.shT > 0 ? 1 : 0), v); this.shT = Math.max(this.shT, t); this.shM = Math.max(t, 1); } }
   note(side, s) { this.notes.push({ side, s, t: 0 }); if (this.notes.length > 4) this.notes.shift(); }
@@ -87,6 +95,7 @@ class Match {
       F[i].feed(b, p);
     }
     F[0].step(); F[1].step();
+    if (live) for (const f of F) if (f.kanser) this.kanserTick(f);
     if (live && this.takim) this.takimTick(press);
     if (live && this.o.yenilmez !== undefined) this.yazgi();
     this.bodies();

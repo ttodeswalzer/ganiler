@@ -96,6 +96,9 @@ const Audio2 = (() => {
     kemence(t) { const f = ac.createBiquadFilter(); f.type = 'peaking'; f.frequency.value = 1900; f.Q.value = 1.2; f.gain.value = 11; f.connect(sfxG); f.connect(verb); 'a4 b4 c5 b4 c5 d5 c5 b4 a4 b4 g4 a4 a4 b4 a4'.split(' ').forEach((n, i) => { const h = hz(midi(n)), s = t + i * .072; os(s, 'sawtooth', h, h, .012, .075, .2, f); os(s, 'sawtooth', h * 1.5, h * 1.5, .012, .06, .07, f); }); },
     whistle(t) { for (let i = 0; i < 9; i++) os(t + i * .035, 'sine', i % 2 ? 2350 : 2050, i % 2 ? 2300 : 2000, .006, .034, .22); os(t + .33, 'sine', 2250, 1700, .01, .2, .24); },
     wave(t) { nz(t, 'lowpass', 260, 2600, .6, .7, 1.1, 1.3); nz(t + .5, 'bandpass', 900, 3000, .6, .3, 1, .5); os(t, 'sine', 52, 34, .4, 1.4, .8); },
+    distL(t) { const d = drive('fuzz', 2400, .3); os(t, 'sawtooth', 82.4, 78, .001, .1, .6, d); os(t, 'sawtooth', 123.5, 118, .001, .1, .5, d); nz(t, 'lowpass', 3000, 500, .7, .001, .07, .6); },   // öfkeli Bora'nın hafif ve sert vuruşu
+    distH(t) { const d = drive('fuzz', 2800, .42); for (const h of [61.7, 62.2, 92.5, 123.4]) os(t, 'sawtooth', h, h * .94, .001, .42, .5, d); os(t, 'sine', 120, 38, .001, .26, 1); nz(t, 'lowpass', 4000, 300, .7, .001, .14, .8); },
+    gok(t) { nz(t, 'lowpass', 900, 60, .6, .01, 1.9, 1.1); os(t, 'sine', 62, 30, .02, 1.1, .7); },   // gök gürültüsü
     chug(t) { const d = drive('fuzz', 2600, .34); [0, .1, .2, .4].forEach(s => { os(t + s, 'sawtooth', 82.4, 82, .002, .08, .5, d); os(t + s, 'sawtooth', 123.5, 123, .002, .08, .4, d); }); },
     solo(t) { const d = drive('hard', 3800, .24); d.gain.value = 1; const e = ac.createGain(); e.gain.value = .3; e.connect(verb); 'e4 g4 a4 b4 d5 e5 g5 e5 d5 e5 g5 a5 b5 a5 g5 e5 d5 e5 b4 d5 e5 g5 b5 d6 e6'.split(' ').forEach((n, i) => { const h = hz(midi(n)); os(t + i * .068, 'sawtooth', h * .97, h, .003, .09, .55, d); os(t + i * .068, 'square', h * .97, h * 1.004, .003, .08, .2, d); }); },
     powerchord(t) { const d = drive('fuzz', 3000, .42); [82.4, 82.9, 123.5, 164.8, 165.6].forEach(h => os(t, 'sawtooth', h, h, .003, 1.3, .4, d)); nz(t, 'highpass', 5000, 5000, .5, .001, .8, .35); },
@@ -154,7 +157,7 @@ const Audio2 = (() => {
   const VC = {
     mete: { f: 128, s: .97, r: .12 }, omar: { f: 112, s: .92, r: 0 }, anil: { f: 158, s: 1.04, r: .16 }, bora: { f: 106, s: .95, r: .12 },
     ilker: { f: 84, s: .85, r: .5 }, ugur: { f: 122, s: 1, r: 0 }, sezer: { f: 146, s: 1.05, r: 0 },
-    berko: { f: 138, s: 1, r: .2 }, tayfo: { f: 176, s: 1.1, r: .08 }, baron: { f: 88, s: .87, r: .35 }, ece: { f: 225, s: 1.18, r: 0 }, bigo: { f: 98, s: .9, r: .4 }, remi: { f: 134, s: 1.02, r: .1 }, sarp: { f: 118, s: .96, r: .2 }, sevko: { f: 108, s: .92, r: .45 }, cemo: { f: 150, s: 1.05, r: 0 },
+    berko: { f: 138, s: 1, r: .2 }, tayfo: { f: 176, s: 1.1, r: .08 }, baron: { f: 88, s: .87, r: .35 }, ece: { f: 225, s: 1.18, r: 0 }, deniz: { f: 214, s: 1.16, r: .02 }, belgin: { f: 176, s: 1.02, r: .3 }, hidir: { f: 112, s: .93, r: .4 }, bigo: { f: 98, s: .9, r: .4 }, remi: { f: 134, s: 1.02, r: .1 }, sarp: { f: 118, s: .96, r: .2 }, sevko: { f: 108, s: .92, r: .45 }, cemo: { f: 150, s: 1.05, r: 0 },
   };
   function voice(id, ty) {
     if (!live() || api.mute) return;
@@ -162,6 +165,7 @@ const Audio2 = (() => {
     if (t - (last[key] ?? -9) < .12) return; last[key] = t;
     if (ty === 'ha') vox(t, { ...B, f: [f * 1.35, f * 1.6, f * 1.1], v: 'ha', d: .2, vol: 1.25, b: .5 });
     else if (ty === 'shout') { if (id === 'ugur') vox(t, { ...B, f: [f, f * 1.05], v: 'ea', d: .3, vol: .6 }); else if (id === 'anil') { vox(t, { ...B, f: [f * 1.5, f * 2.1], v: 'uy', d: .2, vol: .75 }); vox(t + .2, { ...B, f: [f * 2.2, f * 2.3, f * 1.5], v: 'ha', d: .4, vol: .8, wet: .4 }); } else vox(t, { ...B, r: Math.max(.2, c.r), f: [f * 1.5, f * 2.2, f * 1.7], v: 'hya', d: .46, vol: 1.15, wet: .4 }); }
+    else if (ty === 'laf') for (let i = 0; i < 3; i++) vox(t + i * .085, { ...B, f: [f * R(1.1, 1.5), f * R(.95, 1.25)], v: pick(['ha', 'ea', 'uy', 'oa', 'ew']), d: .075, vol: .7, b: .2 });   // hızlı hızlı konuşma
     else if (ty === 'roar') vox(t, { s: c.s * .95, r: .7, rf: 31, f: [f * 1.1, f * 1.9, f * 1.6, f * .9], v: 'waao', d: 1.05, vol: 1, wet: .6, b: .5 });
     else if (ty === 'growl') { vox(t, { s: .88, r: .9, rf: 27, f: [72, 84, 60], v: 'uoa', d: 1, vol: 1.05, wet: .7, b: 1.1 }); vox(t, { s: 1.1, r: .9, rf: 41, f: [96, 110, 70], v: 'oa', d: .8, vol: .5, b: 1.4 }); }
     else if (ty === 'laugh' || ty === 'laughBig') { const n = ty === 'laugh' ? 4 : 8; for (let i = 0; i < n; i++) vox(t + i * .135, { ...B, f: [f * (1.75 - i * .06), f * (1.35 - i * .05)], v: 'ha', d: .115, vol: ty === 'laugh' ? .6 : .85, b: .5, wet: .2 }); }
@@ -315,6 +319,15 @@ const Audio2 = (() => {
       bpm: 152, spb: 4, order: 'AAB', loop: 1, parts: {
         A: { len: 64, tr: [T('gtr', '!e2 !e2 !e2 e2:3 !e2 !e2 g2:2 f#2:2 !e2 !e2 bb2:2 | !e2 !e2 !e2 e2:3 !e2 !e2 a2:2 g2:2 f#2:2 f2:2 | !e2 !e2 !e2 e2:3 !e2 !e2 g2:2 f#2:2 !e2 !e2 bb2:2 | c3:4 b2:4 bb2:4 f2:4', .95), T('bass', 'e1 e1 e1 e1:3 e1 e1 g1:2 f#1:2 e1 e1 bb1:2 | e1 e1 e1 e1:3 e1 e1 a1:2 g1:2 f#1:2 f1:2 | e1 e1 e1 e1:3 e1 e1 g1:2 f#1:2 e1 e1 bb1:2 | c1:4 b0:4 bb0:4 f1:4'), D({ k: 'XXX.X.XXX.X.XXX.', s: '....X.......X...', o: 'x...x...x...x...', c: 'X...............|................|................|................' })] },
         B: { len: 64, tr: [T('gtr', 'e2:8 g2:8 | a2:8 bb2:8 | e2:8 c3:8 | b2:16', .9), T('bass', 'e1:8 g1:8 | a1:8 bb1:8 | e1:8 c1:8 | b0:16'), T('lead', 'e5:2 g5:2 b5:2 g5:2 e5:2 d5:2 b4:2 d5:2 | c5:2 e5:2 a5:2 e5:2 bb4:2 d5:2 f5:2 d5:2 | e5:4 b4:4 c5:4 g4:4 | f#5:8 d#5:8', .85), D({ k: 'X.X.X.X.X.X.X.X.', s: '........X.......', o: 'x...x...x...x...', c: 'X...............|................|X...............|................' })] },
+      },
+    }),
+    /* Fırtınadaki kule ve öfkeli Bora: çift kros, tremolo rifler, ağır koro */
+    kule: () => ({
+      bpm: 172, spb: 4, order: 'IAABAABC', loop: 1, loopTo: 1, parts: {
+        I: { len: 64, tr: [T('org', 'e3+g3+b3:32 | c3+e3+g3:16 b2+d#3+f#3:16', .8), T('gtr', '.:32 e2:16 c2:8 b1:8', .9), T('bass', '.:32 e1:16 c1:8 b0:8'), D({ t: '................|................|X...X...X...X...|X.X.X.X.XXXXXXXX', c: '................|................|X...............|X.......X.......' })] },
+        A: { len: 64, tr: [T('gtr', '!e2 !e2 !e2 f2:1 !e2 !e2 g2:2 !e2 !e2 !e2 bb2:1 !e2 !e2 a2:2 | !e2 !e2 !e2 f2:1 !e2 !e2 g2:2 c3:3 b2:3 bb2:2 | !e2 !e2 !e2 f2:1 !e2 !e2 g2:2 !e2 !e2 !e2 bb2:1 !e2 !e2 a2:2 | f2:4 g2:4 bb2:4 b2:4', 1), T('bass', 'e1 e1 e1 f1 e1 e1 g1:2 e1 e1 e1 bb1 e1 e1 a1:2 | e1 e1 e1 f1 e1 e1 g1:2 c1:3 b0:3 bb0:2 | e1 e1 e1 f1 e1 e1 g1:2 e1 e1 e1 bb1 e1 e1 a1:2 | f1:4 g1:4 bb1:4 b0:4'), D({ k: 'XxXxXxXxXxXxXxXx', s: '....X.......X...', o: 'x...x...x...x...', c: 'X...............|................|X...............|................' })] },
+        B: { len: 64, tr: [T('gtr', 'e2:8 c2:8 | g2:8 d2:8 | e2:8 c2:8 | b1:16', .95), T('bass', 'e1:2 e1:2 e1:2 e1:2 c1:2 c1:2 c1:2 c1:2 | g1:2 g1:2 g1:2 g1:2 d1:2 d1:2 d1:2 d1:2 | e1:2 e1:2 e1:2 e1:2 c1:2 c1:2 c1:2 c1:2 | b0:2 b0:2 b0:2 b0:2 b0:2 b0:2 b0:2 b0:2'), T('org', 'e3+g3+b3:8 e3+g3+c4:8 | d3+g3+b3:8 d3+f#3+a3:8 | e3+g3+b3:8 e3+g3+c4:8 | d#3+f#3+b3:16', .8), T('lead', 'b4:6 g4:2 c5:6 b4:2 | d5:6 b4:2 a4:4 f#4:4 | b4:4 e5:4 g5:4 e5:4 | f#5:8 d#5:8', .85), D({ k: 'X.X.X.X.X.X.X.X.', s: '....X.......X..-', o: 'x...x...x...x...', c: 'X.......X.......|X.......X.......|X.......X.......|X...............' })] },
+        C: { len: 32, tr: [T('gtr', 'e2:3 . e2:3 . f2:4 e2:4 | e2:3 . e2:3 . bb2:4 a2:4', 1), T('bass', 'e1:3 . e1:3 . f1:4 e1:4 | e1:3 . e1:3 . bb1:4 a1:4'), D({ k: 'X...X...X.X.X...', s: '........X.......', a: 'x...x...x...x...', c: 'X...............|X...............' })] },
       },
     }),
     vs: () => ({ bpm: 132, spb: 4, order: 'A', parts: { A: { len: 32, tr: [T('gtr', 'd2:3 d2:3 d2:2 f2:3 g2:3 a2:2 | bb2:3 a2:3 c3:2 d3:8', .95), T('brass', 'd3+a3:3 d3+a3:3 d3+a3:2 f3+c4:3 g3+d4:3 a3+e4:2 | bb3+f4:3 a3+e4:3 c4+g4:2 d4+a4:8', .8), D({ k: 'X..X..X.X..X..X.', s: 'X..X..X.X..X..X.|X..X..X.XXXX....', c: '................|........X.......' })] } } }),

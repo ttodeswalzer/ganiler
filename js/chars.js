@@ -152,6 +152,8 @@ const CHARS = [
     pals: [
       { skin: '#ecc3a4', hair: '#73431f', shirt: '#1b1b22', art: '#e2cf9a', pants: '#7d9bc0', shoe: ['#22222a', '#f2f2f2'], cord: '#c43a3a' },
       { skin: '#ecc3a4', hair: '#73431f', shirt: '#5c1420', art: '#f0e6d0', pants: '#33343f', shoe: ['#8a2a2a', '#f2f2f2'], cord: '#3a76c4' },
+      // hikâye finali: metal öfkesi. metal bayrağını fighter.js (ses, etki), heads.js (yüz boyası) ve HikayeDovus (ekran bozulması) okur
+      { skin: '#f0dcd0', hair: '#4a1a14', shirt: '#0c0b10', art: '#ff2a3a', pants: '#1c1a22', shoe: ['#101014', '#ff2a3a'], cord: '#ff2a3a', metal: 1 },
     ],
     chains: [{ id: 'b', at: [-26, 0], n: 5, seg: 20, dx: -1.6 }, { id: 'f', at: [40, 8], n: 4, seg: 17, dx: -.4 }, { id: 'n', at: [-20, 16], n: 4, seg: 19, dx: .4 }],
     idle: { py: 46.4, lean: 8, bend: 12, nhx: 2, nhy: 23, fhx: 25, fhy: 6, nfx: -15, ffx: 14 },
@@ -245,6 +247,9 @@ const CHARS = [
     pals: [
       { skin: '#e6b08b', hair: '#1d161c', shirt: '#1e1e25', trim: '#c4c8d4', pants: '#17171d', stripe: '#8b8f9e', shoe: ['#1b1b22', '#c4c8d4', '#2e2e38'] },
       { skin: '#e6b08b', hair: '#1d161c', shirt: '#34353f', trim: '#e0303c', pants: '#17171d', stripe: '#e0303c', shoe: ['#1b1b22', '#e0303c', '#2e2e38'] },
+      // hikâye: babasından kalan deri ceket, sağlam ve yırtık. Seçim ekranında çıkmaz (yalnızca ilk iki palet seçilir)
+      { skin: '#e6b08b', hair: '#1d161c', shirt: '#1e1e25', trim: '#c4c8d4', pants: '#17171d', stripe: '#8b8f9e', shoe: ['#1b1b22', '#c4c8d4', '#2e2e38'], deri: '#7a4526' },
+      { skin: '#e6b08b', hair: '#1d161c', shirt: '#1e1e25', trim: '#c4c8d4', pants: '#17171d', stripe: '#8b8f9e', shoe: ['#1b1b22', '#c4c8d4', '#2e2e38'], deri: '#7a4526', yirtik: 1 },
     ],
     chains: [{ id: 'b', at: [-26, 0], n: 5, seg: 17.5, dx: -3.6 }, { id: 'f', at: [43, 4], n: 3, seg: 16, dx: -.5 }, { id: 'n', at: [-20, 14], n: 4, seg: 17, dx: -1.4 }],
     idle: { lean: 1, bend: 3, nhx: 2, nhy: 24, fhx: 25, fhy: 13, nt: 'fist', ft: 'grab' },
@@ -259,7 +264,17 @@ const CHARS = [
       });
       folds(c, T, t);
       c.strokeStyle = p.trim; c.lineWidth = 2; tLine(c, T, [[-1.1, -.13], [0, -.17], [1.1, -.13]]);
+      if (p.deri) {                                                         // önü açık deri ceket
+        const d = tone(p.deri);
+        for (const s of [-1, 1]) {
+          const y = p.yirtik && s < 0; tPoly(c, T, y ? [[-1.4, .1], [-1.4, 1.1], [u - .62, 1.1], [u - .7, .82], [u - .5, .7], [u - .8, .56], [u - .66, .4], [u - 1, .3], [u - .86, .14]] : [[s * 1.4, -.4], [s * 1.4, 1.1], [u + s * .5, 1.1], [u + s * .42, .5], [u + s * .5, -.4]]);
+          c.fillStyle = d.b; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.4; c.stroke(); if (y) continue;
+          tPoly(c, T, [[u + s * .46, 1.08], [u + s * .8, .92], [u + s * .74, .66], [u + s * .43, .56]]); c.fillStyle = d.h; c.fill(); c.lineWidth = .8; c.stroke(); c.strokeStyle = '#d8dce4'; c.lineWidth = .7; tLine(c, T, [[u + s * .46, .5], [u + s * .53, -.3]]);
+        }
+        if (p.yirtik) { c.strokeStyle = tone(p.shirt).h; c.lineWidth = .8; tLine(c, T, [[u + .7, .5], [u + .86, .34], [u + .74, .2]]); }
+      }
     },
+    wrist(c, B, pal, far, near) { if (pal.deri && !(pal.yirtik && near)) KUMAS.onKol(c, this, { shirt: pal.deri, trim: tone(pal.deri).s }, far, B, []); },
     collar(c, A, T) { crew(c, A, T, A.pal.trim, .88); },
     sleeveArt(c, L, t, pal, far) { c.fillStyle = tone(pal.trim, far).b; c.fillRect(L + 2.4, -9, 1.7, 20); },
     legArt(c, part, L, t, pal, far) { c.fillStyle = tone(pal.stripe, far).b; c.fillRect(-9, 1.2, L + 20, .9); c.fillRect(-9, 3, L + 20, .9); },

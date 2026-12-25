@@ -159,7 +159,7 @@ function drawFace(c, A, q) {
   const blink = A.blink < 0 && !e.eyes, lid = (e.lid || .7) * (q.lid || 1);
   // göz çukuru
   c.fillStyle = t.s; c.globalAlpha = .5; oval(c, n[0], n[1] - 1, n[2] * .72, n[3] * .72); c.fill(); oval(c, f[0], f[1] - 1, f[2] * .7, f[3] * .74); c.fill(); c.globalAlpha = 1;
-  const o = { iris: A.pal.kizil ? '#e0101c' : q.iris, kan: A.pal.kizil, lid, eyes: e.eyes, t: A.t, look: q.look };
+  const o = { iris: A.pal.kizil || A.pal.metal ? '#e0101c' : q.iris, kan: A.pal.kizil || A.pal.metal, lid, eyes: e.eyes, t: A.t, look: q.look };
   eye(c, n[0], n[1], n[2], n[3], Object.assign({}, o, { shut: blink || e.wink || A.bruised && !e.eyes }));
   eye(c, f[0], f[1], f[2], f[3], Object.assign({}, o, { shut: blink }));
   const fo = e.f ? e.f[0] : e.o, fi = e.f ? e.f[1] : e.i, bt = q.bth || 5, by = q.by || 0;
@@ -320,6 +320,7 @@ function goatee(c, col, m, t, full = 1) {
           c.fillRect(17.6, 36, 4.4, 5);
         },
       });
+      if (A.pal.metal) { c.fillStyle = '#0c0a10'; for (const p of ['M-6,6 L2,8 L-1,30 Z', 'M4,8 L13,8 L8,36 Z', 'M24,7 L31,7 L29,30 Z', 'M-6,-14 L2,-15 L-4,-32 Z', 'M24,-15 L31,-14 L30,-30 Z']) c.fill(new Path2D(p)); }   // öfke: black metal boyası
       glasses(c, A);
       hairFill(c, cap, h, st);
       const n = ch0(A, 'n', [[-20, 16], [-20, 36], [-20, 54], [-19, 72], [-18, 88]]);

@@ -41,7 +41,7 @@ class Fighter extends Actor {
     this.x = x; this.h = 0; this.vx = this.vy = this.kb = 0; this.dir = dir; this.y = FLOOR;
     this.hp = this.lag = this.hpMax; this.stun = 0; this.combo = 0; this.comboDmg = 0; this.hs = 0; this.jug = 0; this.walkPh = 0;
     this.hist = []; this.buf = {}; this.inv = 0; this.dead = false; this.flash = 0; this.lagT = 0; this.en = this.enMax; this.enT = this.enFl = 0; this.weak = 0;
-    this.armGone = this.armsGone = 0; this.noNear = this.noFar = false; this.noInk = false; this.grav = 0;
+    this.armGone = this.armsGone = 0; this.noNear = this.noFar = false; this.noInk = false; this.grav = 0; this.kanser = null;
     this.endMove(); this.go('idle');
     this.pose(this.poseOf(null), 1); this.p.rot = 0; this.resolve(); this.hair(true);
   }
@@ -52,7 +52,8 @@ class Fighter extends Actor {
     return _poseCache[k] || (_poseCache[k] = mkPose(this.ch.idle, p ? P[p] : {}));
   }
   use(p, k = .3) { this.tp = this.poseOf(p); this.tk = k; }
-  voice(t) { Audio2.voice(this.ch.id, t); }
+  // pal.metal (hikâye finalindeki öfkeli Bora): bütün bağırışları growl olur
+  voice(t) { Audio2.voice(this.ch.id, this.pal.metal && (t === 'ha' || t === 'shout') ? 'growl' : t); }
   go(s) { this.s = s; this.st = 0; }
   endMove() {
     this.mv = null; this.sp = null; this.hb = null; this.conn = 0; this.hitIds = null; this.lt = 0; this.bnc = 0; this.float = 0; this.grav = 0;
@@ -84,7 +85,7 @@ class Fighter extends Actor {
     const low = this.s === 'crouch' || (this.mv && this.mv.cr) || (this.s === 'hit' && this.wasCr) || (this.s === 'block' && this.inp.d);
     if (this.h > 0 && this.s !== 'special') L.push({ x0: -w * .85, x1: w * .9, y0: H * .2, y1: H * .94 });
     else L.push(low ? { x0: -w, x1: w * 1.3, y0: 0, y1: H * .69 } : { x0: -w * .95, x1: w * 1.05, y0: 0, y1: H * .93 });
-    if (this.mv && this.st >= this.mv.su - 1) { const b = this.boxOf(this.mv, this.mvN); L.push({ x0: 0, x1: b.x1 - 26, y0: b.y0 + 8, y1: b.y1 - 8 }); }
+    if (this.mv && !this.mv.laf && this.st >= this.mv.su - 1) { const b = this.boxOf(this.mv, this.mvN); L.push({ x0: 0, x1: b.x1 - 26, y0: b.y0 + 8, y1: b.y1 - 8 }); }
     return L.map(b => this.toWorld(b));
   }
   strike(b) { this.hb = b; }
@@ -140,6 +141,7 @@ class Fighter extends Actor {
     const o = (this.ch.normals || {})[n];
     this.mv = o ? Object.assign({}, NORMALS[n], o) : NORMALS[n]; this.mvN = n; this.conn = 0; this.hitIds = new Set(); this.go('attack'); this.clearBuf();
     if (!this.mv.air) this.vx = 0;
+    if (this.mv.laf) { this.voice('laf'); return; }
     Audio2.sfx(this.mv.light ? 'whoosh' : 'whooshH'); if (!this.mv.light && Math.random() < .5) this.voice('ha');
   }
   throwable() { const o = this; return o.h <= 0 && ['idle', 'crouch', 'attack', 'special', 'dizzy', 'laugh'].includes(o.s) && o.inv <= 0 && !(o.s === 'special' && o.armor); }
@@ -208,11 +210,16 @@ class Fighter extends Actor {
     const high = (this.y - at[1]) > this.H * .58, wasAir = this.h > 0 || this.s === 'fall', cr = this.s === 'crouch' || (this.mv && this.mv.cr) || (this.s === 'hit' && this.wasCr);
     this.endMove(); this.flash = 5; this.mash = 0;
     // etki
-    const big = b.dmg >= 200;
-    FX.spark(at[0], at[1], heavy ? 'heavy' : 'hit', big ? 1.6 : heavy ? 1.05 : .9); FX.sweat(at[0], at[1], k, heavy ? 6 : 3);
-    Audio2.sfx(b.slap ? 'slap' : big ? 'hitX' : heavy ? 'hitH' : 'hitL'); if (heavy || Math.random() < .4) this.voice('hurt');
+    const big = b.dmg >= 200, laf = att.ch.laf, metal = att.pal.metal;
+    if (laf) { FX.ring(at[0], at[1], { col: '#ffb0c0', r1: heavy ? 90 : 56, w: 9 }); Audio2.sfx('pop'); }                       // Deniz: darbe yok, laf var
+    else {
+      FX.spark(at[0], at[1], heavy ? 'heavy' : 'hit', big ? 1.6 : heavy ? 1.05 : .9); FX.sweat(at[0], at[1], k, heavy ? 6 : 3);
+      if (metal) { W.dist = Math.max(W.dist || 0, heavy ? 26 : 13); Audio2.sfx(heavy ? 'distH' : 'distL'); FX.ring(at[0], at[1], { col: '#ff2a3a', r1: heavy ? 190 : 100, w: 14 }); }   // W.dist: ekran bozulması (HikayeDovus çizer)
+      else Audio2.sfx(b.slap ? 'slap' : big ? 'hitX' : heavy ? 'hitH' : 'hitL');
+    }
+    if (heavy || Math.random() < .4) this.voice('hurt');
     if (counter) W.note(att.side, 'KARŞI!');
-    if (heavy && !b.su && Math.random() < .5) FX.word(at[0] + k * 26, at[1] - 60, pick(['KÜT!', 'ÇAT!', 'PAT!', 'GÜM!', 'TAK!']));
+    if (heavy && !b.su && Math.random() < .5) FX.word(at[0] + k * 26, at[1] - 60, pick(laf ? ['OF!', 'YETER!', 'TAMAM YA!', 'BAŞIM!'] : metal ? ['DJENT!', 'BRRRÜT!', 'KRAAANG!', 'GRÖÖV!'] : ['KÜT!', 'ÇAT!', 'PAT!', 'GÜM!', 'TAK!']));
     if (big) { FX.word(at[0], at[1] - 100, pick(['GÜÜÜM!', 'ÇAAAT!', 'KÜÜÜT!']), { size: 96, life: 50 }); W.shake(24, 28); W.white = 7; } else if (heavy) W.shake(7, 12);
     const hs = b.one ? 26 : b.su ? (src === 'melee' ? 5 : 3) : heavy ? 11 : 7; this.hs = hs; if (src === 'melee') att.hs = hs;
     this.dir = -k;
@@ -309,13 +316,24 @@ class Fighter extends Actor {
     if (!m.air) this.vx = m.cr || !(i.f || i.b) ? 0 : (i.f ? this.S.wf : -this.S.wb) * (m.kick ? .5 : .75) * this.dir;
     if (t <= m.su * .6) this.use(m.w, .5); else if (t <= m.su + m.ac + Math.min(5, m.rc * .3)) this.use(m.h, .72); else if (m.air) this.use(m.h, .3); else { this.use(m.cr ? 'crouch' : null, .27); }
     if (this.p.rot && m.air) this.p.rot = 0;
-    if (t > m.su && t <= m.su + m.ac) { const b = this.boxOf(m, this.mvN); this.hb = Object.assign({ id: 1, x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1 }, m); }
+    if (m.laf && t === m.su + 1 && !this.W.headless) FX.laf(this.x + this.dir * (m.laf * .62), this.y - this.H * (m.cr ? .62 : .93), pick(this.ch.laflar), this.dir, m.light ? 25 : 32);
+    if (t > m.su && t <= m.su + m.ac) { const b = m.laf ? { x0: 0, x1: m.laf, y0: m.air ? -30 : 20, y1: this.H } : this.boxOf(m, this.mvN); /* laf: kutu uzuvdan değil, sesin menzilinden */ this.hb = Object.assign({ id: 1, x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1 }, m); }
     if (this.vx && !m.air && !m.kick) this.stride(i.f ? 1 : -1);
     // vurunca iptal (kombo)
     if (m.cancel && this.conn && t > m.su && t < m.su + m.ac + 12) { const w = this.want(); if (w && (w[0] === 's' || (m.light && t > m.su + m.ac)) && this.act('c')) return; }
     if (!m.air && t >= tot) { this.vx = 0; const c = m.cr && this.inp.d; this.mv = null; this.conn = 0; this.go(c ? 'crouch' : 'idle'); }
   }
+  // Deniz'in "fırlatması": kimseyi kaldırmaz, karşısındakini lafa tutar; dinleyen kendiliğinden bayılır
+  lafaTut() {
+    const o = this.opp, t = this.st, d = this.dir, i = Math.floor(t / 7) % 2; this.use({ ...P.stand, lean: 6, nhx: i ? 12 : 4, nhy: i ? 2 : 14, fhx: i ? 16 : 19, fhy: i ? 8 : -12, nt: 'open', ft: 'open', ex: i ? 'laugh' : 'shout' }, .4);
+    o.x = lerp(o.x, this.x + d * (this.half + o.half + 34), .3);
+    if (t < 9 && o.buf.hp > 0 && o.s === 'held') { this.endMove(); o.go('idle'); o.kb = d * 9; this.W.note(o.side, 'KAÇIŞ!'); o.clearBuf(); return; }
+    if (t % 12 === 3 && t < 34) { this.voice('laf'); if (!this.W.headless) FX.laf(this.x + d * 70, this.y - this.H * (1 + (t % 24 < 12 ? 0 : .14)), pick(this.ch.laflar), d, 24); }
+    if (t === 36) { const dm = Math.round(118 * this.S.atk / o.S.def * (this.W.dmgMul ? this.W.dmgMul[this.side] : 1)); o.pend = dm; this.comboN = 1; this.comboD = dm; if (!this.W.headless) FX.word(o.x, o.y - o.H - 20, 'BAYILDI!', { size: 46 }); o.launch(d * 4, 5); o.jug = 3; this.gain(9); }
+    if (t >= 48) this.endMove();
+  }
   stepThrow() {
+    if (this.ch.laf) { this.lafaTut(); return; }
     const o = this.opp, t = this.st, d = this.dir;
     if (t < 9) { this.use('grab', .5); o.x = this.x + d * (this.half + o.half * .7); if (o.buf.hp > 0 && t < 8 && o.s === 'held') { this.endMove(); o.go('idle'); this.kb = -d * 9; o.kb = d * 9; FX.spark((this.x + o.x) / 2, this.y - this.H * .7, 'block'); Audio2.sfx('block'); this.W.note(o.side, 'KAÇIŞ!'); o.clearBuf(); } return; }
     if (t < 19) { this.use('heave', .35); const u = (t - 9) / 10; o.x = lerp(o.x, this.x + d * 6, .3); o.h = lerp(o.h, this.H * .62, .3); o.p.rot = lerp(0, -92, u); return; }
@@ -362,6 +380,9 @@ class Fighter extends Actor {
       const y = this.y - this.H * .52, a = this.spin; c.save(); c.translate(this.x, y);
       for (const [r, w, col, al] of [[132, 34, '#8fb7ff', .3], [126, 16, '#fff', .65]]) { c.strokeStyle = col; c.globalAlpha = al; c.lineWidth = w; c.lineCap = 'round'; for (const o of [0, Math.PI]) { c.beginPath(); c.ellipse(0, 0, r, r * .26, 0, a + o - 1.7, a + o); c.stroke(); } }
       c.globalAlpha = 1; c.save(); c.translate(Math.cos(a) * 112, Math.sin(a) * 30); c.rotate(Math.cos(a) >= 0 ? Math.PI / 2 : -Math.PI / 2); c.scale(this.U * (.7 + .3 * Math.abs(Math.cos(a))), this.U); c.translate(0, 22); drawAxe(c); c.restore(); c.restore();
+    }
+    if (this.kanser) {                 // kafanın üstünde dönüp duran laflar
+      const h = this.world(this.headPt([0, -70])); for (let i = 0; i < 4; i++) { const a = this.W.t * .05 + i * TAU / 4; txt(c, ['bla', 'yani', 'şey', 'işte'][i], h[0] + Math.cos(a) * 62, h[1] + Math.sin(a) * 17, 21, { fill: '#c8f08a', st: OUT, sw: 5, it: 1, a: .55 + Math.sin(a) * .4 }); }
     }
     if (this.s === 'dizzy') {          // baş dönmesi: martılar
       const h = this.world(this.headPt([0, -62]));

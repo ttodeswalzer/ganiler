@@ -26,12 +26,14 @@ Betikler ortak kapsamda, `index.html` içindeki sırayla yüklenir (modül yok).
 | `js/fighter.js` | Dövüşçü durumları, `STATS`, güç, enerji, blok |
 | `js/match.js` | Raund, çarpışma, kamera, yapay zekâ (`AI`, `AIP`) |
 | `js/chars_ek.js` | Bigo ve Remi: bütün parçaları tek dosyada; ortak eşofman çizimi (`KUMAS`), pasta, zaza |
+| `js/chars_deniz.js` | Deniz: bütün parçaları tek dosyada; konuşarak vurma |
 | `js/fx.js`, `js/audio.js` | Efekt ve mermiler; kodla üretilen ses ve müzik |
-| `js/stages.js`, `js/stage_*.js` | Harita altyapısı; Kadıköy, Grange Bar, Modsan, Çamsan Park AVM (gündüz ve gece), Üsküdar, Yenidoğan, Havacılar. `apartman` ve `dukkan` ortak çizimler |
+| `js/stages.js`, `js/stage_*.js` | Harita altyapısı; Kadıköy, Grange Bar, Modsan, Çamsan Park AVM (gündüz ve gece), Üsküdar, Yenidoğan, Havacılar, Kız Kulesi (fırtına). `apartman` ve `dukkan` ortak çizimler |
 | `js/ui.js`, `js/scenes.js`, `js/main.js` | Göstergeler, menüler ve ekranlar, ana döngü |
 | `js/hikaye.js` | Hikâye modu: bölümler, diyaloglar, maç ayarları (`BOLUMLER`) |
 | `js/hikaye_sahne.js` | Ara sahne motoru: `Sahne`, `Oyuncu`, konuşma kutusu, Getz |
 | `js/hikaye_karakter.js` | Yalnızca hikâyedekiler: Berko, Tayfo, Sarp, Şevko, Cemo, Baron, Ece |
+| `js/hikaye_rakip.js` | Yalnızca hikâyedekiler: Hıdır Usta (dönerci), Belgin (final boss) |
 | `araclar/denge.html` | Yapay zekâyı kendisiyle dövüştürüp kazanma oranı ölçer (`?sn=40&lv=1,3`) |
 
 ## Karakterler
@@ -49,6 +51,7 @@ Tarifler oyunun sahibinden geldi. Görünüşü değiştirirken bunlara sadık k
 | `sezer` | Uzun saçlı, sakalsız, hafif göbekli, siyah giyinir; özel gücü kolunu çıkarıp fırlatmak | 181 / 79 |
 | `bigo` | Kel, kalın enseli, sarı camlı damla gözlük, bordo eşofman, tahta eller; cümle sonunda "cürüm" der | 187 / 100 |
 | `remi` | Sıska metalci, uzun kumral saç, ters lacivert şapka, bıyık ve keçi sakal; kimsenin tarafını tutmaz | 181 / 62 |
+| `deniz` | Uzun düz koyu kahve saç, yeşil göz, kırmızı V yaka tişört, kolunda ince çizgi dövme; sahneye girip konuyla ilgisiz şeyler anlatır | 168 / 58 |
 
 ## Dövüş kuralları
 
@@ -59,6 +62,8 @@ Tarifler oyunun sahibinden geldi. Görünüşü değiştirirken bunlara sadık k
 - Enerji azken sert vuruş hafife döner ve özel güç çıkmaz. Blokta enerji biterse savunma kırılır.
 - Blok tuşu her yükseklikteki vuruşu tutar. Geri basarak savunmada alçak vuruşlar için eğilmek gerekir.
 - Yürürken yumruk ve tekme atılabilir. Bu yüzden fırlatma ileri + yumruk değil, blok + sert yumruktur.
+- **Deniz asla fiziksel şiddet uygulamaz**, yalnızca konuşarak hasar verir. `ch.laf: 1` ve `normals` içindeki `laf` (sesin menzili) bunu sağlar; vuruş kutusu uzuvdan hesaplanmaz, fırlatma yerine `lafaTut` çalışır. Pozlarında eli rakibe uzatma.
+- **Zamanla işleyen hasar:** `f.kanser = { t: kare, v: kare başına can }`, `Match.kanserTick` işler. Raund başında silinir.
 - Anıl, Mete'den bir tık zayıf kalmalı. Bora'nın yumrukları eğilen rakibe de değmeli (`normals` içindeki `lpHb` pozu bunun için).
 
 ## Hikâye modu
@@ -71,9 +76,12 @@ Diyalog değiştirmek ya da bölüm eklemek için yalnızca `hikaye.js` yeter. A
 { poz: { sezer: 'otur' }, bekle: 40 },         // duruş, 40 kare bekle
 ```
 
-- **Omurga:** Sezer'in çalınan telefonu (içinde rahmetli babasının sesli mesajı). Getz Omar'ındır ve hikâye onun üzerinden yürümez.
-- **Dil:** diyaloglar günlük ve gerçekçi; nutuk, süper kahraman lafı yok. Sezer'in kafe sahnesi ve Bigo'nun zaza sahnesi mutlaka kalır.
-- **Anıl** hikâyeye kel başlar (`pals` sonundaki `kel: 1`), 5. bölümün sonunda saçı çıkar. Remi ve Bigo hikâyede oynanmaz.
+- **Omurga:** Ece'yi eski sevgilisi Berko kaçırır, Ganiler semt semt arar. Final boss Belgin'dir. Getz Omar'ındır ve hikâye onun üzerinden yürümez.
+- **Belgin:** kötülüğü feminist ya da kilolu olması değil, Ece'yi dinlememesidir. Kilo ve cinsiyetle dalga geçen replik yazma.
+- **Dil:** yetişkinlere göre, duygusal ve gerçekçi; yer yer küfürlü ("hassiktir" düzeyinde). Nutuk, süper kahraman lafı yok. Sezer'in kafe sahnesi ve Bigo'nun zaza sahnesi mutlaka kalır.
+- **Anıl** hikâyeye kel başlar (`pals` sonundaki `kel: 1`), 5. bölümün sonunda kafasına losyon dökülür, 7. bölüme saçlı girer. Remi, Bigo ve Deniz hikâyede oynanmaz.
+- **Ceket:** Sezer'in son iki paleti deri ceketli (`deri`) ve kolu yırtık (`yirtik`). 1. bölümde can `mac.yirt[0]` altına inince palet değişir (`HikayeDovus.tick`).
+- **Metal öfkesi:** Bora'nın son paleti (`metal: 1`) yüz boyası, distortion'lı vuruş sesi ve yazısı getirir. Vuruşlar `W.dist` değerini yükseltir, `HikayeDovus` ekranı buna göre bozar (`bozul`). Sarsıntı ayarı kapalıysa ekran bozulmaz.
 - **Takım maçı:** `mac: { biz: ['omar', 'ilker'], onlar: ['berko', 'tayfo'], harita: 'camsan' }`. `kaybet: 1` maçı kazanılamaz yapar (`Match.yazgi`).
 - Takım maçında `f[0]` ve `f[1]` değişir; dövüşçüyü değişkende saklama.
 - Hikâye karakterleri `CHARS` dizisinde değil yalnızca `CH` içindedir, bu yüzden seçim ekranında ve turnuvada çıkmazlar.
@@ -83,7 +91,7 @@ Diyalog değiştirmek ya da bölüm eklemek için yalnızca `hikaye.js` yeter. A
 
 ## Yeni içerik eklerken
 
-- **Karakter:** `CHARS` (chars.js), `HEADS` (heads.js), `MOVES` ve `WIN` (moves.js), `STATS` (fighter.js), `AIP` (match.js), `ACC`, `ACC2` ve `HOME` (ui.js), ses (audio.js), kapaktaki sıra (scenes.js başındaki `order`). Hepsini tek dosyada tutmak için `chars_ek.js` örnek alınabilir. Ekranlar `IDS.length`'e göre çizilir; yalnızca seçim ızgarası 5 x 2 (9 dövüşçü + rastgele), 10. dövüşçü için `Select.cell` ve `mv` değişmeli.
+- **Karakter:** `CHARS` (chars.js), `HEADS` (heads.js), `MOVES` ve `WIN` (moves.js), `STATS` (fighter.js), `AIP` (match.js), `ACC`, `ACC2` ve `HOME` (ui.js), ses (audio.js), kapaktaki sıra (scenes.js başındaki `order`). Hepsini tek dosyada tutmak için `chars_ek.js` örnek alınabilir. Ekranlar `IDS.length`'e göre çizilir; yalnızca seçim ızgarası 6 x 2 (en çok 11 dövüşçü + rastgele), 12. dövüşçü için `Select.cell` ve `mv` değişmeli.
 - **Harita:** yeni `js/stage_*.js` dosyası (`STAGES` kaydı), `index.html` içine betik satırı, `MAPS` (ui.js), turnuva haritasındaki `PIN` (scenes.js), müzik (audio.js). Harita seçme ekranı `MAPS` uzunluğuna göre çizilir; `scenes.js` içindeki `thumb` kamera tablosuna da ekle.
 - **Tuş:** `ACT`, `ACT_LIST`, `ACT_NAME`, `DEFAULT_KEYS` ve oyun kolu eşlemesi (core.js), dokunmatik düğme (index.html), README tablosu. Eski kayıtlı ayarlarda yeni tuş bulunmaz, `Store.load` bunu tamamlar.
 - **Vuruş:** Vuruş kutusu pozdaki uzuvdan hesaplanır (`boxOf`). Poz değişince menzil de değişir.
@@ -106,5 +114,6 @@ Diyalog değiştirmek ya da bölüm eklemek için yalnızca `hikaye.js` yeter. A
 
 - Grange Bar ve Modsan hayal edilerek çizildi, gerçek fotoğraflara göre düzeltilebilir.
 - Yenidoğan ve Havacılar fotoğraf görülmeden çizildi.
+- Kız Kulesi'nin terası gerçeğine göre değil, final sahnesi için hayal edilerek çizildi.
 - Omar ve Bigo dışındaki kilolar tahmin; gerçekleri gelince girilecek.
 - Gerçek telefonda ve gerçek oyun kolunda denenmedi.

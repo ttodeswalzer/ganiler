@@ -49,6 +49,7 @@ const FX = {
   },
   dust(x, y, n = 6, dir = 0, col = '#e6dcc8') { for (let i = 0; i < n; i++) this.add({ k: 'puff', x: x + rnd(-14, 14), y: y + rnd(-6, 2), vx: rnd(-2.4, 2.4) + dir * rnd(1, 3), vy: rnd(-1.6, -.2), dr: .93, r: rnd(7, 17), col, life: irnd(16, 30) }); },
   word(x, y, s, o = {}) { this.add(Object.assign({ k: 'word', x, y, s, rot: rnd(-.16, .16), size: 54, life: 34, vy: -.6 }, o)); },
+  laf(x, y, s, dir = 1, size = 28) { this.add({ k: 'laf', x, y, s, dir, size, life: 34, vy: -.5 }); },   // konuşma balonu (Deniz)
   ring(x, y, o = {}) { this.add(Object.assign({ k: 'ring', x, y, r0: 10, r1: 120, col: '#fff', w: 12, life: 18 }, o)); },
   sweat(x, y, dir, n = 5) { for (let i = 0; i < n; i++) this.add({ k: 'drop', x, y, vx: dir * rnd(1.5, 6), vy: rnd(-6, -1), g: .42, r: rnd(2, 3.6), col: '#dff4ff', life: 26 }); },
   ink(x, y, n = 8, sp = 6) { for (let i = 0; i < n; i++) { const a = rnd(TAU); this.add({ k: 'drop', x, y, vx: Math.cos(a) * rnd(1, sp), vy: Math.sin(a) * rnd(1, sp) - 1, g: .22, r: rnd(3, 8), col: pick(['#16203c', '#24407a', '#46e2ff']), life: irnd(16, 34) }); } },
@@ -70,6 +71,12 @@ const FXD = {
   puff(c, p, u) { c.globalAlpha = .62 * (1 - u); dot(c, p.col, p.x, p.y, p.r * (.6 + u * 1.1)); },
   drop(c, p, u) { c.globalAlpha = 1 - u * u; c.fillStyle = p.col; oval(c, p.x, p.y, p.r * 1.25 * (1 - u * .4), p.r * .8, Math.atan2(p.vy, p.vx)); c.fill(); },
   shard(c, p, u) { c.globalAlpha = u > .7 ? (1 - u) / .3 : 1; c.translate(p.x, p.y); c.rotate(p.rot + p.t * .22 * sgn(p.vx)); c.fillStyle = p.col; c.strokeStyle = OUT; c.lineWidth = 1.4; poly(c, [-p.r, -p.r * .4, p.r * .3, -p.r * .7, p.r, p.r * .2, -p.r * .2, p.r * .6]); c.fill(); c.stroke(); },
+  laf(c, p, u) {
+    c.save(); c.translate(p.x, p.y); const s = u < .15 ? easeBack(u / .15) : 1; c.scale(Math.max(.01, s), Math.max(.01, s)); c.globalAlpha = u > .75 ? (1 - u) / .25 : 1;
+    const w = p.s.length * p.size * .56 + 26, h = p.size * 1.55; c.lineJoin = 'round'; c.fillStyle = '#fff'; c.strokeStyle = OUT; c.lineWidth = 5;
+    poly(c, [-p.dir * w * .3, h * .3, -p.dir * w * .48, h * .95, -p.dir * w * .08, h * .42]); c.stroke(); rr(c, -w / 2, -h / 2, w, h, h * .45); c.stroke(); c.fill(); poly(c, [-p.dir * w * .3, h * .3, -p.dir * w * .48, h * .95, -p.dir * w * .08, h * .42]); c.fill();
+    txt(c, p.s, 0, 1, p.size, { fill: '#8a1428', it: 1, max: w - 14 }); c.restore();
+  },
   ring(c, p, u) { c.globalAlpha = 1 - u; c.strokeStyle = p.col; c.lineWidth = p.w * (1 - u) + 1; oval(c, p.x, p.y, lerp(p.r0, p.r1, easeOut(u)), lerp(p.r0, p.r1, easeOut(u)) * (p.sq || 1)); c.stroke(); },
   word(c, p, u) { const s = u < .22 ? easeBack(u / .22) : 1; txt(c, p.s, p.x, p.y, p.size, { rot: p.rot, scale: Math.max(.01, s), it: 1, fill: p.fill || GOLD, st: OUT, sw: p.size * .2, st2: '#fff', sw2: p.size * .32, a: u > .75 ? (1 - u) / .25 : 1 }); },
   ghost(c, p, u) { c.globalAlpha = .42 * (1 - u); c.drawImage(p.img, p.x, p.y); },
