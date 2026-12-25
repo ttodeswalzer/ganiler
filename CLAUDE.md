@@ -1,0 +1,81 @@
+# Ganiler: geliştirme notları
+
+Tarayıcıda çalışan, Street Fighter tarzı 2D dövüş oyunu. Oyuncuya yönelik bilgiler README.md dosyasında.
+Kullanıcıyla ve oyun içindeki metinlerde Türkçe kullan.
+
+## Çalıştırma ve yayın
+
+- Kütüphane, paket ya da derleme yok. `index.html` dosyasını tarayıcıda açmak yeterli.
+- `main` dalına gönderilen her şey birkaç dakika içinde herkesin oynadığı adrese yansır: https://ttodeswalzer.github.io/ganiler/
+- Birden fazla kişi çalışıyor. İşe başlamadan önce `git pull` yap, göndermeden önce tekrar kontrol et. `git push --force` kullanma.
+- **Her yayında `index.html` içindeki bütün `?v=N` sayılarını bir artır.** Yoksa oyuncuların tarayıcısı eski dosyaları kullanır.
+- Depo herkese açık. Commit'lerde GitHub'ın `noreply` adresini kullan, dosyalara kişisel bilgi yazma.
+
+## Dosyalar
+
+Betikler ortak kapsamda, `index.html` içindeki sırayla yüklenir (modül yok).
+
+| Dosya | İçerik |
+|---|---|
+| `js/core.js` | Sabitler, ayarlar, klavye / oyun kolu / dokunmatik girdisi |
+| `js/figure.js`, `js/sprite.js` | İskelet ve beden çizimi, hız için önbellek |
+| `js/chars.js`, `js/heads.js` | Görünüş, boy, kilo, renkler, laflar; kafalar |
+| `js/poses.js` | Pozlar ve ortak vuruşlar (`NORMALS`) |
+| `js/moves.js` | Özel güçler, süperler, galibiyet hareketleri |
+| `js/fighter.js` | Dövüşçü durumları, `STATS`, güç, enerji, blok |
+| `js/match.js` | Raund, çarpışma, kamera, yapay zekâ (`AI`, `AIP`) |
+| `js/fx.js`, `js/audio.js` | Efekt ve mermiler; kodla üretilen ses ve müzik |
+| `js/stages.js`, `js/stage_*.js` | Harita altyapısı; Kadıköy, Grange Bar, Modsan |
+| `js/ui.js`, `js/scenes.js`, `js/main.js` | Göstergeler, menüler ve ekranlar, ana döngü |
+
+## Karakterler
+
+Tarifler oyunun sahibinden geldi. Görünüşü değiştirirken bunlara sadık kal.
+
+| id | Tarif | Boy / kilo |
+|---|---|---|
+| `mete` | Kaslı, hafif uzun saçlı, keçi sakal ve bıyık, dövmeli | 185 / 88 |
+| `omar` | İri yapılı, keçi sakallı, hafif yanık tenli, mullet saçlı, makara biri | 187 / 92 |
+| `anil` | Turuncu saçlı, tipik Trabzonlu, Trabzonspor formalı ve şortlu, hafif göbekli ama güçlü | 178 / 78 |
+| `bora` | Tel gibi, uzun saçlı metalci, yuvarlak gözlüklü mühendis, Opeth tişörtlü, bol paça kot | 192 / 74 |
+| `ilker` | Buzdolabı gibi, uzun saç ve sakallı metalci, Warcraft tişörtlü barbar | 180 / 118 |
+| `ugur` | Kare kafalı, sade biri, biraz yapılı | 178 / 84 |
+| `sezer` | Uzun saçlı, sakalsız, hafif göbekli, siyah giyinir; özel gücü kolunu çıkarıp fırlatmak | 181 / 79 |
+
+## Dövüş kuralları
+
+- **Güç kilodan hesaplanır** (`powOf`). Karakterlere elle güç sayısı yazma.
+- **Enerji kilonun boya oranından hesaplanır** (`bulk`, `enMaxOf`, `enRegOf`). İnce olanın deposu büyüktür ve çabuk dolar. Ağır olan çabuk yorulur, sert vuruştan sonra geç toparlanır (`heavyLag`) ve alçak zıplar (`jumpOf`).
+- Yürüme hızı (`wf`, `wb`, `jx`) ve savunma (`def`) `STATS` içinde elle ayarlanır. Kilo değişirse hızı da ona uydur. Dengeyi `def` ile kur.
+- Vuruş, özel güç, fırlatma ve blok enerji harcar (`EN`). Süper harcamaz, kendi çubuğunu kullanır.
+- Enerji azken sert vuruş hafife döner ve özel güç çıkmaz. Blokta enerji biterse savunma kırılır.
+- Blok tuşu her yükseklikteki vuruşu tutar. Geri basarak savunmada alçak vuruşlar için eğilmek gerekir.
+- Yürürken yumruk ve tekme atılabilir. Bu yüzden fırlatma ileri + yumruk değil, blok + sert yumruktur.
+- Anıl, Mete'den bir tık zayıf kalmalı. Bora'nın yumrukları eğilen rakibe de değmeli (`normals` içindeki `lpHb` pozu bunun için).
+
+## Yeni içerik eklerken
+
+- **Karakter:** `CHARS` (chars.js), `HEADS` (heads.js), `MOVES` ve `WIN` (moves.js), `STATS` (fighter.js), `AIP` (match.js), `ACC`, `ACC2` ve `HOME` (ui.js), ses (audio.js), kapaktaki sıra (scenes.js başındaki `order`). Bazı ekranlar 7 karaktere göre yazıldı; `scenes.js` içinde sabit 7 ve 8 sayılarını, "6 RAKİP" yazısını kontrol et.
+- **Harita:** yeni `js/stage_*.js` dosyası (`STAGES` kaydı), `index.html` içine betik satırı, `MAPS` (ui.js), turnuva haritasındaki `PIN` (scenes.js), müzik (audio.js). Harita seçme ekranı 3 harita + rastgele için yazıldı.
+- **Tuş:** `ACT`, `ACT_LIST`, `ACT_NAME`, `DEFAULT_KEYS` ve oyun kolu eşlemesi (core.js), dokunmatik düğme (index.html), README tablosu. Eski kayıtlı ayarlarda yeni tuş bulunmaz, `Store.load` bunu tamamlar.
+- **Vuruş:** Vuruş kutusu pozdaki uzuvdan hesaplanır (`boxOf`). Poz değişince menzil de değişir.
+
+## Hız
+
+- Oyun saniyede 60 adım ilerler, ekran daha hızlıysa ara kareler hesaplanır. Oyun mantığını çizim koduna koyma.
+- Uzuvlar ve arka plan önbelleğe alınır. Çizimde her karede değişen bir şey eklersen önbelleği boşa çıkarmadığına bak.
+- Tarayıcıda donanım hızlandırma kapalıyken de akıcı kalmalı.
+
+## Göndermeden önce
+
+1. Değişen her dosya için `node --check js/dosya.js` çalıştır (Node varsa).
+2. Oyunu aç, tarayıcı konsolunda hata olmadığını gör.
+3. Değişen karakterle bir raund oyna: yürü, vur, blok yap, özel gücü ve süperi kullan. Görünüş değiştiyse eğilme, zıplama ve yere düşmeye de bak.
+4. Kontroller ya da kurallar değiştiyse README.md ve bu dosyayı güncelle.
+5. `?v=N` sayılarını artır.
+
+## Açık işler
+
+- Grange Bar ve Modsan hayal edilerek çizildi, gerçek fotoğraflara göre düzeltilebilir.
+- Omar dışındaki kilolar tahmin; gerçekleri gelince girilecek.
+- Gerçek telefonda ve gerçek oyun kolunda denenmedi.
