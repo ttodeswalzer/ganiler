@@ -64,7 +64,7 @@
     },
     kanser: {                                         // süper: iç içe konuşma dalgaları. İsabet az vurur, asıl zararı arkadan gelir
       def: { dmg: 60, vx: 7, w: 180, h: 250, kb: 5, st: 30, life: 150, su: 1, mg: 0, chipK: .3 }, init(p) { p.y = p.y0 = FLOOR - 160; },
-      hit(p, v, blok) { v.kanser = { t: blok ? 240 : 600, v: (blok ? .3 : .44) * p.o.S.atk / v.S.def * (p.W.dmgMul ? p.W.dmgMul[p.o.side] : 1) }; if (!p.W.headless) { FX.word(v.x, v.y - v.H - 40, 'KANSER ETTİ!', { size: 58, life: 60, fill: ['#eaffc0', '#8ad03a'] }); p.W.note(p.o.side, 'KANSER ETTİ!'); } Audio2.sfx('dizzy'); },
+      hit(p, v, blok) { v.kanser = { t: blok ? 240 : 600, v: (blok ? .3 : .44) * p.o.S.atk * p.o.ritimK / v.S.def * (p.W.dmgMul ? p.W.dmgMul[p.o.side] : 1) }; if (!p.W.headless) { FX.word(v.x, v.y - v.H - 40, 'KANSER ETTİ!', { size: 58, life: 60, fill: ['#eaffc0', '#8ad03a'] }); p.W.note(p.o.side, 'KANSER ETTİ!'); } Audio2.sfx('dizzy'); },
       draw(c, p) { c.translate(p.x, p.y); c.scale(p.dir, 1); c.lineCap = 'round'; for (let i = 0; i < 5; i++) { const r = 40 + i * 24 + (p.t * 2) % 24; for (const [w, col] of [[15, OUT], [9, ['#c8f08a', '#ffe08a', '#ffb0c0'][i % 3]]]) { c.strokeStyle = col; c.lineWidth = w; c.globalAlpha = 1 - i * .13; c.beginPath(); c.arc(-90, 0, r + 40, -.85, .85); c.stroke(); } } c.globalAlpha = 1; c.scale(p.dir, 1); for (let i = 0; i < 6; i++) { const a = p.t * .06 + i * TAU / 6; txt(c, ['bla', 'yani', 'bir de', 'işte', 'şey', 'neyse'][i], Math.cos(a) * 62, Math.sin(a) * 96, 28, { fill: '#fff', st: '#4a1a2a', sw: 7, it: 1 }); } },
     },
   });

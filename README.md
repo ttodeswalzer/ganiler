@@ -42,6 +42,8 @@ Haritalar: Kadıköy, Grange Bar, Modsan Sanayi Sitesi, Çamsan Park AVM, Üskü
 - Güç: vuruş hasarı kiloyla artar
 - Enerji: vuruş, özel güç ve blok enerji harcar, bekleyince dolar. Boyuna göre ince olan dövüşçünün deposu büyüktür ve çabuk dolar; boyuna göre ağır olan sert vurur ama yavaştır ve çabuk yorulur. Enerji blokta biterse savunma kırılır
 - Süper, alttaki çubuk dolunca çıkar
+- Ritimli süper: oyuncu süper atınca ayrı bir ekran açılır. Oklar daireye gelince aynı yöne kendi hareket tuşunla bas. İsabet arttıkça süper güçlenir (%75-135), %80 ve üstünde rakip sersemler. Ayarlar'dan kapatılabilir
+- Fatality: hikâyenin son maçında rakip düşmeden ekrana gelen yönlere sırayla bas
 
 Tuşlar Ayarlar menüsünden değiştirilebilir. Telefonda ekran tuşları çıkar.
 
@@ -60,6 +62,8 @@ Tuşlar Ayarlar menüsünden değiştirilebilir. Telefonda ekran tuşları çık
 | Remi | Feedback | Stage Dive | Son Şarkı |
 | Deniz | Ses Kaydı | Bir De Şey Var | Kanser Etti |
 | Can | Laptop | Şarj Kablosu | Havaya Ateş |
+| Kasket | Dize | Beat Drop | Yaktın, Söndürdün |
+| Neydi | Sen Kimdin? | Debriyaj | Yol Benim |
 
 Deniz kimseye vurmaz: bütün tuşları konuşmadır. Süperi rakibin canını yavaş yavaş, uzun süre eritir, görünüşünü de bozar.
 

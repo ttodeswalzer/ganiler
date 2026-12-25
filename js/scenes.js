@@ -32,10 +32,10 @@ const mkStage = (m, out) => new Stage(m, out);
 let _line = null;
 function lineup() {
   if (_line) return _line;
-  const order = [['bigo', 66, 8], ['deniz', 172, 20], ['ugur', 272, 14], ['sezer', 372, 2], ['omar', 490, -8], ['ilker', 640, -18], ['mete', 790, -8], ['bora', 910, 2], ['anil', 1014, 16], ['can', 1122, 10], ['remi', 1222, 4]];
-  const ps = { ugur: { ...P.stand, ex: 'fight' }, sezer: { nhx: 4, nhy: 26, fhx: 20, fhy: -22, ft: 'open', ex: 'smile' }, omar: { lean: -6, head: -8, ex: 'laugh', nhx: 6, nhy: 21, nt: 'open', fhx: 24, fhy: 6 }, can: { ...P.stand, nhx: 13, nhy: 19, fhx: 9, fhy: 17, armFront: 1, ex: 'smirk' }, mete: { py: 46, lean: -4, nhx: -14, nhy: 14, fhx: 27, fhy: -4, ex: 'fight', nfx: -17, ffx: 16 }, ilker: { py: 45, lean: -4, nhx: -21, nhy: -25, fhx: 22, fhy: 20, ex: 'shout' }, bora: { py: 48, lean: -3, nhx: -4, nhy: 24, fhx: 18, fhy: -27, ft: 'horns', ex: 'shout' }, anil: { py: 46, lean: 2, nhx: 9, nhy: 12, fhx: 24, fhy: 3, ex: 'shout' }, bigo: { ...P.stand, nhx: 13, nhy: 19, fhx: 9, fhy: 17, armFront: 1, ex: 'smirk' }, remi: { ...P.stand, fhx: 18, fhy: -26, ft: 'horns', ex: 'flat' }, deniz: { ...P.stand, nhx: 8, nhy: 12, fhx: 24, fhy: -8, nt: 'open', ft: 'open', ex: 'laugh' } };
+  const order = [['bigo', 58, 8], ['neydi', 156, 14], ['deniz', 246, 22], ['ugur', 334, 14], ['sezer', 424, 2], ['omar', 526, -8], ['ilker', 646, -18], ['mete', 770, -8], ['bora', 872, 2], ['anil', 962, 16], ['can', 1058, 10], ['kasket', 1150, 6], ['remi', 1236, 4]];
+  const ps = { kasket: { ...P.stand, lean: -3, head: 6, nhx: 8, nhy: 22, fhx: 21, fhy: -4, ft: 'point', ex: 'flat' }, neydi: { ...P.stand, head: 8, nhx: 6, nhy: 22, fhx: 11, fhy: -21, ft: 'open', ex: 'saskin' }, ugur: { ...P.stand, ex: 'fight' }, sezer: { nhx: 4, nhy: 26, fhx: 20, fhy: -22, ft: 'open', ex: 'smile' }, omar: { lean: -6, head: -8, ex: 'laugh', nhx: 6, nhy: 21, nt: 'open', fhx: 24, fhy: 6 }, can: { ...P.stand, nhx: 13, nhy: 19, fhx: 9, fhy: 17, armFront: 1, ex: 'smirk' }, mete: { py: 46, lean: -4, nhx: -14, nhy: 14, fhx: 27, fhy: -4, ex: 'fight', nfx: -17, ffx: 16 }, ilker: { py: 45, lean: -4, nhx: -21, nhy: -25, fhx: 22, fhy: 20, ex: 'shout' }, bora: { py: 48, lean: -3, nhx: -4, nhy: 24, fhx: 18, fhy: -27, ft: 'horns', ex: 'shout' }, anil: { py: 46, lean: 2, nhx: 9, nhy: 12, fhx: 24, fhy: 3, ex: 'shout' }, bigo: { ...P.stand, nhx: 13, nhy: 19, fhx: 9, fhy: 17, armFront: 1, ex: 'smirk' }, remi: { ...P.stand, fhx: 18, fhy: -26, ft: 'horns', ex: 'flat' }, deniz: { ...P.stand, nhx: 8, nhy: 12, fhx: 24, fhy: -8, nt: 'open', ft: 'open', ex: 'laugh' } };
   const mk = f => { const k = mkCanvas(1280 * PRS, 470 * PRS), c = k.getContext('2d'); c.scale(PRS, PRS); f(c); return k; };
-  const col = mk(c => { for (const i of [0, 10, 1, 9, 2, 8, 3, 7, 4, 6, 5]) { const [id, x, y] = order[i], a = new Actor(CH[id], 0); a.U *= 1.08; a.dir = i > 5 ? -1 : 1; a.x = x; a.y = 448 + y; a.pose(mkPose(CH[id].idle, ps[id]), 1); a.resolve(); a.hair(true); for (let q = 0; q < 50; q++) a.hair(); a.blink = 99; if (id === 'ilker') a.mid = holdAxe(.12); a.glow = id === 'mete' ? 1 : 0; a.draw(c); } });
+  const col = mk(c => { for (const i of [0, 12, 1, 11, 2, 10, 3, 9, 4, 8, 5, 7, 6]) { const [id, x, y] = order[i], a = new Actor(CH[id], 0); a.U *= 1.08; a.dir = i > 6 ? -1 : 1; a.x = x; a.y = 448 + y; a.pose(mkPose(CH[id].idle, ps[id]), 1); a.resolve(); a.hair(true); for (let q = 0; q < 50; q++) a.hair(); a.blink = 99; if (id === 'ilker') a.mid = holdAxe(.12); a.glow = id === 'mete' ? 1 : 0; a.draw(c); } });
   const fill = q => mk(c => { c.drawImage(col, 0, 0, 1280, 470); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = q; c.fillRect(0, 0, 3000, 3000); });
   return _line = { col, sil: fill('#0a0620'), rim: fill('#ff7a3a') };
 }
@@ -104,10 +104,10 @@ class Select {
     this.mode = mode; this.t = 0; this.cur = keep ? keep.map(i => IDS.indexOf(i)) : [0, 4]; this.ok = [0, 0]; this.pal = [0, 0]; this.ph = 0; this.done = 0; this.sh = [null, null]; this.tm = [0, 0];
     this.solo = mode !== 'two'; Input.solo = this.solo; Audio2.music('select'); this.need = mode === 'arcade' ? 1 : 2; this.refresh(0); if (mode === 'two') this.refresh(1);
   }
-  // 6 sütun x 2 satır; IDS.length'inci hücre RASTGELE, ondan sonrakiler boş. 11'den fazla karakter olursa burası ve mv değişmeli
-  cell(i) { return [390 + (i % 6) * 84.4, 404 + Math.floor(i / 6) * 124, 78, 118]; }
+  // 7 sütun x 2 satır; IDS.length'inci hücre RASTGELE. 13'ten fazla karakter olursa burası ve mv değişmeli
+  cell(i) { return [388 + (i % 7) * 72.4, 404 + Math.floor(i / 7) * 124, 67, 118]; }
   refresh(p) { const id = IDS[this.cur[p]]; this.sh[p] = id ? new Show(id, 0, p ? -1 : 1, 1.5) : null; this.tm[p] = 0; }
-  mv(p, dx, dy) { const i = this.cur[p], x = (i % 6 + dx + 6) % 6, y = (Math.floor(i / 6) + dy + 2) % 2; let n = y * 6 + x; if (n > IDS.length) n = dx > 0 ? 6 : IDS.length; if (n !== i) { this.cur[p] = n; this.refresh(p); Audio2.sfx('move'); } }
+  mv(p, dx, dy) { const i = this.cur[p], x = (i % 7 + dx + 7) % 7, y = (Math.floor(i / 7) + dy + 2) % 2; let n = y * 7 + x; if (n > IDS.length) n = dx > 0 ? 7 : IDS.length; if (n !== i) { this.cur[p] = n; this.refresh(p); Audio2.sfx('move'); } }
   alt(b) { return Input.padBits & b ? b & B_HP : b & (B_LK | B_HK); }   // kolda A onay, Y ikinci renk
   pickc(p, alt) {
     if (this.cur[p] === IDS.length) { const o = this.ok[1 - p] ? this.cur[1 - p] : -1; this.cur[p] = pick(IDS.map((_, i) => i).filter(i => i !== o)); this.refresh(p); }
@@ -156,7 +156,7 @@ class Select {
     if (!this.solo) { this.info(c, id[0], 392, 242, '#ff4a3a'); this.info(c, id[1], 646, 242, '#4fb0ff'); } else this.info(c, id[this.ph], 392, 496, this.ph ? '#4fb0ff' : '#ff4a3a');
     for (let i = 0; i <= IDS.length; i++) {
       const [x, y, w, h] = this.cell(i), k = IDS[i]; c.fillStyle = '#05051a'; c.fillRect(x - 3, y - 3, w + 6, h + 6); c.fillStyle = k ? vgrad(c, y, y + h, ACC[k], ACC2[k]) : vgrad(c, y, y + h, '#4a5488', '#1a2050'); c.fillRect(x, y, w, h); c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
-      const sel = [0, 1].some(p => this.cur[p] === i && (p === 0 || two)); if (k) { put(c, portrait(k, 0, 95, 118, 1.4, { ex: sel ? (this.ok[0] && this.cur[0] === i ? 'shout' : 'smirk') : 'fight', cy: .56 }), x - 8.5, y); if (!sel) { c.fillStyle = 'rgba(8,8,50,.34)'; c.fillRect(x, y, w, h); } } else txt(c, '?', x + w / 2, y + h / 2 + 4, 92, { it: 1, fill: '#ffe23a', st: '#05051a', sw: 10 });
+      const sel = [0, 1].some(p => this.cur[p] === i && (p === 0 || two)); if (k) { put(c, portrait(k, 0, 95, 118, 1.4, { ex: sel ? (this.ok[0] && this.cur[0] === i ? 'shout' : 'smirk') : 'fight', cy: .56 }), x - 14, y); if (!sel) { c.fillStyle = 'rgba(8,8,50,.34)'; c.fillRect(x, y, w, h); } } else txt(c, '?', x + w / 2, y + h / 2 + 4, 92, { it: 1, fill: '#ffe23a', st: '#05051a', sw: 10 });
       c.restore(); c.strokeStyle = '#c8d4f4'; c.lineWidth = 2; c.strokeRect(x, y, w, h);
     }
     for (let p = 0; p < 2; p++) { if (p && !two) continue; const [x, y, w, h] = this.cell(this.cur[p]), col = p ? '#2a8aff' : '#ff2a2a', g = this.ok[p] ? 0 : Math.sin(this.t * .22) * 2.5, same = two && this.cur[0] === this.cur[1], q = same && p ? 6 : 0; c.lineWidth = 8; c.strokeStyle = '#fff'; c.strokeRect(x - g + q, y - g + q, w + g * 2 - q * 2, h + g * 2 - q * 2); c.lineWidth = 5; c.strokeStyle = this.ok[p] || this.t % 12 < 8 ? col : '#ffe23a'; c.strokeRect(x - g + q, y - g + q, w + g * 2 - q * 2, h + g * 2 - q * 2); const L = p ? (this.mode === 'two' ? '2P' : 'CPU') : '1P'; txt(c, L, p ? x + w - 6 : x + 6, p ? y + h - 4 : y + 6, 28, { it: 1, al: p ? 'right' : 'left', fill: '#fff', st: col, sw: 8 }); }
@@ -211,10 +211,13 @@ class Fight {
     const demo = o.mode === 'demo', tr = o.mode === 'train', d = Settings.diff; this.o = o; this.demo = demo; this.t = 0; Input.solo = !o.p2; this.top = 0;
     const lv = o.lvl === undefined ? (demo ? .72 : LV[d]) : o.lvl; this.dummy = 0;
     this.M = new Match({ a: o.a, b: o.b, pa: o.pa || 0, pb: o.pb === undefined ? (o.a === o.b ? 1 : 0) : o.pb, cpu: [demo, demo || (!o.p2 && !tr)], lvl: lv, rounds: Settings.rounds, time: Settings.time || 1e6, training: tr, quick: tr, dmgMul: o.p2 || demo ? null : [1, CPUD[d]], ...o.mac });   // o.mac: hikâye maçının ek ayarları
+    this.ara = null; this.M.ritimBasla = f => this.ritim(f);   // ara: dövüşün yerine geçen ekran (Ritim, Bitiris). Game.stack kullanılmaz, yoksa dokunmatik tuşlar gizlenir
     if (o.score) this.M.f[0].score = o.score; if (tr) { this.M.phase = 'fight'; this.M.pt = 90; }
     this.S = S || mkStage(o.map, [o.a, o.b]); Audio2.music(STAGES[o.map].music, { restart: 1, delay: .3 }); this.bon = null;
   }
   leave() { Audio2.dim(1); FX.clear(); }
+  /* Süper girişi bitince Match çağırır. Yalnızca insan oyuncuda ritim ekranı açılır; bilgisayarın süperi eskisi gibi */
+  ritim(f) { if (this.demo || this.M.ai[f.side] || !Settings.ritim) return; this.ara = new Ritim(this, f); }
   // Ekran 60'tan hızlıysa iki oyun adımının arası hesaplanır: hareket akıcı görünür
   mark() { const M = this.M, k = this.pv || (this.pv = {}); k.t = Game.t; k.x = M.cam.x; k.z = M.cam.z; k.f = M.f.map(f => [f.x, f.y]); for (const p of M.proj) { p.px = p.x; p.py = p.y; } }
   lerpIn() {
@@ -228,6 +231,7 @@ class Fight {
     const M = this.M; this.t++; this.mark();
     if (this.demo) { if (Input.any || this.t > 1700) { Game.go(() => new Title(1)); return; } }
     else if (Input.menu.start || this.wantPause) { this.wantPause = 0; if (M.phase !== 'done') { Audio2.sfx('back'); Game.push(new Pause(this)); return; } }
+    if (this.ara) { if (this.ara.tick()) { this.ara = null; Audio2.dim(1); } return; }
     let b = Input.bits, p = Input.press;
     if (this.o.mode === 'train') { const f = M.f[1]; let v = 0; if (this.dummy === 1) v = f.x > M.f[0].x ? B_RT : B_LT; if (this.dummy === 1 && M.f[0].mv && M.f[0].mv.lvl === 'l') v |= B_DN; if (this.dummy === 2) v = B_DN; if (this.dummy === 3 && !M.ai[1]) M.ai[1] = new AI(M, 1, LV[Settings.diff]); if (this.dummy !== 3) M.ai[1] = null; b = [b[0], v]; p = [p[0], 0]; }
     M.tick(b, p); this.S.tick(M);
@@ -243,6 +247,7 @@ class Fight {
   }
   draw(c) { const u = this.lerpIn(); try { this.paint(c); } finally { if (u) for (const f of u) f(); } }
   paint(c) {
+    if (this.ara && !this.ara.ust) { this.ara.draw(c); return; }
     const M = this.M, cam = M.cam, F = M.f, act = f => f.s === 'attack' || f.s === 'special' || f.s === 'throw'; let sx = 0, sy = 0; if (M.shT > 0 && !Game.stack.length) { const k = M.sh * M.shT / M.shM; sx = rnd(-k, k); sy = rnd(-k, k) * .7; }
     if (act(F[0])) this.top = 0; else if (act(F[1])) this.top = 1;
     c.save(); c.translate(VW / 2 + sx, FLOOR + sy); c.scale(cam.z, cam.z); c.translate(-VW / 2, -FLOOR);
@@ -253,6 +258,7 @@ class Fight {
     if (M.white > 0 && Settings.shake) { c.fillStyle = `rgba(255,255,255,${M.white / 9})`; c.fillRect(0, 0, VW, VH); }
     HUD.draw(c, M, this); if (M.sf) HUD.superCut(c, M.sf); HUD.call(c, M, this.o);
     if (this.bon && this.bon.w !== undefined && !this.o.p2 && this.bon.w === 0 && M.phase !== 'done') { const B = this.bon, n = B.t - 30; if (n > 0 && B.t < 186) { [['SÜRE', B.tm], ['CAN', B.hp], ['KUSURSUZ', B.pf]].filter(q => q[1] > 0).forEach(([s, v], i) => { if (n > i * 14) { const y = 400 + i * 40; lab(c, s, 610, y, 30, '#fff', { al: 'right', it: 1, w: 900 }); lab(c, String(Math.round(v * Math.min(1, (n - i * 14) / 24))), 670, y, 32, '#ffe23a', { al: 'left', it: 1, w: 900 }); } }); } }
+    if (this.ara) this.ara.draw(c);
     if (this.demo) { if (this.t % 60 < 40) big(c, 'DEMO', VW / 2, 190, 60); hint(c, startTxt(), 640); }
     if (this.o.mode === 'train' && M.phase === 'fight') { const m = MOVES[this.o.a]; const o = { sw: 0, st: null, max: 470 }; c.fillStyle = 'rgba(4,4,20,.78)'; rr(c, 396, 648, 488, 62, 8); c.fill(); lab(c, `${kl(0, 'sp')}: ${m.sp1.name}     ↓ + ${kl(0, 'sp')}: ${m.sp2.name}`, VW / 2, 665, 20, '#dfe8ff', o); lab(c, `${kl(0, 'su')}: ${m.su.name}     ${Input.isTouch ? 'MOLA' : 'ESC'}: menü`, VW / 2, 692, 20, '#dfe8ff', o); }
   }
@@ -342,12 +348,12 @@ class Options {
   constructor(inGame) {
     const S = Settings, cy = (k, a) => d => { S[k] = a[(a.indexOf(S[k]) + d + a.length) % a.length]; Store.save(); }, vol = k => (d, w) => { S[k] = w && S[k] + d > 10 ? 0 : clamp(S[k] + d, 0, 10); Audio2.vol(); Store.save(); }, bar = v => v ? '▮'.repeat(Math.ceil(v / 2)) + ' ' + v : 'KAPALI'; this.t = 0;
     const it = []; if (!inGame) it.push({ s: 'ZORLUK', val: () => LVN[S.diff], adj: cy('diff', [0, 1, 2, 3]), d: 'Bilgisayarın kafası ne kadar çalışsın?' }, { s: 'RAUNT', val: () => ({ 1: 'TEK', 2: '3’TE 2', 3: '5’TE 3' })[S.rounds], adj: cy('rounds', [1, 2, 3]), d: 'Maçı almak için kaç raunt kazanmak gerekir.' }, { s: 'SÜRE', val: () => S.time ? String(S.time) : 'SINIRSIZ', adj: cy('time', [60, 99, 0]), d: 'Bir rauntun kaç saniye sürdüğü.' });
-    it.push({ s: 'MÜZİK', val: () => bar(S.music), adj: vol('music'), d: 'Müzik sesi.' }, { s: 'EFEKT', val: () => bar(S.sfx), adj: vol('sfx'), d: 'Vuruş ve karakter sesleri.' }, { s: 'ANONSÖR', val: () => S.voice ? 'AÇIK' : 'KAPALI', adj: cy('voice', [0, 1]), d: 'Cihazında Türkçe konuşma sesi varsa rauntları okur.' }, { s: 'SARSINTI VE FLAŞ', val: () => S.shake ? 'AÇIK' : 'KAPALI', adj: cy('shake', [0, 1]), d: 'Sert vuruşlarda ekran titresin, parlasın mı?' }, { s: 'TUŞLARI DEĞİŞTİR', f: () => Game.push(new Keys()), d: 'İki oyuncu için tuş ataması.' });
-    if (!inGame) it.push({ s: 'VARSAYILANLAR', f: () => { Object.assign(S, { diff: 1, rounds: 2, time: 99, music: 6, sfx: 8, voice: 1, shake: 1, keys: cloneKeys(DEFAULT_KEYS) }); Audio2.vol(); Store.save(); }, d: 'Her şeyi ilk haline döndür.' }); it.push({ s: 'GERİ', f: () => Game.pop(), d: 'Kaydedildi, geri dön.' });
-    this.L = new List(it, { x: 300, y: 392 - it.length * 26, h: 52, w: 680, z: 35 });
+    it.push({ s: 'MÜZİK', val: () => bar(S.music), adj: vol('music'), d: 'Müzik sesi.' }, { s: 'EFEKT', val: () => bar(S.sfx), adj: vol('sfx'), d: 'Vuruş ve karakter sesleri.' }, { s: 'ANONSÖR', val: () => S.voice ? 'AÇIK' : 'KAPALI', adj: cy('voice', [0, 1]), d: 'Cihazında Türkçe konuşma sesi varsa rauntları okur.' }, { s: 'SARSINTI VE FLAŞ', val: () => S.shake ? 'AÇIK' : 'KAPALI', adj: cy('shake', [0, 1]), d: 'Sert vuruşlarda ekran titresin, parlasın mı?' }, { s: 'RİTİMLİ SÜPER', val: () => S.ritim ? 'AÇIK' : 'KAPALI', adj: cy('ritim', [0, 1]), d: 'Süper atınca yön tuşlarıyla ritim ekranı açılsın mı?' }, { s: 'TUŞLARI DEĞİŞTİR', f: () => Game.push(new Keys()), d: 'İki oyuncu için tuş ataması.' });
+    if (!inGame) it.push({ s: 'VARSAYILANLAR', f: () => { Object.assign(S, { diff: 1, rounds: 2, time: 99, music: 6, sfx: 8, voice: 1, shake: 1, ritim: 1, keys: cloneKeys(DEFAULT_KEYS) }); Audio2.vol(); Store.save(); }, d: 'Her şeyi ilk haline döndür.' }); it.push({ s: 'GERİ', f: () => Game.pop(), d: 'Kaydedildi, geri dön.' });
+    this.L = new List(it, { x: 300, y: 398 - it.length * 24, h: 48, w: 680, z: 33 });
   }
   tick() { this.t++; if (Input.menu.back) { Audio2.sfx('back'); Game.pop(); return; } const q = this.L.tick(); if (q) { Audio2.sfx('ok'); q.f(); } }
-  draw(c) { bgMenu(c, this.t, '#7a2ab8', '#1a0a3a'); big(c, 'AYARLAR', VW / 2, 44, 54); panel(c, 240, this.L.o.y - 42, 800, this.L.it.length * 52 + 32); this.L.draw(c); hint(c, this.L.it[this.L.i].d + (this.L.it[this.L.i].adj ? '     (← → ile değiştir)' : '')); }
+  draw(c) { bgMenu(c, this.t, '#7a2ab8', '#1a0a3a'); big(c, 'AYARLAR', VW / 2, 44, 54); panel(c, 240, this.L.o.y - 42, 800, this.L.it.length * 48 + 32); this.L.draw(c); hint(c, this.L.it[this.L.i].d + (this.L.it[this.L.i].adj ? '     (← → ile değiştir)' : '')); }
 }
 class Keys {
   constructor() { this.t = 0; this.r = 0; this.p = 0; this.w = 0; }

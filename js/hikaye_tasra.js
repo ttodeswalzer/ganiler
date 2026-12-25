@@ -1,6 +1,6 @@
 'use strict';
 /* GANİLER — hikâyenin üçüncü grup karakterleri: LEVAN (Batum, Can'ın rakibi), NİHAT (Ankara, Deniz'in rakibi),
-   VEHBİ (Grange Bar'ın patronu; yalnızca ara sahnede Remi ile kapışır, o yüzden gücü yok).
+   VEHBİ (Grange Bar'ın patronu, Remi'nin rakibi).
    hikaye_karakter.js ile aynı kural: yalnızca CH'ye eklenirler, seçim ekranında çıkmazlar. */
 {
   const add = o => { CH[o.id] = o; }, { onKol } = KUMAS;
@@ -76,9 +76,9 @@
       for (let i = 0; i < 6; i++) { const u = ((A.t * .8 + i * 17) % 70) / 70, x = [-26, -8, 12, 32, 40, 2][i], y = -34 + u * 56; c.globalAlpha = 1 - u * .8; c.fillStyle = '#c8f0ff'; c.strokeStyle = OUT; c.lineWidth = 1.3; c.beginPath(); c.moveTo(x, y - 7); c.quadraticCurveTo(x + 5, y + 2, x, y + 4); c.quadraticCurveTo(x - 5, y + 2, x, y - 7); c.fill(); c.stroke(); } c.globalAlpha = 1;   // ter
     },
   };
-  Object.assign(STATS, { levan: { wf: 4.2, wb: 3.3, jx: 6, def: 1.06, bob: [.1, .9], bars: [6, 8] }, nihat: { wf: 4.1, wb: 3.8, jx: 6, def: .98, bob: [.1, .7], bars: [5, 5] }, vehbi: { wf: 3, wb: 2.4, jx: 5, def: 1, bob: [.07, 1], bars: [2, 6] } });
+  Object.assign(STATS, { levan: { wf: 4.2, wb: 3.3, jx: 6, def: 1.06, bob: [.1, .9], bars: [6, 8] }, nihat: { wf: 4.1, wb: 3.8, jx: 6, def: .98, bob: [.1, .7], bars: [5, 5] }, vehbi: { wf: 3.4, wb: 2.6, jx: 5, def: .92, bob: [.07, 1], bars: [2, 6] } });
   Object.assign(ACC, { levan: '#a83a4a', nihat: '#7a8a5a', vehbi: '#a89a5a' }); Object.assign(ACC2, { levan: '#24141a', nihat: '#2a2c24', vehbi: '#3a2c1a' });
-  Object.assign(AIP, { levan: { near: ['sp2', 90, 210], sup: [140, 900] }, nihat: { near: ['sp2', 80, 190], sup: [140, 900], keep: 1 } });
+  Object.assign(AIP, { levan: { near: ['sp2', 90, 210], sup: [140, 900] }, nihat: { near: ['sp2', 80, 190], sup: [140, 900], keep: 1 }, vehbi: { near: ['sp2', 60, 170], sup: [100, 520] } });
 
   const defter = ac => (c, A) => { const h = A.J.nh; c.save(); c.translate(h[0], h[1]); c.rotate(ac); bx(c, -2, -11, 26, 20, '#5a1c24', OUT, 1.8, 1.4); c.fillStyle = '#f0e8d0'; c.fillRect(0, 6, 23, 2); c.restore(); };
   const muhur = (c, x, y, s) => { c.save(); c.translate(x, y); c.scale(s, s); dot(c, OUT, 0, -21, 7.4); dot(c, '#a8643a', 0, -21, 5.8); bx(c, -3, -17, 6, 12, '#a8643a', OUT, 1.6); bx(c, -10, -6, 20, 6, '#8a4a2a', OUT, 1.8, 1); c.fillStyle = '#c8202c'; c.fillRect(-9, 0, 18, 1.8); c.restore(); };
@@ -106,6 +106,12 @@
       sp1: { name: 'EKSİK EVRAK', desc: 'Bir fotokopi daha.', dur: 48, proj: 1, step(f, t, W) { if (t < 14) f.use('palmsW', .4); if (t === 14) { W.fire(f, 'evrak', { x: f.x + f.dir * 84, y: f.y - f.H * .68 }); f.voice('ha'); Audio2.sfx('air'); } if (t >= 14 && t < 34) f.use('palmsH', .6); } },
       sp2: { name: 'MÜHÜR', desc: 'Islak imzalı.', dur: 52, step(f, t) { f.over = muhurEl; if (t < 15) f.use({ py: 46, lean: -8, nhx: 2, nhy: -26, fhx: 20, fhy: 8, nt: 'grab', ex: 'grit' }, .4); if (t === 15) { f.voice('shout'); Audio2.sfx('whooshH'); } if (t >= 15 && t < 34) { f.use({ py: 40, lean: 22, tw: .8, px: 4, nhx: 32, nhy: 4, fhx: 6, fhy: 16, nt: 'grab', ex: 'shout', nfx: -19, ffx: 18 }, .65); if (t < 23) f.strike({ x0: 0, x1: 150, y0: f.H * .3, y1: f.H * 1.05, dmg: 104, st: 23, bs: 17, kb: 9, id: 1, kd: 1, vx: 6, vy: 8 }); if (t === 20) Audio2.sfx('slam'); } } },
       su: { name: 'YARIN GELİN', desc: 'Bütün arşivi üstüne boşaltır.', dur: 76, step(f, t, W) { if (t < 26) { f.use({ py: 47, lean: -6, head: -8, nhx: -4, nhy: -24, fhx: 24, fhy: -26, nt: 'open', ft: 'open', ex: 'shout' }, .3); f.inv = 2; if (t === 3) Audio2.sfx('charge'); } if (t === 26) { W.fire(f, 'kirtasiye', { x: f.x + f.dir * 40 }); f.voice('shout'); W.shake(8, 30); } if (t >= 26) f.use('toss', .4); } },
+    },
+    vehbi: {
+      sp1: { name: 'DİLEKÇE YAZ', desc: 'Üç nüsha, biri kayıp.', dur: 50, proj: 1, step(f, t, W) { if (t < 15) f.use('palmsW', .35); if (t === 15) { W.fire(f, 'evrak', { x: f.x + f.dir * 96, y: f.y - f.H * .62 }); f.voice('ha'); Audio2.sfx('air'); } if (t >= 15 && t < 36) f.use('palmsH', .6); } },
+      sp2: { name: 'MASAYA VURMA', desc: 'Toplantı bitmiştir.', dur: 58, step(f, t, W) { if (t < 17) f.use('heave', .35); if (t === 17) { f.voice('shout'); Audio2.sfx('slam'); W.shake(8, 16); FX.dust(f.x + f.dir * 70, FLOOR + 4, 10); FX.junk(f.x + f.dir * 80, FLOOR - 30, 8, ['#fbf8ee', '#8a4a2a']); } if (t >= 17 && t < 38) { f.use('toss', .65); if (t < 24) f.strike({ x0: 0, x1: 176, y0: 0, y1: f.H * .9, dmg: 104, st: 24, bs: 17, kb: 10, id: 1, kd: 1, vx: 6, vy: 9 }); } } },
+      su: { name: 'KOMİSYON KARARI', desc: 'Oy birliğiyle. Komisyon kendisi.', dur: 82, step(f, t, W) { if (t < 24) { f.use({ py: 46, lean: -8, head: -6, nhx: -8, nhy: -10, fhx: 24, fhy: -20, ex: 'shout' }, .3); f.inv = 2; if (t === 3) Audio2.sfx('charge'); } if (t === 24) { f.voice('roar'); W.shake(8, 40); }
+        if (t >= 24 && t < 62) { f.vx = f.dir * 8.6; f.use({ py: 41, lean: 26, head: -12, nhx: 26, nhy: -2, fhx: 30, fhy: 4, nt: 'open', ft: 'open', nfx: -16 + Math.sin(t) * 12, ffx: 14 - Math.sin(t) * 12, ex: 'shout' }, .6); const i = Math.floor((t - 24) / 8); f.strike({ x0: 0, x1: 120, y0: 10, y1: f.H * .9, dmg: i > 3 ? 86 : 44, st: 26, bs: 16, kb: 11, id: 90 + i, su: 1, mg: 0, ...(i > 3 ? { kd: 1, vx: 9, vy: 9 } : {}) }); if (t % 4 === 0) { FX.dust(f.x - f.dir * 40, FLOOR + 4, 3, -f.dir); FX.sweat(f.x, f.y - f.H * .9, -f.dir, 3); } } if (t === 62) f.vx = 0; } },
     },
   });
   Object.assign(WIN, {

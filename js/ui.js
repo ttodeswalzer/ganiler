@@ -1,10 +1,10 @@
 'use strict';
 /* GANİLER — arayüz parçaları: portre, logo, menü listesi, dövüş göstergeleri */
 
-const ACC = { mete: '#25b4ea', omar: '#ff8f1f', anil: '#b3264c', bora: '#8d55e0', ilker: '#3d6cf0', ugur: '#93a1b8', sezer: '#2fae52', bigo: '#c81e34', remi: '#c89a5a', deniz: '#e0465a', can: '#4a6aa8' };
-const ACC2 = { mete: '#0c3f7a', omar: '#0d7d7a', anil: '#2a78b8', bora: '#2a1a4a', ilker: '#5a2a12', ugur: '#3a4458', sezer: '#0c4a2a', bigo: '#7a4a08', remi: '#16203c', deniz: '#1c5a48', can: '#141a30' };
+const ACC = { mete: '#25b4ea', omar: '#ff8f1f', anil: '#b3264c', bora: '#8d55e0', ilker: '#3d6cf0', ugur: '#93a1b8', sezer: '#2fae52', bigo: '#c81e34', remi: '#c89a5a', deniz: '#e0465a', can: '#4a6aa8', kasket: '#d87a2a', neydi: '#5a8a9a' };
+const ACC2 = { mete: '#0c3f7a', omar: '#0d7d7a', anil: '#2a78b8', bora: '#2a1a4a', ilker: '#5a2a12', ugur: '#3a4458', sezer: '#0c4a2a', bigo: '#7a4a08', remi: '#16203c', deniz: '#1c5a48', can: '#141a30', kasket: '#26304a', neydi: '#4a1420' };
 const IDS = CHARS.map(c => c.id);
-const HOME = { mete: 'yenidogan', omar: 'kadikoy', anil: 'havacilar', bora: 'kule', ilker: 'modsan', ugur: 'uskudar', sezer: 'camsan', bigo: 'camsan', remi: 'grange', deniz: 'ankara', can: 'batum' };
+const HOME = { mete: 'yenidogan', omar: 'kadikoy', anil: 'havacilar', bora: 'kule', ilker: 'modsan', ugur: 'havacilar', sezer: 'camsan', bigo: 'camsan', remi: 'grange', deniz: 'ankara', can: 'batum', kasket: 'uskudar', neydi: 'modsan' };
 const MAPS = ['kadikoy', 'grange', 'modsan', 'camsan', 'uskudar', 'yenidogan', 'havacilar', 'kule', 'ankara', 'batum'];
 const fmt = n => String(Math.min(9999999, n | 0)).padStart(6, '0');
 const inR = (m, r) => m.x >= r[0] && m.x <= r[0] + r[2] && m.y >= r[1] && m.y <= r[1] + r[3];
@@ -59,8 +59,6 @@ function logo() {
   each(l => { c.strokeStyle = '#05051a'; c.lineWidth = 27; c.strokeText(l, 0, 0); }); each(l => { c.strokeStyle = '#fff'; c.lineWidth = 15; c.strokeText(l, 0, 0); }); each(l => { c.strokeStyle = '#7a0a14'; c.lineWidth = 6; c.strokeText(l, 0, 0); });
   each(l => { c.fillStyle = vgrad(c, -62, 60, [0, '#fffbd0'], [.3, '#ffe23a'], [.52, '#ff9d12'], [.56, '#ff6a0a'], [1, '#d81a0a']); c.fillText(l, 0, 0); });
   each(l => { c.save(); c.beginPath(); c.rect(-90, -70, 180, 62); c.clip(); c.globalAlpha = .35; c.fillStyle = '#fff'; c.fillText(l, -3, -4); c.restore(); });
-  // üst şerit
-  c.save(); c.translate(450, 58); c.rotate(-.03); txt(c, 'KADIKÖY SOKAK DÖVÜŞÜ', 0, 0, 44, { it: 1, fill: ICE, st: '#081040', sw: 9, st2: '#fff', sw2: 15, max: 560 }); c.restore();
   k.w = W; k.h = H; return _logo = k;
 }
 
@@ -154,7 +152,8 @@ const HUD = {
     c.save(); c.translate(VW / 2, y + 13); const pk = (a.hp < 250 || b.hp < 250) && t % 30 < 15 ? 1.1 : 1; c.scale(pk, pk); txt(c, 'KO', 0, 0, 42, { it: 1, fill: ['#ffb0a0', '#ff2a1a', '#a80a14'], st: '#05051a', sw: 9, st2: '#fff', sw2: 14 }); c.restore();
     const s = Math.ceil(M.time / TSEC); txt(c, M.o.training || s > 999 ? '∞' : String(s).padStart(2, '0'), VW / 2, 105, 56, { fill: s <= 10 && !M.o.training && t % 20 < 10 ? ['#fff', '#ff5a3a'] : ['#fffbd0', '#ffc81e', '#f0800a'], st: '#05051a', sw: 9, st2: '#fff', sw2: 13 });
     // isimler, raundlar
-    lab(c, a.ch.name, 116, 92, 27, '#fff', { al: 'left', it: 1, w: 900 }); lab(c, b.ch.name, VW - 116, 92, 27, '#fff', { al: 'right', it: 1, w: 900 });
+    const ad = f => f.yanlis ? f.yanlis.s + '?' : f.ch.name;   // Neydi adını unutunca yanlış yazar
+    lab(c, ad(a), 116, 92, 27, '#fff', { al: 'left', it: 1, w: 900 }); lab(c, ad(b), VW - 116, 92, 27, '#fff', { al: 'right', it: 1, w: 900 });
     if (!M.o.training) { this.wins(c, 562, 96, a, M.o.rounds || 2, -1); this.wins(c, VW - 562, 96, b, M.o.rounds || 2, 1); }
     if (M.takim) for (const i of [0, 1]) this.yedek(c, M, i, t);
     // süper

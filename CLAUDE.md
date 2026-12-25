@@ -28,6 +28,8 @@ Betikler ortak kapsamda, `index.html` içindeki sırayla yüklenir (modül yok).
 | `js/chars_ek.js` | Bigo ve Remi: bütün parçaları tek dosyada; ortak eşofman çizimi (`KUMAS`), zaza |
 | `js/chars_deniz.js` | Deniz: bütün parçaları tek dosyada; konuşarak vurma |
 | `js/chars_can.js` | Can: bütün parçaları tek dosyada; havaya ateş, `laptopEl` |
+| `js/chars_sokak.js` | Kasket (rapçi) ve Neydi (unutkan motorcu): bütün parçaları tek dosyada; motor çizimi |
+| `js/ritim.js` | Dövüşün yerine geçen ekranlar: ritimli süper (`Ritim`) ve fatality (`Bitiris`) |
 | `js/fx.js`, `js/audio.js` | Efekt ve mermiler; kodla üretilen ses ve müzik |
 | `js/stages.js`, `js/stage_*.js` | Harita altyapısı; Kadıköy, Grange Bar, Modsan, Çamsan Park AVM (gündüz ve gece), Üsküdar, Yenidoğan, Havacılar, Kız Kulesi (fırtına), Ankara, Batum. `stage_giresun.js` yalnızca hikâyenin sonunda görünür, `MAPS`'te yok. `apartman` ve `dukkan` ortak çizimler |
 | `js/ui.js`, `js/scenes.js`, `js/main.js` | Göstergeler, menüler ve ekranlar, ana döngü |
@@ -35,7 +37,7 @@ Betikler ortak kapsamda, `index.html` içindeki sırayla yüklenir (modül yok).
 | `js/hikaye_sahne.js` | Ara sahne motoru: `Sahne`, `Oyuncu`, konuşma kutusu, Getz |
 | `js/hikaye_karakter.js` | Yalnızca hikâyedekiler: Berko, Tayfo, Sarp, Şevko, Cemo, Baron, Zeynep |
 | `js/hikaye_rakip.js` | Yalnızca hikâyedekiler: Hıdır Usta (dönerci), Belgin (final boss) |
-| `js/hikaye_tasra.js` | Yalnızca hikâyedekiler: Levan (Batum), Nihat Bey (Ankara), Vehbi Bey (Grange'ın patronu, yalnızca ara sahne) |
+| `js/hikaye_tasra.js` | Yalnızca hikâyedekiler: Levan (Batum), Nihat Bey (Ankara), Vehbi Bey (Grange'ın patronu, Remi'nin rakibi) |
 | `araclar/denge.html` | Yapay zekâyı kendisiyle dövüştürüp kazanma oranı ölçer (`?sn=40&lv=1,3`) |
 
 ## Karakterler
@@ -55,6 +57,8 @@ Tarifler oyunun sahibinden geldi. Görünüşü değiştirirken bunlara sadık k
 | `remi` | Sıska metalci, uzun kumral saç, ters lacivert şapka, bıyık ve keçi sakal; kimsenin tarafını tutmaz, Giresunlu | 181 / 62 |
 | `deniz` | Uzun düz koyu kahve saç, yeşil göz, kırmızı V yaka tişört, kolunda ince çizgi dövme; sahneye girip konuyla ilgisiz şeyler anlatır | 168 / 58 |
 | `can` | Ortadan ayrık koyu saç, gür siyah sakal, lacivert tişört, siyah kolluk; Batum'da yaşar, süperi havaya ateş | 180 / 82 |
+| `kasket` | Rapçi; açık renk kasket, kısa sakal, küpe, koyu kot gömlek. Adı geçici | 183 / 95 |
+| `neydi` | Üstü çıplak, dövmeli, dikik siyah saç, geniş favori, tünel küpe; herkesin adını unutur, süperi uzun çatallı motorla ezmek. Adı geçici | 180 / 86 |
 
 ## Dövüş kuralları
 
@@ -67,6 +71,9 @@ Tarifler oyunun sahibinden geldi. Görünüşü değiştirirken bunlara sadık k
 - Yürürken yumruk ve tekme atılabilir. Bu yüzden fırlatma ileri + yumruk değil, blok + sert yumruktur.
 - **Deniz asla fiziksel şiddet uygulamaz**, yalnızca konuşarak hasar verir. `ch.laf: 1` ve `normals` içindeki `laf` (sesin menzili) bunu sağlar; vuruş kutusu uzuvdan hesaplanmaz, fırlatma yerine `lafaTut` çalışır. Pozlarında eli rakibe uzatma.
 - **Zamanla işleyen hasar:** `f.kanser = { t: kare, v: kare başına can }`, `Match.kanserTick` işler. Raund başında silinir. Değer atanınca dövüşçünün görünüşü de değişir (`hastaPal`, `hastaYuz`), silinince düzelir.
+- **Ritimli süper:** `Match` süper parlaması bitince `ritimBasla(f)` çağırır, `Fight.ara` dolar ve dövüş durur. Sonuç `f.ritimK` (hasar çarpanı, .75-1.35). Bilgisayar, gösteri maçı ve denge ölçümü ekranı görmez, çarpanı 1'dir. `Game.stack` yerine `Fight.ara` kullanılır, çünkü yığın dokunmatik tuşları gizler. Telefonda ok yolu üstte çizilir.
+- `ara.ust` doluysa ekran dövüşün üstüne çizilir, boşsa yerine geçer. `Fight`'tan türeyen sınıf kendi efektini çizmeden önce `if (this.ara) return;` demeli.
+- `f.yanlis = { t, s }`: Neydi'nin sorusu değince rakibin adı göstergede yanlış yazılır. `f.cevik`: 1'den küçükse vuruştan sonra çabuk toparlanır ve yerinde seker.
 - Anıl, Mete'den bir tık zayıf kalmalı. Bora'nın yumrukları eğilen rakibe de değmeli (`normals` içindeki `lpHb` pozu bunun için).
 
 ## Hikâye modu
@@ -82,15 +89,18 @@ Diyalog değiştirmek ya da bölüm eklemek için yalnızca `hikaye.js` yeter. A
 - **Omurga:** Zeynep'i eski sevgilisi Berko kaçırır, Ganiler semt semt arar. Final boss Belgin'dir. Getz Omar'ındır ve hikâye onun üzerinden yürümez.
 - **Belgin:** kötülüğü feminist ya da kilolu olması değil, Zeynep'i dinlememesidir. Kilo ve cinsiyetle dalga geçen replik yazma.
 - **Dil:** yetişkinlere göre, duygusal ve gerçekçi; yer yer küfürlü ("hassiktir" düzeyinde). Nutuk, süper kahraman lafı yok. Sezer'in kafe sahnesi ve Bigo'nun zaza sahnesi mutlaka kalır.
-- **Anıl** hikâyeye kel başlar (`pals` sonundaki `kel: 1`), 5. bölümün sonunda kafasına losyon dökülür, 7. bölüme saçlı girer. Remi ve Bigo hikâyede oynanmaz.
+- **Anıl** hikâyeye kel başlar (`pals` sonundaki `kel: 1`), 5. bölümün sonunda kafasına losyon dökülür, 7. bölüme saçlı girer. Bigo hikâyede oynanmaz, Remi yalnızca 12. bölümde oynanır.
 - **Futbol yok:** Anıl forma giyer ama futboldan hoşlanmaz. Hikâyenin hiçbir yerinde futbol lafı geçmez.
 - **Abiler:** İlker Abi, Bigo ve Remi eski üç arkadaş, ötekilerin abisidir.
 - **Can** öteki Ganilerle hiç aynı sahneye girmez, yalnızca telefonla konuşur (8. bölüm, Batum). Sahnede olmayan biri konuşunca yalnızca portresi çıkar.
 - **Deniz** yalnızca 11. bölümde (Ankara) oynanır; olaydan haberi olmadan yanlış evrakı yanlış kişiye yollar.
-- **Remi'nin sahnesi** (12. bölüm) ana olaydan bağımsızdır, `mac` alanı yoktur; oynanan karakterler yalnızca izler.
+- **Remi'nin sahnesi** (12. bölüm) ana olaydan bağımsızdır: Remi oynanır, rakibi Vehbi Bey'dir, öteki Ganiler yalnızca izler.
+- **Evler:** Uğur Havacılar'da oturur. Mete Pendik'te, Macrocenter'ın dibinde oturur ve bunu her konuşmasında belli eder.
+- **Tek seferlik misafirler:** Kasket yalnızca 9. bölümün başında girer, tek repliği "Beni yaktın, söndürdün." Neydi yalnızca 7. bölümün başında girer, isimleri unutur. İkisinin de olayla ilgisi yok, açıklama ekleme.
+- **Fatality:** `mac.fatal` (14. bölüm). `Fighter.ko` düşmeden önce `Match.bitirme`'yi çağırır, `Bitiris` yön tuşlarını sorar. Başarılamazsa normal nakavt olur. Belgin ölmez, sonraki sahnede konuşur.
 - **Ceket:** Sezer'in son iki paleti deri ceketli (`deri`) ve kolu yırtık (`yirtik`). 1. bölümde can `mac.yirt[0]` altına inince palet değişir (`HikayeDovus.tick`).
 - **Metal öfkesi:** Bora'nın son paleti (`metal: 1`) yüz boyası, distortion'lı vuruş sesi ve yazısı getirir. Vuruşlar `W.dist` değerini yükseltir, `HikayeDovus` ekranı buna göre bozar (`bozul`). Sarsıntı ayarı kapalıysa ekran bozulmaz.
-- **Zaza hâli:** İlker'in son paleti (`kizil: 1`) 10. bölümde aynı düzeni kullanır: bas vuruş sesi, yeşil duman, dalgalanan ekran (`dumanli`), kendi şarkısı (`cigcig`).
+- **Zaza hâli:** İlker'in son paleti (`kizil: 1`) 10. bölümde aynı düzeni kullanır: bas vuruş sesi, yeşil duman, dalgalanan ekran (`dumanli`), kendi şarkısı (`cigcig`). İlker bu maçta daha hızlı yürür, enerjisi çabuk dolar, `cevik` ile vuruşu kısalır.
 - **Takım maçı:** `mac: { biz: ['omar', 'ilker'], onlar: ['berko', 'tayfo'], harita: 'camsan' }`. `kaybet: 1` maçı kazanılamaz yapar (`Match.yazgi`).
 - Takım maçında `f[0]` ve `f[1]` değişir; dövüşçüyü değişkende saklama.
 - Hikâye karakterleri `CHARS` dizisinde değil yalnızca `CH` içindedir, bu yüzden seçim ekranında ve turnuvada çıkmazlar.
@@ -100,7 +110,7 @@ Diyalog değiştirmek ya da bölüm eklemek için yalnızca `hikaye.js` yeter. A
 
 ## Yeni içerik eklerken
 
-- **Karakter:** `CHARS` (chars.js), `HEADS` (heads.js), `MOVES` ve `WIN` (moves.js), `STATS` (fighter.js), `AIP` (match.js), `ACC`, `ACC2` ve `HOME` (ui.js), ses (audio.js), kapaktaki sıra (scenes.js başındaki `order`). Hepsini tek dosyada tutmak için `chars_ek.js` örnek alınabilir. Ekranlar `IDS.length`'e göre çizilir; yalnızca seçim ızgarası 6 x 2 (en çok 11 dövüşçü + rastgele), 12. dövüşçü için `Select.cell` ve `mv` değişmeli.
+- **Karakter:** `CHARS` (chars.js), `HEADS` (heads.js), `MOVES` ve `WIN` (moves.js), `STATS` (fighter.js), `AIP` (match.js), `ACC`, `ACC2` ve `HOME` (ui.js), ses (audio.js), kapaktaki sıra (scenes.js başındaki `order`). Hepsini tek dosyada tutmak için `chars_ek.js` örnek alınabilir. Ekranlar `IDS.length`'e göre çizilir; yalnızca seçim ızgarası 7 x 2 (en çok 13 dövüşçü + rastgele), 14. dövüşçü için `Select.cell` ve `mv` değişmeli.
 - **Harita:** yeni `js/stage_*.js` dosyası (`STAGES` kaydı), `index.html` içine betik satırı, `MAPS` (ui.js), turnuva haritasındaki `PIN` (scenes.js), müzik (audio.js). Harita seçme ekranı `MAPS` uzunluğuna göre çizilir; `scenes.js` içindeki `thumb` kamera tablosuna da ekle.
 - **Tuş:** `ACT`, `ACT_LIST`, `ACT_NAME`, `DEFAULT_KEYS` ve oyun kolu eşlemesi (core.js), dokunmatik düğme (index.html), README tablosu. Eski kayıtlı ayarlarda yeni tuş bulunmaz, `Store.load` bunu tamamlar.
 - **Vuruş:** Vuruş kutusu pozdaki uzuvdan hesaplanır (`boxOf`). Poz değişince menzil de değişir.
@@ -121,9 +131,10 @@ Diyalog değiştirmek ya da bölüm eklemek için yalnızca `hikaye.js` yeter. A
 
 ## Açık işler
 
-- Seçim ızgarası doldu: 11 dövüşçü + rastgele = 12 kutu. Yeni dövüşçü eklenecekse `Select.cell` (scenes.js) değişmeli.
+- Seçim ızgarası doldu: 13 dövüşçü + rastgele = 14 kutu. Yeni dövüşçü eklenecekse `Select.cell` (scenes.js) değişmeli.
 - Grange Bar ve Modsan hayal edilerek çizildi, gerçek fotoğraflara göre düzeltilebilir.
 - Yenidoğan, Havacılar, Ankara, Batum ve Giresun fotoğraf görülmeden çizildi.
 - Kız Kulesi'nin terası gerçeğine göre değil, final sahnesi için hayal edilerek çizildi.
+- Kasket ve Neydi'nin adları uydurma; gerçekleri gelince değişecek.
 - Omar ve Bigo dışındaki kilolar tahmin; gerçekleri gelince girilecek.
 - Gerçek telefonda ve gerçek oyun kolunda denenmedi.

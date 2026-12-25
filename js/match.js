@@ -83,7 +83,7 @@ class Match {
       const s = this.sf, f = s.f; s.t++; f.t++;
       f.tp = f.poseOf({ py: 42, lean: -8, bend: -4, head: -6, nhx: -10, nhy: 18, fhx: 22, fhy: 17, nfx: -19, ffx: 17, ex: f.ch.id === 'ugur' ? 'fight' : 'shout' }); approachPose(f.p, f.tp, .2);
       if (!this.headless) { f.resolve(); f.hair(); FX.tick(); }
-      if (s.t >= s.dur) this.sf = null;
+      if (s.t >= s.dur) { this.sf = null; if (this.ritimBasla) this.ritimBasla(f); }   // Fight bağlar: oyuncunun süperi ritim ekranını açar (ritim.js)
       return;
     }
     this.pt++;

@@ -2,6 +2,34 @@
 
 En yeni kayıt üstte. Her iş için bir başlık aç: ne değişti, neden, hangi dosyada, nasıl denendi, ne eksik kaldı.
 
+## 2026-12-25: Ritimli süper, fatality, Kasket ve Neydi, oynanan Remi
+
+**İstek:** Oyunun adından "Kadıköy sokak dövüşü" kalksın; süper atılınca GTA San Andreas'taki zıplayan araba gibi, hareket tuşlarıyla oynanan ayrı bir ekran açılsın; Bora'nın final maçında yön tuşlarıyla fatality olsun; Remi'nin sahnesi oynansın; İlker boss maçında daha enerjik olsun; Uğur Havacılar'da, Mete Pendik'te Macrocenter'ın yakınında otursun; rapçi bir karakter bir sahneye girip "beni yaktın söndürdün" desin; isimleri unutan motorcu bir karakter alakasız bir sahneye girsin, ikisi de diğer modlarda oynansın.
+
+**Yeni dosyalar:** `js/ritim.js` (`Ritim`, `Bitiris`), `js/chars_sokak.js` (Kasket, Neydi).
+
+**Nasıl çalışıyor**
+
+- Ritim ekranı hasar vermez, yalnızca süperin gücünü belirler (`Fighter.ritimK`, .75-1.35). Neden: her dövüşçünün kendi süperi ve dengesi bozulmasın. %80 ve üstünde rakip sersemler ve menzile çekilir, iyi oynayan boşa süper atmasın diye.
+- Ekran `Fight.ara` içinde yaşar, `Game.stack` kullanılmadı: yığın dokunmatik tuşları gizliyor.
+- Fatality `Fighter.ko` başında araya girer. Belgin ölmez, çünkü sonraki sahnede konuşuyor.
+- Deniz ritim ekranında da kimseye dokunmaz, konuşur.
+
+**Hikâye (`hikaye.js`):** 3, 4, 5 ve 14'te Mete ile Uğur'un evleri geçiyor, Uğur 5. bölümde arka sokağı tutuyor. Neydi 7'nin, Kasket 9'un başında bir kez giriyor. 12. bölüm ikiye bölündü: kavga artık Remi - Vehbi Bey maçı (`hikaye_tasra.js` içinde Vehbi'nin güçleri). 10. bölümde İlker daha hızlı yürüyor, çabuk toparlanıyor, enerjisi çabuk doluyor.
+
+**Diğer:** seçim ızgarası 7 x 2 oldu ve doldu; Ayarlar'a RİTİMLİ SÜPER eklendi; `f.yanlis` göstergede yanlış isim yazar.
+
+**Denge (yapay zekâ kendisiyle, dövüşçü başı yaklaşık 290 maç, hata payı ±6 puan, ritim ekranı olmadan)**
+
+| | Mete | Omar | Anıl | Bora | İlker | Uğur | Sezer | Bigo | Remi | Deniz | Can | Kasket | Neydi |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Normal | 44 | 54 | 48 | 51 | 65 | 42 | 47 | 49 | 51 | 46 | 54 | 45 | 53 |
+| Gani | 51 | 47 | 56 | 59 | 48 | 46 | 43 | 49 | 53 | 64 | 43 | 45 | 45 |
+
+**Denendi:** bütün ara sahneler sona kadar; 1, 9 ve 13. maç kazanılamıyor, diğerleri kazanılıyor; ritim ekranı 13 dövüşçüyle, WASD ve yön tuşlarıyla, mola sırasında; fatality başarılı ve başarısız; menüler ve telefon görünümü.
+
+**Eksik:** Gerçek telefonda ve oyun kolunda denenmedi. Kasket ve Neydi'nin adları, boyları ve kiloları tahmin. İlker Normal'de, Deniz Gani'de güçlü kaldı. Ritim ekranı insan oyuncunun süperini güçlendirebilir, bilgisayarınki hep %100.
+
 ## 2026-12-25: Can, Ankara, Batum, yeni görünüşler, hikâye 14 bölüm
 
 **İstek:** Deniz hikâyede bir bölüm oynansın, Ankara haritası gelsin, "kanser" rakibin görünüşünü değiştirsin; Anıl futboldan hoşlanmasın ve her modda kot giysin; Can eklensin, Gürcistan'da laptop çalıp uzaktan bilgi versin, kimseyle yüz yüze gelmesin, süperinde havaya ateş etsin; Omar ve İlker Abi fotoğraflarına benzesin, Omar'ın süperi arabası olsun; Ece'nin adı Zeynep olsun; Remi parasını alamadığı patronla kavga edip Giresun'a dönsün, ötekiler karışmasın; İlker, Remi ve Bigo eski arkadaş olsun; Bigo'nun pastayla ilgisi kalmasın, gücü zaza (cigcig) olsun; Uğur "BEN HAKLIYIM" diye kafa atsın; İlker'in zazalı dövüşü Bora'nın öfkesi gibi özel olsun.

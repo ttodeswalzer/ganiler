@@ -44,7 +44,7 @@ class Fighter extends Actor {
     this.x = x; this.h = 0; this.vx = this.vy = this.kb = 0; this.dir = dir; this.y = FLOOR;
     this.hp = this.lag = this.hpMax; this.stun = 0; this.combo = 0; this.comboDmg = 0; this.hs = 0; this.jug = 0; this.walkPh = 0;
     this.hist = []; this.buf = {}; this.inv = 0; this.dead = false; this.flash = 0; this.lagT = 0; this.en = this.enMax; this.enT = this.enFl = 0; this.weak = 0;
-    this.armGone = this.armsGone = 0; this.noNear = this.noFar = false; this.noInk = false; this.grav = 0; this.kanser = null;
+    this.armGone = this.armsGone = 0; this.noNear = this.noFar = false; this.noInk = false; this.grav = 0; this.kanser = null; this.yanlis = null; this.ritimK = 1;
     this.endMove(); this.go('idle');
     this.pose(this.poseOf(null), 1); this.p.rot = 0; this.resolve(); this.hair(true);
   }
@@ -132,7 +132,7 @@ class Fighter extends Actor {
   }
   startSpecial(n) {
     this.endMove(); this.clearBuf(); this.hist.length = 0;
-    this.sp = this.mvs[n]; this.spN = n; this.spT = 0; this.conn = 0; this.hitIds = new Set(); this.go('special'); this.vx = 0; this.lt = 0; this.weak = 0;
+    this.sp = this.mvs[n]; this.spN = n; if (n === 'su') this.ritimK = 1; this.spT = 0; this.conn = 0; this.hitIds = new Set(); this.go('special'); this.vx = 0; this.lt = 0; this.weak = 0;
     if (n === 'su') { this.meter = 0; this.W.superFlash(this, this.sp.name); } else this.spend(EN.special);
     if (n !== 'su') this.meter = Math.min(100, this.meter + 2);
   }
@@ -205,7 +205,7 @@ class Fighter extends Actor {
     const inCombo = this.s === 'hit' || this.s === 'fall' || this.s === 'laugh';
     att.comboN = inCombo ? (att.comboN || 0) + 1 : 1;
     const n = att.comboN, sc = b.su ? Math.max(.62, 1 - (n - 1) * .055) : Math.max(.3, 1 - (n - 1) * .13);
-    let dmg = b.dmg * att.S.atk / this.S.def * sc * (att.weak && src === 'melee' ? .65 : 1) * (counter ? 1.2 : 1) * (W.dmgMul ? W.dmgMul[att.side] : 1);
+    let dmg = b.dmg * att.S.atk / this.S.def * sc * (att.weak && src === 'melee' ? .65 : 1) * (counter ? 1.2 : 1) * (b.su || (att.s === 'special' && att.spN === 'su') ? att.ritimK : 1) * (W.dmgMul ? W.dmgMul[att.side] : 1);
     dmg = Math.max(1, Math.round(dmg)); this.hp = Math.max(this.hpMin, this.hp - dmg); this.lagT = 40;
     att.comboD = n === 1 ? dmg : (att.comboD || 0) + dmg; att.comboT = 70; if (n > (att.maxCombo || 0)) att.maxCombo = n;
     att.score += Math.round(dmg / 10) * 100 + (n > 1 ? n * 100 : 0);
@@ -236,7 +236,8 @@ class Fighter extends Actor {
     return 'hit';
   }
   launch(vx, vy) { this.go('fall'); this.vx = vx; this.vy = vy; if (this.h <= 0) this.h = 1; this.kb = 0; this.bounced = 0; this.grav = 0; }
-  ko(k, b) { this.dead = true; this.hp = 0; this.endMove(); this.launch(k * Math.max(7, b.vx || 0), Math.max(10.5, b.vy || 0)); this.W.onKO(this); this.voice('ko'); }
+  ko(k, b) { if (this.W.bitirme && !this.fatal && this.W.bitirme(this)) return;   // hikâyenin finali: düşmeden önce fatality sorulur (ritim.js, Bitiris)
+    this.dead = true; this.hp = 0; this.endMove(); this.launch(k * Math.max(7, b.vx || 0), Math.max(10.5, b.vy || 0)); this.W.onKO(this); this.voice('ko'); }
   gain(v) { this.meter = clamp(this.meter + v, 0, 100); }
 
   /* ---- ana güncelleme ---- */
@@ -246,7 +247,7 @@ class Fighter extends Actor {
     if (this.comboT > 0 && --this.comboT === 0) this.comboN = 0;
     if (this.lagT > 0) this.lagT--; else if (this.lag > this.hp) this.lag = Math.max(this.hp, this.lag - 9);
     this.stun = Math.max(0, this.stun - .085);
-    if (this.enFl > 0) this.enFl--;
+    if (this.enFl > 0) this.enFl--; if (this.yanlis && --this.yanlis.t <= 0) this.yanlis = null;
     if (this.enT > 0) this.enT--; else if (this.s !== 'attack' && this.s !== 'special' && this.s !== 'block') this.en = Math.min(this.enMax, this.en + this.enReg * (this.inp.g ? .4 : 1));
     if (this.hs > 0) { this.hs--; return; }
     this.st++; this.t++; if (--this.blink < -5) this.blink = irnd(70, 240);
@@ -304,6 +305,7 @@ class Fighter extends Actor {
   breathe() {
     const [f, a] = this.S.bob, s = Math.sin(this.t * f), q = Math.sin(this.t * f + .8), t = Object.assign({}, this.poseOf(null));
     t.py += s * a * .9; t.lean += q * a * .9; t.nhy += q * a * 1.1; t.fhy += s * a * 1.2; t.nhx += s * a * .5; t.head += s * a;
+    if (this.cevik) { const z = Math.abs(Math.sin(this.t * .19)); t.py += 1 + z * 3.4; t.nfy = z * 2.6; t.ffy = z * 2; t.nfa = z * 14; t.lean += Math.sin(this.t * .19) * 4; t.nhx += Math.sin(this.t * .38) * 4; t.fhx += Math.cos(this.t * .38) * 4; t.nhy -= 3; t.fhy -= 3; this.tp = t; this.tk = .45; return; }   // zazalı İlker Abi: boksör gibi yerinde sekiyor, yorgunluk duruşu yok
     if (this.hp < 250) { t.lean += 7; t.head += 8; t.py -= 1.5; t.ex = this.t % 90 < 45 ? 'grit' : t.ex; }
     if (this.kanser) { t.lean += 13; t.bend += 7; t.head += 12; t.py -= 2.5; t.ex = 'dizzy'; }   // iki büklüm
     this.tp = t; this.tk = .25;
@@ -319,7 +321,7 @@ class Fighter extends Actor {
     this.tp = t; this.tk = .5;
   }
   stepAttack() {
-    const m = this.mv, t = this.st, tot = m.su + m.ac + m.rc + (m.light || m.air ? 0 : this.hv), i = this.inp;
+    const m = this.mv, t = this.st, tot = m.su + m.ac + m.rc * (this.cevik || 1) + (m.light || m.air ? 0 : this.hv), i = this.inp;
     if (!m.air) this.vx = m.cr || !(i.f || i.b) ? 0 : (i.f ? this.S.wf : -this.S.wb) * (m.kick ? .5 : .75) * this.dir;
     if (t <= m.su * .6) this.use(m.w, .5); else if (t <= m.su + m.ac + Math.min(5, m.rc * .3)) this.use(m.h, .72); else if (m.air) this.use(m.h, .3); else { this.use(m.cr ? 'crouch' : null, .27); }
     if (this.p.rot && m.air) this.p.rot = 0;

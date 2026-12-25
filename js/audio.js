@@ -161,7 +161,7 @@ const Audio2 = (() => {
   const VC = {
     mete: { f: 128, s: .97, r: .12 }, omar: { f: 112, s: .92, r: 0 }, anil: { f: 158, s: 1.04, r: .16 }, bora: { f: 106, s: .95, r: .12 },
     ilker: { f: 84, s: .85, r: .5 }, ugur: { f: 122, s: 1, r: 0 }, sezer: { f: 146, s: 1.05, r: 0 },
-    berko: { f: 138, s: 1, r: .2 }, tayfo: { f: 176, s: 1.1, r: .08 }, baron: { f: 88, s: .87, r: .35 }, zeynep: { f: 225, s: 1.18, r: 0 }, can: { f: 116, s: .95, r: .16 }, nihat: { f: 144, s: 1.06, r: .05 }, levan: { f: 100, s: .9, r: .25 }, vehbi: { f: 92, s: .84, r: .55 }, deniz: { f: 214, s: 1.16, r: .02 }, belgin: { f: 176, s: 1.02, r: .3 }, hidir: { f: 112, s: .93, r: .4 }, bigo: { f: 98, s: .9, r: .4 }, remi: { f: 134, s: 1.02, r: .1 }, sarp: { f: 118, s: .96, r: .2 }, sevko: { f: 108, s: .92, r: .45 }, cemo: { f: 150, s: 1.05, r: 0 },
+    berko: { f: 138, s: 1, r: .2 }, tayfo: { f: 176, s: 1.1, r: .08 }, baron: { f: 88, s: .87, r: .35 }, zeynep: { f: 225, s: 1.18, r: 0 }, can: { f: 116, s: .95, r: .16 }, nihat: { f: 144, s: 1.06, r: .05 }, levan: { f: 100, s: .9, r: .25 }, kasket: { f: 104, s: .93, r: .3 }, neydi: { f: 124, s: .98, r: .14 }, vehbi: { f: 92, s: .84, r: .55 }, deniz: { f: 214, s: 1.16, r: .02 }, belgin: { f: 176, s: 1.02, r: .3 }, hidir: { f: 112, s: .93, r: .4 }, bigo: { f: 98, s: .9, r: .4 }, remi: { f: 134, s: 1.02, r: .1 }, sarp: { f: 118, s: .96, r: .2 }, sevko: { f: 108, s: .92, r: .45 }, cemo: { f: 150, s: 1.05, r: 0 },
   };
   function voice(id, ty) {
     if (!live() || api.mute) return;

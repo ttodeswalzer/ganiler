@@ -117,7 +117,7 @@ const DEFAULT_KEYS = [
     lk: ['Numpad1', 'KeyK'], hk: ['Numpad2', 'KeyL'], su: ['Numpad3', 'Semicolon'], bl: ['Numpad0', 'KeyJ'], tg: ['Numpad7', 'KeyU'] },
 ];
 const cloneKeys = k => k.map(o => Object.fromEntries(Object.entries(o).map(([a, v]) => [a, v.slice()])));
-const Settings = { diff: 1, rounds: 2, time: 99, music: 6, sfx: 8, voice: 1, shake: 1, hi: 50000, hikaye: 0, keys: cloneKeys(DEFAULT_KEYS) };
+const Settings = { diff: 1, rounds: 2, time: 99, music: 6, sfx: 8, voice: 1, shake: 1, ritim: 1, hi: 50000, hikaye: 0, keys: cloneKeys(DEFAULT_KEYS) };
 const Store = {
   key: 'ganiler.ayar.v1',
   load() {
