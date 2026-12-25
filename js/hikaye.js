@@ -5,6 +5,7 @@
      on, son        dövüşten önceki ve sonraki ara sahne ({ harita, kam, kadro, arka, on, adim })
      mac            dövüş: { biz: [id, id?], onlar: [id, id?], harita, lvl, ... } — ikişer kişi verilirse takım maçı olur
      mac.kaybet     1: bu maç kazanılamaz (Match.yazgi), kaybedince hikâye devam eder
+     mac yoksa      bölüm yalnızca ara sahnedir (12. bölüm)
      mac.pal, guc   ilk dövüşçünün paleti ve güç çarpanı
    İlerleme Settings.hikaye içinde: açılmış son bölümün sırası (BOLUMLER.length = hikâye bitti). */
 {
@@ -26,47 +27,57 @@
     if (v > .02) { const n = 11, R = seeded((t >> 1) * 7 + 3); for (let i = 0; i < n; i++) { const y = Math.floor(R() * H), h = Math.max(2, Math.floor(H * (.015 + R() * .06))), d = (R() - .5) * W * .075 * v; if (y + h < H) c.drawImage(k, 0, y, W, h, d, y, W, h); } c.globalCompositeOperation = 'lighter'; c.globalAlpha = .2 * v; c.drawImage(k, W * .008 * v, 0); }
     c.restore();
   };
+  /* Zazalı İlker Abi: Bora'nınki gibi kesik kesik değil, ekran sıcak hava gibi yavaşça dalgalanır; kenarlardan yeşil duman sarar. v: 0..1 */
+  const dumanli = (c, v, t) => {
+    const k = c.canvas, W = k.width, H = k.height, a = W * (.0016 + .012 * v), n = 120, h = Math.ceil(H / n);
+    if (Settings.shake) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < n; i++) { const d = Math.sin(i * .126 + t * .09) * a; c.drawImage(k, 0, i * h, W, Math.min(h, H - i * h), d, i * h, W, Math.min(h, H - i * h)); } c.restore(); }
+    for (let i = 0; i < 14; i++) { const u = (t * .0035 + i / 14) % 1, x = (i * 397 % VW) + Math.sin(t * .02 + i) * 60, alt = i % 2; glow(c, x, alt ? VH + 40 - u * 190 : -40 + u * 120, 150 + u * 90, i % 3 ? '#7ab85a' : '#c8e0b0', (.2 + v * .25) * Math.sin(u * Math.PI)); }
+  };
   const dalgaCiz = (c, v, t) => { c.save(); c.lineJoin = 'round'; for (const y of [8, VH - 8]) for (const [w, q] of [[7, 'rgba(10,0,8,.7)'], [2.6, '#ff2a3a']]) { c.strokeStyle = q; c.lineWidth = w; const R = seeded((t >> 1) + y); c.beginPath(); for (let x = -10; x <= VW + 10; x += 16) c.lineTo(x, y + (R() - .5) * (14 + v * 60) * (.4 + .6 * Math.abs(Math.sin(x * .011 + t * .07)))); c.stroke(); } c.restore(); };
 
-  /* Hikâyenin omurgası: Ece kaçırılıyor. Berko onu elden ele saklatıyor, Ganiler semt semt peşinden gidiyor.
-     Berko, Belgin'e "Sezer dövüyor" diye yalan söylemiş; Belgin yalanı öğrense de Ece'yi bırakmıyor, çünkü yayını hazır. Bunu bitiren şey dayaktan çok Ece'nin konuşması.
+  // ara sahnedeki kavgada isabet anı
+  const vur = (id, yazi) => S => { const o = S.o[id], x = o.x + o.a.dir * 20, y = FLOOR - 220; Audio2.sfx('hitH'); Audio2.voice(id, 'ha'); FX.ring(x, y, { r1: 150, w: 16 }); FX.add({ k: 'star', x, y, s: 1, kind: 'heavy', seed: S.t, life: 12 }); FX.word(x, y - 130, yazi, { size: 66, life: 34 }); for (let i = 0; i < 8; i++) FX.add({ k: 'drop', x, y, vx: rnd(-6, 6), vy: rnd(-8, 0), g: .4, r: rnd(3, 6), col: '#c8f0ff', life: 28 }); };
+
+  /* Hikâyenin omurgası: Zeynep kaçırılıyor. Berko onu elden ele saklatıyor, Ganiler semt semt peşinden gidiyor.
+     Berko, Belgin'e "Sezer dövüyor" diye yalan söylemiş; Belgin yalanı öğrense de Zeynep'i bırakmıyor, çünkü yayını hazır. Bunu bitiren şey dayaktan çok Zeynep'in konuşması.
      Diyalog kuralı: yetişkin dili, günlük, yer yer küfürlü ("hassiktir" düzeyinde); süper kahraman lafı yok. Kimsenin kilosuyla, cinsiyetiyle dalga geçilmez.
+     İlker Abi, Bigo ve Remi eski üç arkadaş; ötekiler onlara "abi" der. Anıl forma giyer ama futboldan hoşlanmaz: hikâyede futbol lafı hiç geçmez.
      Bigo her cümlesini "cürüm" diye bitirir. Remi taraf tutmaz. Deniz sahneye girip konuyla ilgisiz şeyler anlatır, olaydan haberi olmaz. */
   const BOLUMLER = [
     /* ---------------- 1 ---------------- */
     {
-      ad: 'DERİ CEKET', yer: 'Çamsan Park AVM', kim: ['sezer'], pal: DERI, d: 'Sezer ile Ece kahve içiyor. Ece’nin eski sevgilisi de oralarda.',
+      ad: 'DERİ CEKET', yer: 'Çamsan Park AVM', kim: ['sezer'], pal: DERI, d: 'Sezer ile Zeynep kahve içiyor. Zeynep’in eski sevgilisi de oralarda.',
       on: {
-        harita: 'camsan', kam: 380, muzik: 'ending', kadro: { sezer: { x: 760, dir: 1, poz: 'otur', pal: DERI }, ece: { x: 990, dir: -1, poz: 'otur' } },
+        harita: 'camsan', kam: 380, muzik: 'ending', kadro: { sezer: { x: 760, dir: 1, poz: 'otur', pal: DERI }, zeynep: { x: 990, dir: -1, poz: 'otur' } },
         arka(c) { kafe.sandalye(c, 752, FLOOR, 1); kafe.sandalye(c, 998, FLOOR, -1); }, on(c) { kafe.masa(c, 875, FLOOR + 4, 2); },
         adim: [
           { bekle: 50 },
           ['anlat', 'Çamsan Park AVM. Cumartesi, öğleden sonra.'],
-          ['ece', 'Terleyeceksin o ceketle. Yirmi altı derece hava.', 'smirk'],
+          ['zeynep', 'Terleyeceksin o ceketle. Yirmi altı derece hava.', 'smirk'],
           ['sezer', 'Terlerim. Babamındı bu. İlk buluşmamızda da üstümdeydi, uğurlu.', 'smile'],
-          ['ece', 'İlk buluşmamızda yağmur yağdı, otobüs kaçtı, telefonum çalındı Sezer.', 'laugh'],
+          ['zeynep', 'İlk buluşmamızda yağmur yağdı, otobüs kaçtı, telefonum çalındı Sezer.', 'laugh'],
           ['sezer', 'E tamam işte. Ama eve kadar yürüdük. Üç saat.', 'smile'],
-          ['ece', '...Hayatımın en güzel üç saatiydi.', 'smile'],
+          ['zeynep', '...Hayatımın en güzel üç saatiydi.', 'smile'],
           { gir: { deniz: { x: 340, dir: 1 } } }, { git: { deniz: 590 }, v: 5 },
           ['deniz', 'Pardon, bu sandalye boş mu? Yok oturmayacağım. Kedim dün buzdolabının önünde kırk dakika bekledi.', 'smile'],
           ['sezer', '...Efendim?', 'saskin'],
           ['deniz', 'İçinde hiçbir şey yoktu. Biliyordu da. Bence hepimiz biraz öyleyiz. Neyse, afiyet olsun!', 'laugh'],
           denizGit(200, 5), { bekle: 46 },
-          ['ece', 'Tanıyor musun?', 'saskin'],
+          ['zeynep', 'Tanıyor musun?', 'saskin'],
           ['sezer', 'Hayatımda görmedim.', 'saskin'],
           { cik: ['deniz'], gir: { berko: { x: 1760, dir: -1 }, tayfo: { x: 1880, dir: -1 } }, muzik: 'camsan', kam: 560 }, { git: { berko: 1290, tayfo: 1420 }, v: 3.4 }, { poz: { berko: 'kollar' } },
-          ['berko', 'Ece. Mesajlarıma niye bakmıyorsun?', 'smirk'],
-          { yon: { ece: 1 }, poz: { ece: 'dur' } },
-          ['ece', 'Hassiktir ya. Berko, ayrıldık biz. Üç ay oldu. Engelledim seni, anlamadın mı?', 'fight'],
+          ['berko', 'Zeynep. Mesajlarıma niye bakmıyorsun?', 'smirk'],
+          { yon: { zeynep: 1 }, poz: { zeynep: 'dur' } },
+          ['zeynep', 'Hassiktir ya. Berko, ayrıldık biz. Üç ay oldu. Engelledim seni, anlamadın mı?', 'fight'],
           ['berko', 'Sinirliydin, geçer dedim. Bu ne? Bununla mı oturuyorsun?', 'flat'],
           ['tayfo', 'Abi ceket güzelmiş. Dededen mi kalma lan?', 'laugh'],
           { poz: { sezer: 'dur' } },
           ['sezer', 'Babamdan. Bak kardeşim, kız konuşmak istemiyor. Uzatma, git.', 'flat'],
           ['berko', 'Sana mı soracağım lan? İki senem geçti benim o kızla.', 'fight'],
-          ['ece', 'İki senede bir kere bile “sen ne istiyorsun” demedin. Hâlâ demiyorsun. Siktir git, Berko.', 'shout'],
+          ['zeynep', 'İki senede bir kere bile “sen ne istiyorsun” demedin. Hâlâ demiyorsun. Siktir git, Berko.', 'shout'],
           { poz: { berko: 'tehdit' } },
           ['berko', 'Bak bak. Dili de uzamış. Kalk lan ayağa, konuşalım seninle.', 'grit'],
-          ['ece', 'Sezer, ne olur. Değmez bunlara. Gidelim.', 'uzgun'],
+          ['zeynep', 'Sezer, ne olur. Değmez bunlara. Gidelim.', 'uzgun'],
           ['sezer', 'Bugün gidersek yarın kapına gelir. Sen arkamda dur.', 'flat'],
           { git: { sezer: 1070 }, v: 5 }, { poz: { sezer: null, berko: null, tayfo: null }, titre: 10, ses: 'gong' }, { bekle: 40 },
         ],
@@ -76,16 +87,16 @@
     },
     /* ---------------- 2 ---------------- */
     {
-      ad: 'İKİ DAKİKA', yer: 'Çamsan Park AVM', kim: ['omar', 'ilker'], d: 'Ece, Omar’ı aradı. Omar da yoldan İlker Abi’yi aldı. Dövüşte aralarında geçiş yap.',
+      ad: 'İKİ DAKİKA', yer: 'Çamsan Park AVM', kim: ['omar', 'ilker'], d: 'Zeynep, Omar’ı aradı. Omar da yoldan İlker Abi’yi aldı. Dövüşte aralarında geçiş yap.',
       on: {
-        harita: 'camsan', kam: 500, kadro: { ece: { x: 890, dir: 1, poz: 'eller' }, sezer: { x: 1010, dir: 1, poz: 'yat', pal: YIRTIK }, berko: { x: 1290, dir: -1, poz: 'dur' }, tayfo: { x: 1440, dir: -1, poz: 'kollar' } },
+        harita: 'camsan', kam: 500, kadro: { zeynep: { x: 890, dir: 1, poz: 'eller' }, sezer: { x: 1010, dir: 1, poz: 'yat', pal: YIRTIK }, berko: { x: 1290, dir: -1, poz: 'dur' }, tayfo: { x: 1440, dir: -1, poz: 'kollar' } },
         arka(c, S) { araba(c, S); },
         adim: [
           { bekle: 60 },
-          ['ece', 'Yeter ulan! Yerde adam, hâlâ tekme atıyorsunuz! İnsan mısınız siz?', 'shout'],
+          ['zeynep', 'Yeter ulan! Yerde adam, hâlâ tekme atıyorsunuz! İnsan mısınız siz?', 'shout'],
           ['tayfo', 'Kolu elimde kaldı abi ceketin. Kumaş çürükmüş.', 'laugh'],
-          ['sezer', 'Ceket... Ece, ceketi al. Yerde kalmasın.', 'ko'],
-          ['ece', 'Boş ver şimdi ceketi, kaşın açılmış. Omar’ı aradım, geliyor. Bana bak. Gözünü kapatma.', 'uzgun'],
+          ['sezer', 'Ceket... Zeynep, ceketi al. Yerde kalmasın.', 'ko'],
+          ['zeynep', 'Boş ver şimdi ceketi, kaşın açılmış. Omar’ı aradım, geliyor. Bana bak. Gözünü kapatma.', 'uzgun'],
           ['berko', 'Kimi ararsan ara. Sen benimle geliyorsun, evde konuşuruz.', 'flat'],
           { ses: 'horn', bekle: 34 },
           { poz: { tayfo: 'dur' }, kam: 200, muzik: 'title', yap(S) { S.v = { gx: -480, yol: 0, on: 'omar', arka: 'ilker', motor: 1, far: 1 }; } }, { yap: sur(360) }, { bekle: 24 },
@@ -93,7 +104,7 @@
           ['omar', 'Hassiktir... Sezer! Oğlum bu ne hâl?', 'saskin'],
           ['sezer', 'Geldin mi abi... Kız iyi mi?', 'ko'],
           ['omar', 'Kız iyi lan, kız iyi. Sen kendine bak salak.', 'uzgun'],
-          ['ilker', 'Ece, şu peçeteyi kaşına bastır. Çekme elini.', 'flat'],
+          ['ilker', 'Zeynep, şu peçeteyi kaşına bastır. Çekme elini.', 'flat'],
           { poz: { ilker: 'dur' }, yon: { ilker: 1 } },
           ['ilker', 'Bunu ikiniz mi yaptınız?', 'flat'],
           ['berko', 'Aile meselesi amca. Karışma, tansiyonun çıkar.', 'smirk'],
@@ -106,20 +117,20 @@
       },
       mac: { biz: ['omar', 'ilker'], onlar: ['berko', 'tayfo'], harita: 'camsan' },
       son: {
-        harita: 'camsan', kam: 420, muzik: 'cont', kadro: { sezer: { x: 640, dir: 1, poz: 'diz', pal: YIRTIK }, omar: { x: 760, dir: -1, poz: 'dur' }, ilker: { x: 500, dir: 1, poz: 'dur' }, ece: { x: 890, dir: -1, poz: 'dur' }, berko: { x: 1190, dir: -1, poz: 'diz' }, tayfo: { x: 1340, dir: -1, poz: 'diz' } },
+        harita: 'camsan', kam: 420, muzik: 'cont', kadro: { sezer: { x: 640, dir: 1, poz: 'diz', pal: YIRTIK }, omar: { x: 760, dir: -1, poz: 'dur' }, ilker: { x: 500, dir: 1, poz: 'dur' }, zeynep: { x: 890, dir: -1, poz: 'dur' }, berko: { x: 1190, dir: -1, poz: 'diz' }, tayfo: { x: 1340, dir: -1, poz: 'diz' } },
         arka(c, S) { araba(c, S); },
         adim: [
           { bekle: 40 },
           ['omar', 'Tamam, bitti. Sezer, bana bak. Kaç parmak bu?', 'flat'],
           ['sezer', 'Üç. Birini de sen yamuk tutuyorsun.', 'smile'],
-          ['ece', 'Ben su alıp geliyorum. İki dakika. Kalkmayın.', 'smile'],
-          { git: { ece: 1090 }, v: 3.4, kam: 620 }, { bekle: 20 },
+          ['zeynep', 'Ben su alıp geliyorum. İki dakika. Kalkmayın.', 'smile'],
+          { git: { zeynep: 1090 }, v: 3.4, kam: 620 }, { bekle: 20 },
           { yap(S) { S.v = { gx: 2300, yol: 0, renk: SIYAH, motor: 1, far: 1, dir: 1 }; }, ses: 'horn' }, { yap: sur(1620, 22) },
-          { muzik: 'modsan', poz: { berko: 'dur' }, titre: 8 }, { git: { berko: 1130 }, v: 9 }, { poz: { berko: 'uzat', ece: 'eller' }, ses: 'grab' },
+          { muzik: 'modsan', poz: { berko: 'dur' }, titre: 8 }, { git: { berko: 1130 }, v: 9 }, { poz: { berko: 'uzat', zeynep: 'eller' }, ses: 'grab' },
           ['berko', 'Bin lan arabaya. BİN!', 'shout'],
-          ['ece', 'Bırak kolumu! SEZER!', 'shout'],
-          { git: { ece: 1560, berko: 1500 }, v: 8 }, { cik: ['ece', 'berko'], ses: 'door' },
-          ['sezer', 'ECE!', 'shout'],
+          ['zeynep', 'Bırak kolumu! SEZER!', 'shout'],
+          { git: { zeynep: 1560, berko: 1500 }, v: 8 }, { cik: ['zeynep', 'berko'], ses: 'door' },
+          ['sezer', 'ZEYNEP!', 'shout'],
           { yon: { omar: 1 }, git: { omar: 1300 }, v: 11, yan: 1 }, { yap: kac, titre: 6 }, { yap(S) { delete S.v.gx; }, bekle: 30 },
           ['omar', 'Plakası yok! Hassiktir, plakası yok arabanın!', 'shout'],
           { muzik: 'cont', kam: 420, git: { sezer: 900 }, v: 2 }, { poz: { sezer: 'diz' }, bekle: 40 },
@@ -145,7 +156,7 @@
           ['anlat', 'Pazar akşamı. Yirmi altı saat oldu.'],
           ['ugur', 'Karakol ne dedi?', 'flat'],
           ['sezer', 'Mesaj atmış. “İyiyim, beni aramayın” yazıyor. Yetişkin kadınmış, kendi isteğiyle binmiş.', 'uzgun'],
-          ['sezer', 'Ece bana hiç noktayla mesaj atmaz abi. Sonuna nokta koymuş. O yazmadı bunu.', 'hurt'],
+          ['sezer', 'Zeynep bana hiç noktayla mesaj atmaz abi. Sonuna nokta koymuş. O yazmadı bunu.', 'hurt'],
           ['ugur', '...Uyudun mu sen?', 'flat'],
           ['sezer', 'Yok. Gözümü kapatınca bağırışı geliyor.', 'uzgun'],
           ['ugur', 'Tamam. Sen şu bankta otur, çay söyle iki tane. Benimkine şeker atma.', 'flat'],
@@ -237,7 +248,7 @@
     },
     /* ---------------- 5 ---------------- */
     {
-      ad: 'KEL KALMA', yer: 'Havacılar, Kartal', kim: ['anil'], pal: KEL, d: 'Anıl hem kaporasını hem Ece’yi istiyor. Bu sefer susmayacak.',
+      ad: 'KEL KALMA', yer: 'Havacılar, Kartal', kim: ['anil'], pal: KEL, d: 'Anıl hem kaporasını hem Zeynep’i istiyor. Bu sefer susmayacak.',
       on: {
         harita: 'havacilar', kam: 560, kadro: { cemo: { x: 1330, dir: -1, poz: 'dur' }, anil: { x: 640, dir: 1, pal: KEL }, mete: { x: 520, dir: 1 } },
         adim: [
@@ -305,7 +316,8 @@
           { gir: { deniz: { x: 1420, dir: -1 } } }, { git: { deniz: 1250 }, v: 5 },
           ['deniz', 'Ben bunu yedim geçen hafta! Rüyamda dedem bana İngilizce kızdı. Dedem İngilizce bilmezdi.', 'smile'],
           ['hidir', 'Bak, müşterimiz memnun.', 'smirk'],
-          ['deniz', 'Memnun demedim. Dedem dedim. Ay ben otobüsü kaçırdım galiba. Zaten binmeyecektim.', 'laugh'],
+          ['deniz', 'Memnun demedim. Dedem dedim. Ha, siz kedi otelinden misiniz? Numaranızı versenize, tüyünüz çok bakımlı.', 'laugh'],
+          ['bora', '...Al, yaz. Yaz da git abla, kavga edeceğim şurada.', 'saskin'],
           denizGit(1600, 5), { bekle: 40 },
           ['bora', 'Bak abi. Arkadaşımın sevgilisi kayıp. Üç gündür uyumuyorum. Bir dürüm yiyecektim, bir. Paramı ver, gideyim.', 'uzgun'],
           ['hidir', 'Isırdın bir kere. Isırılan dürüm senindir. Beğenmiyorsan siktir git evinde ye.', 'grit'],
@@ -327,7 +339,7 @@
           { poz: { hidir: 'dur' } },
           ['hidir', 'Kayıp kız dedin. Sarı kazaklı mı? Modsan’da bir depoya her gece sekiz porsiyon götürüyorum. Dün biri geri geldi.', 'flat'],
           ['hidir', 'Peçeteye yazmış: “Bu sosu yapan utansın.”', 'uzgun'],
-          ['bora', 'Hassiktir. Ece bu.', 'saskin'],
+          ['bora', 'Hassiktir. Zeynep bu.', 'saskin'],
           ['anlat', 'Bora üç gündür ilk kez güldü. Sonra gözleri doldu, hemen yürüdü.'],
         ],
       },
@@ -346,9 +358,9 @@
           ['anil', 'Yarım saat banyoda ağladım. Annemi aradım, “oğlum bir şey mi oldu” dedi. “Yok anne, saçım çıktı” dedim.', 'uzgun'],
           ['bora', 'Gel lan buraya. Yakışmış.', 'smile'],
           { yon: { bora: 1 }, muzik: 'cont', yap(S) { S.o.remi.cal = 0; S.o.remi.poz('dur'); S.o.remi.a.mid = strapGuitar; S.o.remi.tick = function () { this.a.mid = strapGuitar; Show.prototype.tick.call(this); }; } },
-          ['bora', 'Remi, Modsan’daki depoda provan vardı senin. Arka kapı hâlâ açık mı?', 'flat'],
+          ['bora', 'Remi Abi, Modsan’daki depoda provan vardı senin. Arka kapı hâlâ açık mı?', 'flat'],
           ['remi', 'Kimin tarafındasınız, sormuyorum. Kapı açık. Kilidi bozuk, itince gıcırdıyor. Si bemol.', 'flat'],
-          ['bora', 'Sen de gelsene. Kız kaçırdılar, Remi.', 'uzgun'],
+          ['bora', 'Sen de gelsene. Kız kaçırdılar, Remi Abi.', 'uzgun'],
           ['remi', 'Ben kimseye karışmam. Karıştığım son sefer bir kardeşimi kaybettim. ...Gıcırdarsa kapıyı yukarı kaldırın.', 'flat'],
           { kart: 'Modsan, sabaha karşı', yap(S) { S.S = mkStage('modsan', IDS); S.kam = 200; S.kamH = 420; S.o = {}; S.gir({ anil: { x: 420, dir: 1 }, bora: { x: 280, dir: 1 }, cemo: { x: 1120, dir: -1, poz: 'dur' }, sarp: { x: 1290, dir: -1, poz: 'kollar' } }); Audio2.music('modsan'); } },
           { git: { anil: 780, bora: 620 }, v: 3.8 },
@@ -365,19 +377,74 @@
         harita: 'modsan', kam: 420, muzik: 'cont', kadro: { anil: { x: 760, dir: 1, poz: 'dur' }, bora: { x: 600, dir: 1, poz: 'dur' }, cemo: { x: 1000, dir: -1, poz: 'diz' }, sarp: { x: 1190, dir: -1, poz: 'diz' } },
         adim: [
           { bekle: 30 },
-          ['anil', 'Ece! ECE! ...Yok. Sandalye var, ip var. Kazağından iplik kalmış.', 'uzgun'],
+          ['anil', 'Zeynep! ZEYNEP! ...Yok. Sandalye var, ip var. Kazağından iplik kalmış.', 'uzgun'],
           ['sarp', 'Bir saat önce aldılar. Bağlarken ellerim titredi. İpi gevşek bıraktım ama... kaçamadı.', 'uzgun'],
           ['bora', 'Nereye götürdüler?', 'fight'],
-          ['sarp', 'Baron bilir. Bu gece Çamsan’ın otoparkında. Tek başına durur orada, kimse yanaşamaz çünkü.', 'hurt'],
+          ['sarp', 'Baron bilir. Ama onun nerede yattığını biz de bilmeyiz. Defterini Batum’da biri tutar, Levan. Her şey onun laptopunda.', 'hurt'],
           { poz: { sarp: 'dur' } },
           ['sarp', 'Alın salonun anahtarını, Baron’a verin. Kirası batsın. Kardeşimin yüzüne bakamıyorum üç gündür.', 'uzgun'],
-          ['bora', 'Bunu İlker Abi’ye söylemeyelim, tek başına gider.', 'flat'],
+          ['bora', 'Batum’a kim gidecek lan bu saatte?', 'uzgun'],
           { yon: { anil: -1 } },
-          ['anil', '...Söyledim bile. Çoktan yola çıktı.', 'hurt'],
+          ['anil', 'Omar’ın bir arkadaşı vardı orada. Can. Yüzünü gören yok ama telefonu hep açık.', 'flat'],
         ],
       },
     },
     /* ---------------- 8 ---------------- */
+    /* KURAL: Can öteki Ganilerle aynı sahneye girmez. Karşı taraf telefonda konuşur (sahnede olmayan biri konuşunca yalnızca portresi çıkar). */
+    {
+      ad: 'ÇEVRİMDIŞI', yer: 'Batum, Gürcistan', kim: ['can'], d: 'Omar, Batum’daki arkadaşını aradı. Levan’ın laptopu lazım.',
+      on: {
+        harita: 'batum', kam: 330, muzik: 'cont', kadro: { can: { x: 640, dir: 1, poz: 'telefon' } },
+        adim: [
+          { tut: { can: telefon }, bekle: 40 },
+          ['anlat', 'Batum. Gece yarısını geçmiş. Can altı yıldır burada, İstanbul’u yalnızca telefondan biliyor.'],
+          ['can', 'Arama dedim Omar. Yaz dedim. Sesli konuşunca geriliyorum.', 'flat'],
+          ['omar', 'Can, kardeşim, yazacak hâlim yok. Sezer’in sevgilisini kaçırdılar. Beş gündür bulamıyoruz.', 'uzgun'],
+          ['can', '...Zeynep’i mi? Sezer’e üç saat yağmurda yol yürüten kız?', 'saskin'],
+          ['omar', 'O. Kızı kaçıran herifin arkasında Baron diye biri var. Yerini bir tek muhasebecisi biliyor. Levan. Senin orada.', 'flat'],
+          ['can', 'Levan’ı bilirim. Her gece casinodan çıkar, laptopu koltuğunun altında. Tuvalete bile onunla gidiyor.', 'flat'],
+          ['omar', 'O laptop lazım bize.', 'flat'],
+          ['can', 'Ödünç vermez.', 'flat'],
+          ['omar', 'Vermez.', 'flat'],
+          ['can', '...Hassiktir. Hırsızlık yapacağım yani. Annem öğretmen benim lan.', 'uzgun'],
+          { muzik: 'batum', gir: { levan: { x: 1720, dir: -1 } }, tut: { levan: laptopEl }, kam: 560 }, { git: { levan: 1270 }, v: 3 },
+          { tut: { can: null }, git: { can: 980 }, v: 3.4 },
+          ['can', 'Levan Bey? Kargo vardı size. İmza alacağım, elinizdekini şöyle bir tutayım ben.', 'smile'],
+          ['levan', 'Gecenin birinde kargo?', 'flat'],
+          ['can', 'Ekspres.', 'smile'],
+          ['levan', 'Sen şu camdan bakan çocuksun. Altı yıldır karşı apartmanda oturuyorsun, bir kere selam vermedin.', 'fight'],
+          ['can', 'İnsanlarla aram iyi değil. Sizinle ilgisi yok.', 'uzgun'],
+          ['levan', 'Laptopta ne var, biliyor musun sen?', 'grit'],
+          ['can', 'Bir kızın yeri var. Gerisi umurumda değil. Bak, güzellikle ver, ikimiz de eve gidelim.', 'flat'],
+          { poz: { levan: 'tehdit' } },
+          ['levan', 'Gel de al.', 'smirk'],
+          { tut: { levan: null }, poz: { can: null, levan: null }, ses: 'gong' }, { bekle: 40 },
+        ],
+      },
+      mac: { biz: ['can'], onlar: ['levan'], harita: 'batum' },
+      son: {
+        harita: 'batum', kam: 420, muzik: 'cont', kadro: { can: { x: 860, dir: 1, poz: 'dur' }, levan: { x: 1120, dir: -1, poz: 'diz' } },
+        adim: [
+          { tut: { can: laptopEl }, bekle: 40 },
+          ['levan', 'Al götür. Zaten ben de o kızın ödemesini görünce üç gece uyumadım. İnsana fatura kesilmez.', 'hurt'],
+          ['can', 'Şifre ne?', 'flat'],
+          ['levan', 'Bir, iki, üç, dört, beş, altı.', 'uzgun'],
+          ['can', 'Ben iki sene siber güvenlik okudum lan. İki sene.', 'flat'],
+          { git: { can: 560 }, v: 3.4, kam: 260 }, { tut: { can: telefon }, poz: { can: 'telefon' }, bekle: 30 },
+          ['can', 'Omar. Buldum. Baron her gece Çamsan’ın otoparkında. Bire kadar oturuyor, yalnız. Arabasının kaydı var.', 'flat'],
+          ['omar', 'Aslansın lan! Kız orada mı?', 'shout'],
+          ['can', 'Kız onda değil, biri taşıtmış. Ödemede tek harf var: “B.” Gerisini Baron’a sorun. Ekran görüntüsünü gruba attım.', 'flat'],
+          ['omar', 'Gruba mı attın? Oğlum İlker Abi grupta! Görürse tek başına gider o!', 'saskin'],
+          ['can', '...Görmüş. İki dakika önce. Şimdi de çevrimdışı.', 'saskin'],
+          ['omar', 'Hassiktir.', 'saskin'],
+          { bekle: 30 },
+          ['omar', 'Can. Sağ ol. Gel bir ara İstanbul’a, bir çay içelim. Altı sene oldu, yüzünü görmedim lan.', 'uzgun'],
+          ['can', 'Gelirim bir gün. ...Kız bulununca bana da yazın. Uyumam ben.', 'uzgun'],
+          ['anlat', 'Can laptopu denize attı. Telefonu sabaha kadar elinde tuttu.'],
+        ],
+      },
+    },
+    /* ---------------- 9 ---------------- */
     {
       ad: 'OTOPARK', yer: 'Çamsan Park AVM, gece', kim: ['ilker'], d: 'İlker Abi kimseyi beklemedi. Baron da bekletmeyi sevmez.',
       on: {
@@ -400,7 +467,7 @@
       },
       mac: { biz: ['ilker'], onlar: ['baron'], harita: 'camsan_gece', kaybet: 1, lvl: .85, carp: [.5, 1.35], muzik: 'modsan' },
     },
-    /* ---------------- 9 ---------------- */
+    /* ---------------- 10 ---------------- */
     {
       ad: 'CÜRÜM', yer: 'Çamsan Park AVM, gece', kim: ['ilker'], pal: KIZIL, d: 'İlker Abi yerde yatıyor. Kapalı kafenin önünden biri kalkıyor.',
       on: {
@@ -412,31 +479,34 @@
           ['ilker', '...Nefesim... yetmiyor.', 'ko'],
           { yon: { baron: 1 } },
           ['anlat', 'Kapalı kafenin önünde biri oturuyordu. Ne zamandır oradaydı, kimse bilmiyor.'],
-          { gir: { bigo: { x: 240, dir: 1 } }, tut: { bigo: pastaEl }, kam: 230 }, { git: { bigo: 625 }, v: 2 },
-          ['bigo', 'Pastam bitmek üzereydi, bir gürültü koptu cürüm.', 'flat'],
+          { gir: { bigo: { x: 240, dir: 1 } }, kam: 230 }, { git: { bigo: 625 }, v: 2 },
+          ['bigo', 'Bir cigcig sarmıştım, gürültüden tadını alamadım cürüm.', 'flat'],
           { yon: { baron: -1 } },
           ['baron', 'Sen kimsin be? Kapalı burası.', 'saskin'],
           ['bigo', 'Seninle işim yok, sen azıcık bekle cürüm.', 'flat'],
-          { poz: { ilker: 'diz' }, tut: { bigo: null }, bekle: 50 },
-          ['ilker', 'Kalkamıyorum birader. Dizim gitti. Ben... yaşlanmışım.', 'uzgun'],
+          { poz: { ilker: 'diz' }, bekle: 50 },
+          ['ilker', 'Bigo? Lan... sen nereden çıktın?', 'saskin'],
+          ['bigo', 'Remi aradı, “bizimki yine tek gitti” dedi, geldim cürüm.', 'flat'],
+          ['ilker', 'Kalkamıyorum kardeşim. Dizim gitti. Ben... yaşlanmışım.', 'uzgun'],
+          ['bigo', 'Yirmi beş yıldır aynı lafı ediyorsun, yirmi beş yıldır kalkıyorsun cürüm.', 'smirk'],
           ['bigo', 'Yaşlanmadın, yalnız geldin cürüm.', 'flat'],
           ['bigo', 'Ben de bir kapıya baktım senelerce. Kimse gelmedi, ben kalktım gittim cürüm.', 'uzgun'],
           { poz: { bigo: 'uzat' }, tut: { bigo: zazaEl }, yon: { ilker: -1 }, bekle: 40 },
           ['bigo', 'Al bunu, derin çek, acele etme cürüm.', 'smirk'],
-          ['ilker', 'Bu ne?', 'saskin'],
-          ['bigo', 'Zaza. Memleketten geldi, soran olursa ben vermedim cürüm.', 'smirk'],
+          ['ilker', 'Bu o mu lan?', 'saskin'],
+          ['bigo', 'Zaza. Hakiki cigcig bu, soran olursa ben vermedim cürüm.', 'smirk'],
           { tut: { bigo: null, ilker: zazaAgiz }, poz: { bigo: 'kollar' }, ses: 'charge', bekle: 60 },
           ['ilker', '...Hassiktir.', 'saskin'],
           { muzik: 'modsan', yap(S) { const V = S.v; V.n = (V.n || 0) + 1; V.kizil = Math.min(1, V.n / 60); S.sars = 4; if (V.n % 7 === 0) FX.add({ k: 'puff', x: S.o.ilker.x + rnd(-20, 40), y: FLOOR - 240 + rnd(-30, 30), vx: rnd(-1, 1), vy: rnd(-1.6, -.4), r: rnd(16, 34), col: pick(['#b8d8a0', '#e6f0d8', '#8ab87a']), life: 60 });
             if (V.n === 60) { const x = S.o.ilker.x; S.o.ilker = new Oyuncu('ilker', { x, dir: 1, poz: 'dur', pal: KIZIL }); S.o.ilker.tut(zazaAgiz); S.D.kizil = 1; Audio2.voice('ilker', 'growl'); FX.ring(x, FLOOR - 170, { col: '#ff3a1e', r1: 420, w: 24, life: 30 }); } return V.n > 120; } },
           ['ilker', 'Ağrı gitti. Dizim de gitti ama umurumda değil.', 'flat'],
           ['baron', 'Gözlerin... Ne içirdin lan bu adama?', 'saskin'],
-          ['bigo', 'Duman, cürüm.', 'smirk'],
+          ['bigo', 'Cigcig, cürüm.', 'smirk'],
           ['ilker', 'Kız nerede dedim sana. Bu sefer cevap vereceksin.', 'fight'],
           { git: { bigo: 180 }, v: 3, yan: 1 }, { poz: { baron: null, ilker: null }, ses: 'gong', titre: 16 }, { bekle: 50 },
         ],
       },
-      mac: { biz: ['ilker'], onlar: ['baron'], harita: 'camsan_gece', pal: KIZIL, guc: 1.18, muzik: 'title' },     // Baron burada normal gücünde
+      mac: { biz: ['ilker'], onlar: ['baron'], harita: 'camsan_gece', pal: KIZIL, guc: 1.18, muzik: 'cigcig' },     // Baron burada normal gücünde
       son: {
         harita: 'camsan_gece', kam: 330, muzik: 'cont', kadro: { ilker: { x: 860, dir: 1, poz: 'dur' }, baron: { x: 1120, dir: -1, poz: 'diz' } },
         adim: [
@@ -452,34 +522,132 @@
           ['ilker', '...Ben mi fazla çektim?', 'saskin'],
           ['deniz', 'Bir kat sürdü. En dürüst ilişkimdi. Gözleriniz çok kırmızı bu arada, alerji mi? Papatya iyi gelir!', 'laugh'],
           denizGit(150, 5), { bekle: 50 },
-          ['ilker', 'Bora’yı arayayım. O kadını tanıyordu galiba.', 'flat'],
+          ['ilker', 'Bora’yı arayayım. O kadını tanıyordu galiba. Ama nereden yayın yapacak, onu bulmamız lazım.', 'flat'],
         ],
       },
     },
-    /* ---------------- 10 ---------------- */
+    /* ---------------- 11 ---------------- */
+    /* Deniz'in oynandığı tek bölüm. Olaydan yine haberi yok: kedisine kimlik çıkarmaya gider, yanlış kâğıdı yanlış kişiye yollar. */
+    {
+      ad: 'SIRA NUMARASI', yer: 'Ankara, Kızılay', kim: ['deniz'], d: 'Deniz kedisine kimlik çıkartacak. Olanlardan hiç haberi yok. Kimseye vurmaz, konuşur.',
+      on: {
+        harita: 'ankara', kam: 330, kadro: { nihat: { x: 1040, dir: 1, poz: 'dur' }, deniz: { x: 260, dir: 1 } },
+        adim: [
+          { bekle: 40 },
+          ['anlat', 'Perşembe sabahı, Ankara. Eksi dört derece. Deniz dün gece İstanbul’daydı, buraya nasıl geldiğini o da bilmiyor.'],
+          { git: { deniz: 800 }, v: 4.4 },
+          ['deniz', 'Günaydın! Ben kedime kimlik çıkartacağım. Adı Mahmut ama dişi. Anlatayım mı?', 'smile'],
+          { yon: { nihat: -1 } },
+          ['nihat', 'Sıra numaranız?', 'flat'],
+          ['deniz', 'Sekiz yüz kırk sekiz.', 'smile'],
+          ['nihat', 'Sekiz yüz kırk yedideyiz.', 'flat'],
+          ['deniz', 'Burada benden başka kimse yok ki.', 'saskin'],
+          ['nihat', 'Kırk yedi gelmedi. Bekleyeceğiz.', 'flat'],
+          { bekle: 50 },
+          ['deniz', 'Olsun, ben beklerken anlatırım. Şimdi bu Mahmut’u ilk gördüğümde ben de çok kötüydüm. Üç gün kimseyle konuşmamıştım.', 'uzgun'],
+          ['deniz', 'Sonra kedi geldi, ben konuşmaya başladım. O günden beri susmadım. Susunca ev çok sessiz oluyor, biliyor musunuz?', 'smile'],
+          ['nihat', 'Hanımefendi, kediye kimlik çıkmaz. Veterinere gidin. Sistem de yok zaten.', 'grit'],
+          ['deniz', 'Sizin hiç sessiz eviniz oldu mu?', 'uzgun'],
+          ['nihat', '...Mesai saatindeyiz. Özel soru sormayın bana.', 'uzgun'],
+          ['deniz', 'Aa var demek. Oturun, baştan alıyorum.', 'laugh'],
+          ['nihat', 'Almayın! Güvenlik! Allah kahretsin, güvenlik de izinde.', 'shout'],
+          { poz: { deniz: null, nihat: null }, ses: 'gong' }, { bekle: 40 },
+        ],
+      },
+      mac: { biz: ['deniz'], onlar: ['nihat'], harita: 'ankara' },
+      son: {
+        harita: 'ankara', kam: 380, muzik: 'cont', kadro: { deniz: { x: 840, dir: 1, poz: 'dur' }, nihat: { x: 1080, dir: -1, poz: 'diz' } },
+        adim: [
+          { bekle: 40 },
+          ['nihat', 'Tamam! Tamam, ne olur dur! Karım gideli dört yıl oldu, evde radyo açık uyuyorum! Bunu niye söylettin bana?', 'uzgun'],
+          ['deniz', 'Bakın, konuşunca geçiyor. Biraz geçiyor. Kedi alın siz de.', 'smile'],
+          ['nihat', 'Al, al bütün dosyayı götür. Hangisi lazımsa. Bas git, ne olur.', 'hurt'],
+          { git: { deniz: 560 }, v: 4, kam: 240 }, { poz: { deniz: 'telefon' }, tut: { deniz: telefon }, bekle: 30 },
+          ['deniz', 'Mahmut’un kâğıdını kedi oteline atayım da yer ayırsınlar. ...Gönderildi. Ay bu hangi kâğıttı?', 'smile'],
+          { kart: 'Aynı dakika, Kadıköy', yap(S) { S.S = mkStage('kadikoy', IDS); S.kam = S.kamH = 330; S.o = {}; S.gir({ bora: { x: 860, dir: 1, poz: 'telefon' }, ugur: { x: 1060, dir: -1, poz: 'dur' } }); S.o.bora.tut(telefon); } },
+          ['bora', 'Bu kim lan? “Mahmut iki gece kalacak, balık sevmez” yazmış. Bir de resmî evrak atmış.', 'saskin'],
+          ['ugur', 'Sil gitsin.', 'flat'],
+          ['bora', 'Dur... “Kız Kulesi, canlı yayın tahsis izni. Bu gece. Tekne Salacak’tan. Başvuran: Belgin.”', 'saskin'],
+          ['ugur', '...Bunu sana kim attı?', 'saskin'],
+          ['bora', 'Bilmiyorum. Profil fotoğrafı buzdolabına bakan bir kedi.', 'saskin'],
+          ['ugur', 'Hassiktir. Allah razı olsun o kediden.', 'smirk'],
+        ],
+      },
+    },
+    /* ---------------- 12 ---------------- */
+    /* Dövüşsüz bölüm (mac yok). Remi'nin kendi meselesi: Zeynep'le ilgisi yok, oynanan karakterler karışmaz, yalnızca bakar. */
+    {
+      ad: 'SON ŞARKI', yer: 'Grange Bar', kim: ['remi'], d: 'Yalnızca ara sahne. Remi, on bir haftalık parasını istemeye gidiyor.',
+      on: {
+        harita: 'grange', kam: 330, muzik: 'cont', kadro: { vehbi: { x: 1120, dir: -1, poz: 'dur' }, remi: { x: 860, dir: 1, poz: 'dur' }, ilker: { x: 420, dir: 1, poz: 'kollar' }, bigo: { x: 560, dir: 1, poz: 'dur' } },
+        adim: [
+          { bekle: 40 },
+          ['anlat', 'Perşembe, öğlen. Grange’da birkaç kişi var, kimse kimseyi dinlemiyor. Bunun Zeynep’le bir ilgisi yok. Bu, Remi’nin hesabı.'],
+          ['remi', 'On bir hafta çaldım Vehbi Bey. Cuma, cumartesi. On altı bin beş yüz ediyor.', 'flat'],
+          { poz: { vehbi: 'basi' } },
+          ['vehbi', 'Evladım, ödemeler bir sürece tabi. Sen bir dilekçe yaz, ben havale edeyim, komisyon baksın.', 'smirk'],
+          ['remi', 'Komisyon kim?', 'flat'],
+          ['vehbi', 'Ben.', 'laugh'],
+          { gir: { omar: { x: 160, dir: 1 }, anil: { x: 40, dir: 1 } } }, { git: { omar: 290, anil: 170 }, v: 4.4, kam: 200 },
+          ['anil', 'Ne oluyor abi? Girelim mi araya?', 'saskin'],
+          ['ilker', 'Girmeyin. Yirmi beş senedir tanırım, yardım isteyecek olsa bakardı buraya.', 'flat'],
+          ['bigo', 'Bu onun şarkısı, biz dinleriz cürüm.', 'flat'],
+          { kam: 330 },
+          ['vehbi', 'Hem seyirci üç kişiydi, ikisi benim barmen. Elektriği düşsem sen bana borçlu çıkıyorsun.', 'smirk'],
+          ['remi', 'Kardeşimin mezar taşını yaptıracağım o parayla. İki senedir tahta var başında.', 'uzgun'],
+          ['vehbi', 'Bak, duygu sömürüsü de ayrı bir evrak ister. O gürültüye bir de para mı vereyim lan sana?', 'laugh'],
+          { bekle: 60 },
+          ['remi', 'Gürültü dedin.', 'flat'],
+          { muzik: 'remi', poz: { remi: 'yumruk' }, ses: 'whooshH', bekle: 7 }, { poz: { vehbi: 'sendele' }, yap: vur('vehbi', 'KÜT!'), titre: 14, bekle: 34 },
+          { poz: { remi: null, vehbi: 'tehdit' }, bekle: 20 },
+          ['vehbi', 'Bana ha? Ben yirmi yıl daire başkanlığı yaptım! Bitirdim lan seni!', 'shout'],
+          { git: { vehbi: 1000 }, v: 6 }, { poz: { vehbi: 'yumruk' }, ses: 'whooshH', bekle: 7 }, { poz: { remi: 'sendele' }, yap: vur('remi', 'ŞLAK!'), titre: 12, bekle: 24 }, { poz: { remi: 'diz' }, bekle: 40 },
+          ['omar', 'Abi adam yerde!', 'saskin'],
+          ['ilker', 'Kalkar.', 'flat'],
+          { poz: { remi: null }, bekle: 30 }, { git: { remi: 890 }, v: 9 }, { poz: { remi: 'yumruk' }, bekle: 7 }, { poz: { vehbi: 'sendele' }, yap: vur('vehbi', 'DAN!'), titre: 12, bekle: 18 },
+          { poz: { remi: null }, bekle: 12 }, { poz: { remi: 'yumruk' }, bekle: 7 }, { yap: vur('vehbi', 'KRAAANG!'), ses: 'powerchord', titre: 20, bekle: 16 }, { poz: { vehbi: 'diz', remi: 'dur' }, bekle: 50 },
+          { muzik: 'cont' },
+          ['vehbi', 'Kasa... kasa açık. Al, hepsini al!', 'hurt'],
+          { git: { remi: 1240 }, v: 3 }, { bekle: 50, ses: 'coin' }, { yon: { remi: -1 } },
+          ['remi', 'On altı bin beş yüz. Kuruşuna kadar. Gerisi senin, onunla bir vantilatör al.', 'flat'],
+          { git: { remi: 760 }, v: 3 }, { yon: { remi: -1 } },
+          ['ilker', 'Bitti mi?', 'flat'],
+          ['remi', 'Bitti. Giresun’a dönüyorum İlker. Gece on ikide otobüs var.', 'flat'],
+          ['ilker', '...Temelli mi?', 'uzgun'],
+          ['remi', 'On yıldır buradayım, afişe adımı bir kere doğru yazmadılar. Annem fındıklığı satmamış. Balkonda çalarım.', 'smile'],
+          ['bigo', 'Yolluk cigcig koydum gitar kılıfına, sorma cürüm.', 'uzgun'],
+          ['remi', 'Sormam. Kılıfa bakarken ağladığını da görmedim.', 'smile'],
+          { git: { remi: 40 }, v: 2.6, kam: 160 },
+          ['anil', 'Gidecek mi şimdi? Bir şey demeyecek miyiz?', 'uzgun'],
+          ['ilker', 'Dedik ya oğlum. Durduk işte burada.', 'uzgun'],
+          ['anlat', 'Üçü yirmi beş yıl önce aynı evde kalmıştı. Tek yatak, tek gitar. Sırayla uyurlardı.'],
+        ],
+      },
+    },
+    /* ---------------- 13 ---------------- */
     {
       ad: 'MOR BAŞKAN', yer: 'Üsküdar, Salacak', kim: ['bora'], d: 'Belgin’in ses sistemini Bora kurmuştu. Onu dinler sanıyor.',
       on: {
-        harita: 'uskudar', kam: 420, muzik: 'cont', kadro: { belgin: { x: 1230, dir: -1, poz: 'kollar' }, ece: { x: 1430, dir: -1, poz: 'dur' }, berko: { x: 1580, dir: -1, poz: 'kollar' }, bora: { x: 460, dir: 1 } },
+        harita: 'uskudar', kam: 420, muzik: 'cont', kadro: { belgin: { x: 1230, dir: -1, poz: 'kollar' }, zeynep: { x: 1430, dir: -1, poz: 'dur' }, berko: { x: 1580, dir: -1, poz: 'kollar' }, bora: { x: 460, dir: 1 } },
         adim: [
           { bekle: 40 },
           ['anlat', 'Perşembe, gün batımı. Yayına dört saat.'],
           { git: { bora: 940 }, v: 3.4, kam: 480 },
-          ['ece', 'Bora! Sezer nasıl? Kaşı nasıl?', 'uzgun'],
+          ['zeynep', 'Bora! Sezer nasıl? Kaşı nasıl?', 'uzgun'],
           ['bora', 'Dikiş attılar. Seni sayıklıyor. Ceketine sarılıp uyuyor salak, tek kollu.', 'smile'],
           ['belgin', 'Bora’cığım. Hoparlörler için mi geldin? Bas biraz boğuk.', 'smirk'],
           ['bora', 'Belgin Abla, kızı almaya geldim. Berko sana yalan söyledi. Sezer kimseye el kaldırmaz.', 'flat'],
           ['belgin', 'Hepsi öyle der. Ben yirmi senedir bu işin içindeyim, kaç kadın morgdan çıkardım biliyor musun sen?', 'fight'],
           ['bora', 'Biliyorum abla. O yüzden kurdum o sistemi sana, bedava. Haklı olduğun için.', 'uzgun'],
           { yon: { belgin: 1 } },
-          ['ece', 'Belgin Hanım, dün geceden beri söylüyorum. Beni kaçıran şu arkamdaki herif. Sezer değil.', 'shout'],
+          ['zeynep', 'Belgin Hanım, dün geceden beri söylüyorum. Beni kaçıran şu arkamdaki herif. Sezer değil.', 'shout'],
           ['belgin', 'Şoktasın canım. Mağdur, failini korur. Ben senin yerine konuşacağım.', 'flat'],
-          ['ece', 'Ben konuşabiliyorum. Dinlemiyorsun!', 'shout'],
+          ['zeynep', 'Ben konuşabiliyorum. Dinlemiyorsun!', 'shout'],
           { yon: { belgin: -1 } },
           ['belgin', '...Bu sabah öğrendim zaten. Berko çözüldü, ağladı.', 'uzgun'],
           ['bora', 'Ne? Biliyor musun yani? Abla biliyorsan niye bırakmıyorsun kızı?!', 'saskin'],
           ['belgin', 'Yüz bin kişi izleyecek! Afişi basıldı, sponsoru bağlandı! Bir yalan yüzünden bin kadının parasını mı yakayım?', 'shout'],
-          ['ece', 'O bin kadından biri de benim.', 'uzgun'],
+          ['zeynep', 'O bin kadından biri de benim.', 'uzgun'],
           { bekle: 50 },
           ['bora', 'Çekil önünden abla. Ne olur.', 'uzgun'],
           { poz: { belgin: 'tehdit' } },
@@ -489,17 +657,17 @@
       },
       mac: { biz: ['bora'], onlar: ['belgin'], harita: 'uskudar', kaybet: 1, lvl: .85, carp: [.5, 1.3], muzik: 'modsan' },
     },
-    /* ---------------- 11 ---------------- */
+    /* ---------------- 14 ---------------- */
     {
       ad: 'DISTORTION', yer: 'Kız Kulesi, fırtına', kim: ['bora'], pal: METAL, d: 'Bora yerde. Ama bu sefer yalnız değil.',
       on: {
-        harita: 'uskudar', kam: 330, muzik: 'cont', kadro: { bora: { x: 900, dir: 1, poz: 'yat' }, belgin: { x: 1180, dir: -1, poz: 'dur' }, ece: { x: 1340, dir: -1, poz: 'eller' }, berko: { x: 1470, dir: -1, poz: 'kollar' } },
+        harita: 'uskudar', kam: 330, muzik: 'cont', kadro: { bora: { x: 900, dir: 1, poz: 'yat' }, belgin: { x: 1180, dir: -1, poz: 'dur' }, zeynep: { x: 1340, dir: -1, poz: 'eller' }, berko: { x: 1470, dir: -1, poz: 'kollar' } },
         on(c, S) { const k = S.v.oz; if (!k) return; c.save(); c.globalCompositeOperation = 'lighter'; glow(c, S.o.bora.x, FLOOR - 190, 340 + Math.sin(S.t * .4) * 40, '#ff1a3a', .42 * k); c.restore(); if (S.v.boz > 0) { bozul(c, S.v.boz, S.t); } },
         adim: [
           { bekle: 60 },
           ['belgin', 'Kalkma Bora. Seni severim, kalkma. Yayını kuleden yapıyoruz, tekne bekliyor.', 'uzgun'],
-          ['ece', 'Bora! Bora, bir şey söyle!', 'shout'],
-          { git: { belgin: 1960, berko: 2000, ece: 1980 }, v: 4.4 }, { cik: ['belgin', 'berko', 'ece'], bekle: 60 },
+          ['zeynep', 'Bora! Bora, bir şey söyle!', 'shout'],
+          { git: { belgin: 1960, berko: 2000, zeynep: 1980 }, v: 4.4 }, { cik: ['belgin', 'berko', 'zeynep'], bekle: 60 },
           ['bora', 'Yapamadım. Her şeyi hesapladım, bunu hesaplayamadım.', 'ko'],
           { kam: 120, gir: { omar: { x: -60, dir: 1 }, ilker: { x: -190, dir: 1 }, anil: { x: -320, dir: 1 }, bigo: { x: -450, dir: 1 }, remi: { x: -580, dir: 1 }, sezer: { x: 1560, dir: -1, pal: YIRTIK }, mete: { x: 1700, dir: -1 }, ugur: { x: 1840, dir: -1 } } }, { git: { omar: 760, ilker: 620, anil: 490, bigo: 350, remi: 210, sezer: 1050, mete: 1190, ugur: 1320 }, v: 9 },
           { poz: { bora: 'diz' }, bekle: 30 },
@@ -507,21 +675,22 @@
           ['bora', 'Omar, kadın duvar gibi. Vurdukça ben kırıldım.', 'hurt'],
           ['anil', 'Ben bir ay evden çıkmadım abi. Kapıma gelip iki saat hiç konuşmadan oturan sendin. Konuşma şimdi, kalk yeter.', 'uzgun'],
           ['ilker', 'Ben de tek gittim, yere yapıştım. Yalnız dövüşen kaybediyor oğlum, bu yaşta öğrendim. Yalnız değilsin.', 'flat'],
+          ['bora', 'Sağ ol İlker Abi.', 'uzgun'],
           ['bigo', 'İnsan düşünce küçülmez, kalkmayınca küçülür cürüm.', 'flat'],
           ['sezer', 'Ben bir kere yenildim, kızı aldılar. Sen ikinciye izin verme Bora. Yalvarırım.', 'uzgun'],
           ['anlat', 'Remi en arkada duruyordu. Taraf tutmayan adam ilk kez bir adım öne çıktı.'],
           { git: { remi: 420, bigo: 290 }, v: 2.6 },
-          ['remi', 'Ben taraf tutmam. Ama yarım kalan şarkıya dayanamam.', 'flat'],
+          ['remi', 'Otobüsüm on ikide. Geçerken uğradım. Ben taraf tutmam Bora, ama yarım kalan şarkıya da dayanamam.', 'flat'],
           { poz: { remi: 'uzat' }, tut: { remi: pedal }, yon: { bora: -1 }, bekle: 30 },
-          ['remi', 'Kardeşimin pedalı bu. Tek düğmesi var. Yıllardır basmadım. Al, sen bas.', 'uzgun'],
-          ['bora', '...Temiz ton buraya kadarmış.', 'flat'],
+          ['remi', 'Kardeşimin pedalı bu. Tek düğmesi var. Yıllardır basmadım. Giresun’a götürmeyeyim. Al, sen bas.', 'uzgun'],
+          ['bora', 'Remi Abi... Temiz ton buraya kadarmış.', 'flat'],
           { tut: { remi: null }, poz: { remi: 'dur' }, muzik: 'kule', yap(S) {
             const V = S.v; V.n = (V.n || 0) + 1; V.oz = Math.min(1, V.n / 50); V.boz = V.n < 50 ? V.n / 90 : Math.max(.12, 1.4 - V.n / 90); S.sars = 6; if (V.n % 12 === 1) Audio2.sfx('distL');
             if (V.n === 50) { const x = S.o.bora.x; S.o.bora = new Oyuncu('bora', { x, dir: 1, poz: 'dur', pal: METAL }); Audio2.sfx('distH'); Audio2.sfx('powerchord'); Audio2.voice('bora', 'growl'); FX.ring(x, FLOOR - 180, { col: '#ff1a3a', r1: 640, w: 34, life: 36 }); FX.word(x, FLOOR - 420, 'KRAAAANG!', { size: 90, life: 60 }); }
             return V.n > 130; } },
           ['bora', 'HAZIRLAYIN TEKNEYİ.', 'shout'],
           ['ugur', 'Hassiktir.', 'saskin'],
-          { kart: 'Kız Kulesi, gece yarısı', yap(S) { S.S = mkStage('kule', IDS); S.v = { oz: 1, boz: 0 }; S.kam = 200; S.kamH = 420; S.o = {}; S.gir({ bora: { x: 380, dir: 1, pal: METAL }, belgin: { x: 1130, dir: -1, poz: 'dur' }, ece: { x: 1330, dir: -1, poz: 'eller' }, berko: { x: 1470, dir: -1, poz: 'kollar' } }); } },
+          { kart: 'Kız Kulesi, gece yarısı', yap(S) { S.S = mkStage('kule', IDS); S.v = { oz: 1, boz: 0 }; S.kam = 200; S.kamH = 420; S.o = {}; S.gir({ bora: { x: 380, dir: 1, pal: METAL }, belgin: { x: 1130, dir: -1, poz: 'dur' }, zeynep: { x: 1330, dir: -1, poz: 'eller' }, berko: { x: 1470, dir: -1, poz: 'kollar' } }); } },
           { git: { bora: 830 }, v: 2.6 },
           ['belgin', 'Bora? Yüzüne ne yaptın sen? Yayına üç dakika var, çekil!', 'saskin'],
           ['bora', 'O hoparlörleri ben kurdum abla. Kablonun öbür ucu bende.', 'fight'],
@@ -532,38 +701,38 @@
       },
       mac: { biz: ['bora'], onlar: ['belgin'], harita: 'kule', pal: METAL, guc: 1.22, muzik: 'kule' },
       son: {
-        harita: 'kule', kam: 330, muzik: 'cont', kadro: { bora: { x: 820, dir: 1, poz: 'dur', pal: METAL }, belgin: { x: 1080, dir: -1, poz: 'diz' }, ece: { x: 1300, dir: -1, poz: 'dur' }, berko: { x: 1450, dir: -1, poz: 'dur' } },
+        harita: 'kule', kam: 330, muzik: 'cont', kadro: { bora: { x: 820, dir: 1, poz: 'dur', pal: METAL }, belgin: { x: 1080, dir: -1, poz: 'diz' }, zeynep: { x: 1300, dir: -1, poz: 'dur' }, berko: { x: 1450, dir: -1, poz: 'dur' } },
         arka(c, S) { if (S.v.gunduz) kafe.sandalye(c, 1000, FLOOR, 1); }, on(c, S) { if (S.v.gunduz) kafe.masa(c, 1110, FLOOR + 4, 1); },
         adim: [
           { bekle: 50 },
           ['belgin', 'Yayın... Yayın başladı mı?', 'hurt'],
-          ['bora', 'Başladı. Mikrofon Ece’de.', 'flat'],
-          { git: { ece: 1190 }, v: 2.4 },
-          ['ece', 'Benim adım Ece. Beş gündür herkes benim yerime konuşuyor.', 'uzgun'],
-          ['ece', 'Berko “benimsin” dedi. Belgin Hanım “mağdursun” dedi. Kimse “ne istiyorsun” demedi. Ben evime gitmek istiyorum.', 'uzgun'],
+          ['bora', 'Başladı. Mikrofon Zeynep’te.', 'flat'],
+          { git: { zeynep: 1190 }, v: 2.4 },
+          ['zeynep', 'Benim adım Zeynep. Beş gündür herkes benim yerime konuşuyor.', 'uzgun'],
+          ['zeynep', 'Berko “benimsin” dedi. Belgin Hanım “mağdursun” dedi. Kimse “ne istiyorsun” demedi. Ben evime gitmek istiyorum.', 'uzgun'],
           { bekle: 60 },
           ['belgin', '...Yirmi sene önce bir kadın bana bunu demişti. O zaman dinlemiştim. Ne zaman bıraktım ben dinlemeyi?', 'uzgun'],
-          ['ece', 'Yarın yine başlayabilirsin. Ama ben sana yardım etmem. En azından şimdi.', 'flat'],
+          ['zeynep', 'Yarın yine başlayabilirsin. Ama ben sana yardım etmem. En azından şimdi.', 'flat'],
           { yon: { berko: 1 }, git: { berko: 1540 }, v: 2, yan: 1 }, { bekle: 30 },
-          ['ece', 'Berko! Kaçma. Bir şey söyleyeceğim.', 'fight'],
-          { yon: { berko: -1, ece: 1 } },
-          ['berko', 'Ece, ben seni sevdiğim için...', 'uzgun'],
-          ['ece', 'Sevmek bu değil. Ben sana kızmıyorum bile artık. Unutacağım seni. En ağırı da bu, hayatın boyunca taşı.', 'flat'],
+          ['zeynep', 'Berko! Kaçma. Bir şey söyleyeceğim.', 'fight'],
+          { yon: { berko: -1, zeynep: 1 } },
+          ['berko', 'Zeynep, ben seni sevdiğim için...', 'uzgun'],
+          ['zeynep', 'Sevmek bu değil. Ben sana kızmıyorum bile artık. Unutacağım seni. En ağırı da bu, hayatın boyunca taşı.', 'flat'],
           ['bora', 'Sahil güvenlik iskelede. Yüz bin kişi izledi, haberin olsun.', 'smirk'],
           ['berko', 'Hassiktir...', 'ko'],
-          { git: { berko: 1980 }, v: 3, yan: 1 }, { gir: { sezer: { x: 260, dir: 1, pal: YIRTIK } }, muzik: 'ending' }, { yon: { ece: -1 } }, { git: { sezer: 660 }, v: 6 },
-          ['sezer', 'Ece.', 'uzgun'],
-          { git: { bora: 520 }, v: 4, yan: 1 }, { git: { ece: 800, sezer: 730 }, v: 5 }, { yon: { sezer: 1, ece: -1 } }, { bekle: 80 },
-          ['ece', 'Kaşına kaç dikiş attılar?', 'uzgun'],
+          { git: { berko: 1980 }, v: 3, yan: 1 }, { gir: { sezer: { x: 260, dir: 1, pal: YIRTIK } }, muzik: 'ending' }, { yon: { zeynep: -1 } }, { git: { sezer: 660 }, v: 6 },
+          ['sezer', 'Zeynep.', 'uzgun'],
+          { git: { bora: 520 }, v: 4, yan: 1 }, { git: { zeynep: 800, sezer: 730 }, v: 5 }, { yon: { sezer: 1, zeynep: -1 } }, { bekle: 80 },
+          ['zeynep', 'Kaşına kaç dikiş attılar?', 'uzgun'],
           ['sezer', 'Yedi. Su almaya diye gittin... iki dakika demiştin.', 'uzgun'],
-          ['ece', 'Biraz uzadı.', 'smile'],
+          ['zeynep', 'Biraz uzadı.', 'smile'],
           ['anlat', 'Fırtına dindi. İkisi de uzun süre bırakmadı.'],
-          { kart: 'Üç hafta sonra', yap(S) { S.S = mkStage('camsan', IDS); S.S.crowd.l.length = 2; S.v.gunduz = 1; S.kam = S.kamH = 380; S.o = {}; S.gir({ ugur: { x: 440, dir: 1 }, mete: { x: 560, dir: 1 }, bora: { x: 690, dir: 1 }, anil: { x: 810, dir: 1 }, sezer: { x: 1008, dir: 1, poz: 'otur', pal: YIRTIK }, ece: { x: 1230, dir: -1 }, omar: { x: 1400, dir: -1 }, ilker: { x: 1540, dir: -1 } }); Audio2.music('ending'); } },
+          { kart: 'Üç hafta sonra', yap(S) { S.S = mkStage('camsan', IDS); S.S.crowd.l.length = 2; S.v.gunduz = 1; S.kam = S.kamH = 380; S.o = {}; S.gir({ ugur: { x: 440, dir: 1 }, mete: { x: 560, dir: 1 }, bora: { x: 690, dir: 1 }, anil: { x: 810, dir: 1 }, sezer: { x: 1008, dir: 1, poz: 'otur', pal: YIRTIK }, zeynep: { x: 1230, dir: -1 }, omar: { x: 1400, dir: -1 }, ilker: { x: 1540, dir: -1 } }); Audio2.music('ending'); } },
           { bekle: 30 },
-          ['ece', 'Kapat gözünü. Aç dediğimde aç.', 'smile'],
+          ['zeynep', 'Kapat gözünü. Aç dediğimde aç.', 'smile'],
           { bekle: 30, yap(S) { S.o.sezer = new Oyuncu('sezer', { x: 1008, dir: 1, poz: 'otur', pal: DERI }); } },
           ['sezer', '...Dikmişsin. Kolunu dikmişsin.', 'uzgun'],
-          ['ece', 'Üç terzi “olmaz” dedi. Kendim yaptım. Biraz yamuk.', 'smile'],
+          ['zeynep', 'Üç terzi “olmaz” dedi. Kendim yaptım. Biraz yamuk.', 'smile'],
           ['sezer', 'Babam olsa “böylesi daha güzel” derdi.', 'smile'],
           ['omar', 'Ağlamıyorum lan. Gözüme bir şey kaçtı.', 'uzgun'],
           ['anil', 'Hepimize kaçtı abi.', 'smile'],
@@ -577,7 +746,12 @@
           ['mete', '...Yok. Sakin geçti bu ay.', 'smirk'],
           ['deniz', 'Benim başımdan neler geçti, bir oturayım anlatayım! Kedi buzdolabını açmayı öğrendi.', 'laugh'],
           { muzik: 'title', kam: 460, poz: { ugur: 'kazan', mete: 'kazan', bora: 'kazan', anil: 'kazan', omar: 'kazan', ilker: 'kazan' }, bekle: 130 },
-          ['anlat', 'Remi o cumartesi yeni bir şarkı çaldı. Adını “İki Dakika” koymuş. Bigo en önde pasta yiyordu.'],
+          ['can', 'Gruptan yazıyorum. Kız bulunmuş. Sevindim. Haziranda bilet baktım. Almadım ama baktım.', 'smile'],
+          ['omar', 'Baktı lan! Bilete baktı!', 'laugh'],
+          { kart: 'Giresun, bir balkon', yap(S) { S.S = mkStage('giresun', IDS); S.v = {}; S.kam = S.kamH = 330; S.o = {}; S.gir({ remi: { x: 900, dir: 1, cal: 1 }, bigo: { x: 1120, dir: -1, poz: 'kollar' } }); S.o.bigo.tut(zazaEl); Audio2.music('remi'); } },
+          ['anlat', 'Remi, Giresun’da ilk bestesini yaptı. Adını “İki Dakika” koydu. Kardeşinin taşı artık mermer.'],
+          ['bigo', 'Güzel oldu, cigcig gibi oldu cürüm.', 'smile'],
+          { bekle: 60 },
           { bekle: 40 },
         ],
       },
@@ -591,9 +765,9 @@
   const Hikaye = window.Hikaye = {
     // atla: yenilgiden sonra doğrudan dövüşe dön
     basla(i, atla) { const B = BOLUMLER[i]; if (!B) { Game.go(() => new HikayeMenu(1)); return; } if (B.on && !atla) Game.go(() => new Sahne({ ...B.on }, () => this.dovus(i))); else this.dovus(i); },
-    dovus(i) { Game.go(() => new HikayeDovus(i)); },
+    dovus(i) { if (!BOLUMLER[i].mac) { this.bitti(i, 0); return; } Game.go(() => new HikayeDovus(i)); },
     bitti(i, w) {
-      const B = BOLUMLER[i]; if (w !== 0 && !B.mac.kaybet) { Game.go(() => new HikayeYenilgi(i)); return; }
+      const B = BOLUMLER[i]; if (w !== 0 && B.mac && !B.mac.kaybet) { Game.go(() => new HikayeYenilgi(i)); return; }
       ac(i + 1); if (B.son) Game.go(() => new Sahne({ ...B.son }, () => this.basla(i + 1))); else this.basla(i + 1);
     },
   };
@@ -616,10 +790,11 @@
       if (m.yirt && !this.yir && f.hp < m.yirt[0]) {                      // 1. bölüm: Sezer'in deri ceketi yırtılır
         this.yir = 1; f.palIdx = m.yirt[1]; f.pal = f.ch.pals[f.palIdx]; FX.junk(f.x, f.y - f.H * .7, 18, ['#7a4526', '#9a6038', '#4a2814']); FX.word(f.x, f.y - f.H - 40, 'CIRT!', { size: 84, life: 56 }); Audio2.sfx('slap'); Audio2.sfx('hitX'); M.note(1, 'CEKET YIRTILDI!'); M.shake(10, 18);
       }
-      if (f.pal.metal && M.phase === 'fight' && f.vx && this.t % 5 === 0 && (f.s === 'attack' || f.s === 'special')) ghostOf(f, '#ff1a3a');
+      if ((f.pal.metal || f.pal.kizil) && M.phase === 'fight' && f.vx && this.t % 5 === 0 && (f.s === 'attack' || f.s === 'special')) ghostOf(f, f.pal.metal ? '#ff1a3a' : '#8ae04a');
+      if (f.pal.kizil && M.phase === 'fight' && this.t % 9 === 0) FX.add({ k: 'puff', x: f.x + f.dir * 20 + rnd(-14, 14), y: f.y - f.H * .9, vx: -f.dir * rnd(.2, 1.4), vy: rnd(-1.8, -.6), r: rnd(9, 20), col: pick(['#b8d8a0', '#8ab87a', '#e6f0d8']), life: 50 });   // omzundan duman tüter
     }
     paint(c) {
-      super.paint(c); if (this.M.f[0].pal.metal && this.M.phase !== 'intro') { const v = Math.min(1, (this.M.dist || 0) / 26); if (Settings.shake) bozul(c, v, this.t); dalgaCiz(c, v, this.t); } if (this.takim && this.M.phase !== 'ko' && this.t > 170 && this.t < 560) { c.save(); c.globalAlpha = Math.min(1, (560 - this.t) / 30); hint(c, `${kl(0, 'tg')}: ${this.M.takim[0].map(f => f.ch.name).join(' ile ')} arasında geçiş yap. Bekleyen yavaşça toparlanır.`, 618); c.restore(); }
+      super.paint(c); if (this.M.f[0].pal.kizil && this.M.phase !== 'intro') dumanli(c, Math.min(1, (this.M.dist || 0) / 30), this.t); if (this.M.f[0].pal.metal && this.M.phase !== 'intro') { const v = Math.min(1, (this.M.dist || 0) / 26); if (Settings.shake) bozul(c, v, this.t); dalgaCiz(c, v, this.t); } if (this.takim && this.M.phase !== 'ko' && this.t > 170 && this.t < 560) { c.save(); c.globalAlpha = Math.min(1, (560 - this.t) / 30); hint(c, `${kl(0, 'tg')}: ${this.M.takim[0].map(f => f.ch.name).join(' ile ')} arasında geçiş yap. Bekleyen yavaşça toparlanır.`, 618); c.restore(); }
       if ((this.M.f[0].pal.kizil || this.M.f[0].pal.metal) && this.M.phase === 'fight') { const g = c.createRadialGradient(VW / 2, VH / 2, 340, VW / 2, VH / 2, 780); g.addColorStop(0, 'rgba(200,10,10,0)'); g.addColorStop(1, `rgba(200,10,10,${.26 + Math.sin(this.t * .08) * .08})`); c.fillStyle = g; c.fillRect(0, 0, VW, VH); }
     }
   };
@@ -637,7 +812,7 @@
   window.HikayeMenu = class HikayeMenu {
     constructor(son) {
       this.t = 0; this.son = son; Input.solo = true; Audio2.music('title'); const n = Math.min(Settings.hikaye || 0, BOLUMLER.length);
-      this.L = new List([...BOLUMLER.map((B, i) => ({ s: i <= n ? `${i + 1}. ${B.ad}` : `${i + 1}. KİLİTLİ`, B, off: () => i > n, f: () => Hikaye.basla(i) })), { s: 'GERİ', f: () => Game.go(() => new Menu()) }], { x: 90, y: 138, h: 44, w: 520, z: 30 });
+      this.L = new List([...BOLUMLER.map((B, i) => ({ s: i <= n ? `${i + 1}. ${B.ad}` : `${i + 1}. KİLİTLİ`, B, off: () => i > n, f: () => Hikaye.basla(i) })), { s: 'GERİ', f: () => Game.go(() => new Menu()) }], { x: 90, y: 122, h: 36, w: 520, z: 25 });
       this.L.i = Math.min(n, BOLUMLER.length - 1); this.goster();
     }
     goster() { const B = this.L.it[this.L.i].B; this.B = B; this.li = this.L.i; this.sh = B ? B.kim.map((id, i) => new Show(id, B.pal || 0, i ? 1 : -1, B.kim.length > 1 ? 1.24 : 1.5)) : []; }

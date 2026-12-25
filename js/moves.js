@@ -63,20 +63,11 @@ const MOVES = {
       },
     },
     su: {
-      name: 'MAKARANIN DİBİ', desc: 'Dev makaraya biner, önüne geleni ezer.', dur: 116,
+      name: 'GETZ GELİYOR', desc: 'Islık çalar, arabasını çağırır. Getz önüne geleni ezer.', dur: 96,
       step(f, t, W) {
-        if (t < 14) { f.use('squat', .4); f.inv = 2; }
-        if (t === 14) { f.voice('laughBig'); Audio2.sfx('roll'); f.vy = 0; f.float = 1; f.ang = 0; }
-        if (t >= 14 && t < 104) {
-          f.h = Math.min(128, (t - 13) * 16); f.vx = 9 * f.dir; f.ang += .17; const s = Math.sin(t * .5);
-          f.use({ py: 45, lean: 8 + s * 4, nhx: -14, nhy: -12 + s * 6, fhx: 26, fhy: -10 - s * 6, nt: 'open', ft: 'open', ex: 'laugh', nfx: -9 + s * 9, nfy: Math.max(0, s) * 10, ffx: 8 - s * 9, ffy: Math.max(0, -s) * 10 }, .6);
-          f.under = (c, A) => { c.save(); c.translate(0, 64 / A.U); c.scale(A.dir / A.U, 1 / A.U); drawSpool(c, 66, f.ang * A.dir, '#ffb01e'); c.restore(); };
-          const n = Math.floor((t - 16) / 9); if (t >= 16) f.strike({ x0: -70, x1: 92, y0: -10 - f.h, y1: 60, dmg: n >= 8 ? 70 : 40, st: 26, bs: 14, kb: 8.6, id: 20 + n, su: 1, kd: n >= 8 ? 1 : 0, mg: 0 });
-          if (t % 4 === 0) FX.dust(f.x - f.dir * 50, FLOOR + 8, 2, -f.dir);
-          if (f.wall && t > 24) f.spT = 103;
-        }
-        if (t === 104) { f.float = 0; f.under = null; f.vy = 9; f.vx = -2 * f.dir; FX.junk(f.x, f.y - 30, 12, ['#d8a05c', '#a8693a', '#ffb01e']); }
-        if (t > 104 && f.h > 0) { f.use('jdown', .3); if (f.spT > 114) f.spT = 112; }
+        if (t < 26) { f.use({ py: 47, lean: -6, head: -10, nhx: 4, nhy: 22, fhx: 13, fhy: -12, ft: 'grab', ex: 'smirk' }, .35); f.inv = 2; if (t === 3) Audio2.sfx('whistle'); if (t === 16) { Audio2.sfx('horn'); FX.word(f.x, f.y - f.H - 30, 'GETZ, GEL!', { size: 50 }); } }
+        if (t === 26) { W.fire(f, 'getz', { x: clamp(f.x - f.dir * 760, -250, STAGE_W + 250) }); f.voice('laughBig'); Audio2.sfx('motor'); W.shake(6, 40); }   // Proj -260'ın dışını siler
+        if (t >= 26 && t < 84) f.use({ py: 48, lean: -4, nhx: -2, nhy: 20, fhx: 40, fhy: 0, ft: 'point', ex: 'laugh' }, .3);
       },
     },
   },
@@ -206,23 +197,27 @@ const MOVES = {
   /* ------------------------------------------------ UĞUR */
   ugur: {
     sp1: {
-      name: 'KARE DALGA', desc: 'Kafa kare olunca dalgası da kare olur.', dur: 48, proj: 1,
-      step(f, t, W) {
-        if (t < 14) f.use({ ...P.palmsW, ex: 'fight' }, .35);
-        if (t === 14) { W.fire(f, 'kare', { x: f.x + f.dir * 100, y: f.y - f.H * .64 }); Audio2.sfx('square'); }
-        if (t >= 14 && t < 36) f.use({ ...P.palmsH, ex: 'fight' }, .6);
-      },
-    },
-    sp2: {
-      name: 'KÜP KAFA', desc: 'Kafası beton olur, füze gibi dalar.', dur: 140,
+      name: 'BEN HAKLIYIM', desc: 'Kafası beton olur, “BEN HAKLIYIM!” diye bağırıp kafa atar.', dur: 140,
       step(f, t, W) {
         if (t < 11) { f.use('squat', .4); if (t === 6) { f.cube = true; Audio2.sfx('stone'); FX.dust(f.x + f.dir * 10, f.y - f.H * .6, 8, 0, '#cfccc4'); } }
-        if (t === 11) { f.vx = 14 * f.dir; f.vy = 6.4; f.h = 1; f.grav = .42; f.voice('ha'); Audio2.sfx('whooshH'); }
+        if (t === 11) { f.vx = 14 * f.dir; f.vy = 6.4; f.h = 1; f.grav = .42; f.voice('shout'); Audio2.sfx('whooshH'); if (!W.headless) { FX.word(f.x + f.dir * 40, f.y - f.H - 40, 'BEN HAKLIYIM!', { size: 60, life: 54 }); Audio2.say('Ben haklıyım!'); } }
         if (t > 11 && f.h > 0 && !f.lt) {
           if (!f.conn) { f.use({ py: 46, rot: 74, lean: 0, bend: 0, head: 6, nhx: -10, nhy: 30, fhx: 2, fhy: 31, nfx: -5, nfy: 1, nfa: 60, ffx: 3, ffy: 2, ffa: 60, ex: 'flat' }, .5); f.strike({ x0: 0, x1: 172, y0: 90, y1: 236, dmg: 122, st: 23, bs: 17, kb: 11, id: 1, kd: 1, vx: 8, vy: 9 }); if (t % 3 === 0 && !W.headless) ghostOf(f, '#cfd6e6'); }
           else { if (!f.bnc) { f.bnc = 1; f.vx = -4.6 * f.dir; f.vy = 7.5; f.grav = .7; } f.use('jtuck', .3); }
         }
         if (t > 14 && f.h <= 0) { if (!f.lt) { f.lt = t; f.vx = 0; f.p.rot = 0; } f.use('land', .5); if (t - f.lt > 13) f.endMove(); }
+      },
+    },
+    sp2: {
+      name: 'DÜZ, DÜZ, KROŞE', desc: 'Üst üste üç yumruk. Süsü yok.', dur: 62,
+      step(f, t) {
+        for (const [i, a, poz] of [[0, 8, 'lpHb'], [1, 20, 'hpH'], [2, 34, 'chpH']]) {
+          const q = t - a; if (q < -7 || q > (i === 2 ? 16 : 5)) continue;
+          if (q < 0) f.use(i === 1 ? 'hpW' : i ? 'chpW' : 'lpW', .5);
+          if (q === 0) { Audio2.sfx('whooshH'); f.vx = f.dir * (i === 2 ? 6 : 9); f.voice(i === 2 ? 'shout' : 'ha'); }
+          if (q >= 0) { f.use({ ...P[poz], ex: 'fight' }, .75); if (q === 5) f.vx = 0; if (q < 6) f.strike({ x0: 0, x1: i === 2 ? 118 : 138, y0: f.H * .35, y1: f.H * (i === 2 ? 1.2 : 1), dmg: [34, 40, 72][i], st: 24, bs: 15, kb: i === 2 ? 9 : 2.4, id: 30 + i, kd: i === 2 ? 1 : 0, vx: 6, vy: 11 }); }
+        }
+        if (t > 50) f.use(null, .3);
       },
     },
     su: {

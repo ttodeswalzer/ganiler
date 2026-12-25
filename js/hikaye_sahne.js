@@ -3,10 +3,10 @@
    İçerik burada değil hikaye.js'te durur. Bir sahne, sırayla işlenen adımlardan oluşur:
 
    ['sezer', 'metin', 'smile']          konuşma (üçüncüsü yüz ifadesi: heads.js EXPR). Kimse konuşmuyorsa ['anlat', 'metin']
-   { gir: { ece: { x, dir, poz, pal } } }  sahneye oyuncu ekle      { cik: ['ece'] }  oyuncu çıkar
-   { git: { ece: 900 }, v: 4, yan: 1 }  yürüt. yan: 1 beklemeden sıradaki adıma geçer
-   { poz: { ece: 'otur' } }             duruş: POZ ya da poses.js P anahtarı, null = dövüş duruşu, 'kazan' = zafer hareketi
-   { yon: { ece: -1 } }                 yüzünü çevir (1 sağ, -1 sol)
+   { gir: { zeynep: { x, dir, poz, pal } } }  sahneye oyuncu ekle      { cik: ['zeynep'] }  oyuncu çıkar
+   { git: { zeynep: 900 }, v: 4, yan: 1 }  yürüt. yan: 1 beklemeden sıradaki adıma geçer
+   { poz: { zeynep: 'otur' } }             duruş: POZ ya da poses.js P anahtarı, null = dövüş duruşu, 'kazan' = zafer hareketi
+   { yon: { zeynep: -1 } }                 yüzünü çevir (1 sağ, -1 sol)
    { tut: { bigo: fn } }                eline eşya ver: fn(c, A), null = bırak
    { kam: 500 }  { bekle: 60 }  { ses: 'horn' }  { muzik: 'title' }  { titre: 12 }
    { kart: 'yazı' }                     karartıp zaman geçti kartı gösterir; kart: 'x', yap: fn ekran karanlıkken çalışır
@@ -22,6 +22,8 @@ const POZ = {
   uzat: { ...P.stand, lean: 14, fhx: 38, fhy: 14, ft: 'grab', ex: 'smirk' },
   gitar: { py: 47, lean: -3, head: 6, nhx: 1, nhy: 24, fhx: 25, fhy: 12, ft: 'grab', ex: 'flat', nfx: -12, ffx: 12 }, telefon: { ...P.stand, fhx: 15, fhy: -4, ft: 'grab', head: 8, ex: 'flat' },
   yat: { ...P.lie }, diz: { ...P.kneel }, tehdit: { ...P.stand, lean: 12, head: 6, ex: 'fight' },
+  yumruk: { ...P.hpH, ex: 'shout' }, sendele: { ...P.stand, py: 43, px: -6, lean: -20, head: -16, nhx: -6, nhy: 2, fhx: 14, fhy: -8, nt: 'open', ft: 'open', ex: 'hurt', nfx: -20, ffx: 14 },   // ara sahnede kavga
+  basi: { ...P.stand, nhx: 3, nhy: 22, fhx: 14, fhy: -14, ft: 'open', ex: 'flat' },
 };
 
 /* ---------- eşyalar ---------- */

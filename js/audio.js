@@ -98,6 +98,10 @@ const Audio2 = (() => {
     wave(t) { nz(t, 'lowpass', 260, 2600, .6, .7, 1.1, 1.3); nz(t + .5, 'bandpass', 900, 3000, .6, .3, 1, .5); os(t, 'sine', 52, 34, .4, 1.4, .8); },
     distL(t) { const d = drive('fuzz', 2400, .3); os(t, 'sawtooth', 82.4, 78, .001, .1, .6, d); os(t, 'sawtooth', 123.5, 118, .001, .1, .5, d); nz(t, 'lowpass', 3000, 500, .7, .001, .07, .6); },   // öfkeli Bora'nın hafif ve sert vuruşu
     distH(t) { const d = drive('fuzz', 2800, .42); for (const h of [61.7, 62.2, 92.5, 123.4]) os(t, 'sawtooth', h, h * .94, .001, .42, .5, d); os(t, 'sine', 120, 38, .001, .26, 1); nz(t, 'lowpass', 4000, 300, .7, .001, .14, .8); },
+    dumL(t) { os(t, 'sine', 98, 40, .001, .22, 1.1); nz(t, 'lowpass', 1400, 300, .7, .001, .09, .8); },   // zazalı İlker Abi'nin hafif ve sert vuruşu: derin bas, arkasından üfleme
+    dumH(t) { const d = drive('soft', 700, .5); os(t, 'sine', 84, 26, .001, .6, 1.4); os(t, 'sawtooth', 55, 34, .001, .5, .6, d); nz(t, 'lowpass', 2600, 160, .7, .001, .2, 1); nz(t + .06, 'bandpass', 900, 260, .8, .05, .5, .5); },
+    motor(t) { const d = drive('soft', 900, .4); os(t, 'sawtooth', 58, 128, .25, .8, .6, d); os(t, 'square', 29, 64, .25, .8, .4, d); nz(t, 'bandpass', 500, 1500, .8, .3, .7, .4); },
+    silah(t) { nz(t, 'highpass', 1800, 900, .6, .001, .05, 1.3); nz(t, 'lowpass', 3800, 160, .7, .001, .26, 1.3); os(t, 'sine', 180, 46, .001, .12, 1); nz(t + .05, 'bandpass', 900, 400, .7, .02, .4, .3, verb); },
     gok(t) { nz(t, 'lowpass', 900, 60, .6, .01, 1.9, 1.1); os(t, 'sine', 62, 30, .02, 1.1, .7); },   // gök gürültüsü
     chug(t) { const d = drive('fuzz', 2600, .34); [0, .1, .2, .4].forEach(s => { os(t + s, 'sawtooth', 82.4, 82, .002, .08, .5, d); os(t + s, 'sawtooth', 123.5, 123, .002, .08, .4, d); }); },
     solo(t) { const d = drive('hard', 3800, .24); d.gain.value = 1; const e = ac.createGain(); e.gain.value = .3; e.connect(verb); 'e4 g4 a4 b4 d5 e5 g5 e5 d5 e5 g5 a5 b5 a5 g5 e5 d5 e5 b4 d5 e5 g5 b5 d6 e6'.split(' ').forEach((n, i) => { const h = hz(midi(n)); os(t + i * .068, 'sawtooth', h * .97, h, .003, .09, .55, d); os(t + i * .068, 'square', h * .97, h * 1.004, .003, .08, .2, d); }); },
@@ -157,7 +161,7 @@ const Audio2 = (() => {
   const VC = {
     mete: { f: 128, s: .97, r: .12 }, omar: { f: 112, s: .92, r: 0 }, anil: { f: 158, s: 1.04, r: .16 }, bora: { f: 106, s: .95, r: .12 },
     ilker: { f: 84, s: .85, r: .5 }, ugur: { f: 122, s: 1, r: 0 }, sezer: { f: 146, s: 1.05, r: 0 },
-    berko: { f: 138, s: 1, r: .2 }, tayfo: { f: 176, s: 1.1, r: .08 }, baron: { f: 88, s: .87, r: .35 }, ece: { f: 225, s: 1.18, r: 0 }, deniz: { f: 214, s: 1.16, r: .02 }, belgin: { f: 176, s: 1.02, r: .3 }, hidir: { f: 112, s: .93, r: .4 }, bigo: { f: 98, s: .9, r: .4 }, remi: { f: 134, s: 1.02, r: .1 }, sarp: { f: 118, s: .96, r: .2 }, sevko: { f: 108, s: .92, r: .45 }, cemo: { f: 150, s: 1.05, r: 0 },
+    berko: { f: 138, s: 1, r: .2 }, tayfo: { f: 176, s: 1.1, r: .08 }, baron: { f: 88, s: .87, r: .35 }, zeynep: { f: 225, s: 1.18, r: 0 }, can: { f: 116, s: .95, r: .16 }, nihat: { f: 144, s: 1.06, r: .05 }, levan: { f: 100, s: .9, r: .25 }, vehbi: { f: 92, s: .84, r: .55 }, deniz: { f: 214, s: 1.16, r: .02 }, belgin: { f: 176, s: 1.02, r: .3 }, hidir: { f: 112, s: .93, r: .4 }, bigo: { f: 98, s: .9, r: .4 }, remi: { f: 134, s: 1.02, r: .1 }, sarp: { f: 118, s: .96, r: .2 }, sevko: { f: 108, s: .92, r: .45 }, cemo: { f: 150, s: 1.05, r: 0 },
   };
   function voice(id, ty) {
     if (!live() || api.mute) return;
@@ -312,6 +316,39 @@ const Audio2 = (() => {
         B: { len: 64, tr: [
           T('gtr', 'c2:4 !c2:2 !c2:2 c2:4 !c2:4 | g2:4 !g2:2 !g2:2 g2:4 !g2:4 | a2:4 !a2:2 !a2:2 a2:4 !a2:4 | d2:4 !d2:2 !d2:2 d2:4 !d2:4', .6), T('bass', 'c1:4 c1:4 c1:4 c1:4 | g1:4 g1:4 g1:4 g1:4 | a0:4 a0:4 a0:4 a0:4 | d1:4 d1:4 d1:4 d1:4'),
           T('lead', 'e5:6 d5:2 c5:4 e5:4 | d5:6 b4:2 g4:8 | c5:4 e5:4 a5:6 g5:2 | f#5:8 d5:8', .7), D({ k: 'X.x...x.X.x...x.', s: '....X.......X...', o: 'x...x...x...x...' })] },
+      },
+    }),
+    /* Ankara: iki zamanlı oyun havası, bağlama önde */
+    ankara: () => ({
+      bpm: 118, spb: 4, order: 'AABB', loop: 1, parts: {
+        A: { len: 64, tr: [
+          T('bass', 'a1:4 e1:4 a1:4 e1:4 | a1:4 e1:4 g1:4 d1:4 | f1:4 c1:4 g1:4 d1:4 | e1:4 b0:4 a1:4 e1:4', 1.05), T('org', '.:2 a3+c4+e4:2 .:2 a3+c4+e4:2 .:2 a3+c4+e4:2 .:2 a3+c4+e4:2 | .:2 a3+c4+e4:2 .:2 a3+c4+e4:2 .:2 g3+b3+d4:2 .:2 g3+b3+d4:2 | .:2 a3+c4+f4:2 .:2 a3+c4+f4:2 .:2 g3+b3+d4:2 .:2 g3+b3+d4:2 | .:2 g#3+b3+e4:2 .:2 g#3+b3+e4:2 .:2 a3+c4+e4:2 .:2 a3+c4+e4:2', .55),
+          T('saz', 'a4 b4 c5 b4 a4:2 e5:2 d5 c5 b4 c5 a4:4 | c5 d5 e5 d5 c5:2 e5:2 d5 c5 b4 a4 b4:4 | a4 c5 f5 e5 d5:2 c5:2 b4 d5 g5 f5 e5:4 | e5 d5 c5 b4 c5:2 b4:2 a4:4 e4:4', 1.1), D({ D: 'X...X...X...X...', T: '..x-..x-..x-x-x-', k: 'X.......X.......' })] },
+        B: { len: 64, tr: [
+          T('bass', 'd1:4 a1:4 d1:4 a1:4 | c1:4 g1:4 c1:4 g1:4 | f1:4 c1:4 f1:4 c1:4 | e1:4 b0:4 e1:4 b0:4', 1.05), T('gtr', 'd2:4 !d2:4 d2:4 !d2:4 | c2:4 !c2:4 c2:4 !c2:4 | f2:4 !f2:4 f2:4 !f2:4 | e2:4 !e2:4 e2:4 !e2:4', .55),
+          T('lead', 'f5:2 e5:2 d5:4 a4:4 d5:4 | e5:2 d5:2 c5:4 g4:4 c5:4 | c5:2 a4:2 f4:4 a4:4 c5:4 | b4:4 g#4:4 e4:4 b4:4', .65), D({ D: 'X...X...X...X...', T: '..x-..x-..x-..x-', k: 'X...X...X...X...', s: '....x.......x...' })] },
+      },
+    }),
+    /* Zazalı İlker Abi: ağır, kalın, ağdalı riff */
+    cigcig: () => ({
+      bpm: 92, spb: 4, order: 'AAB', loop: 0, parts: {
+        A: { len: 64, tr: [
+          T('gtr', 'd2:6 f2:2 g2:4 d2:4 | d2:6 g#2:2 g2:4 f2:4 | d2:6 f2:2 g2:4 a2:4 | c3:4 a2:2 g2:2 f2:4 d2:4', 1), T('bass', 'd1:6 f1:2 g1:4 d1:4 | d1:6 g#1:2 g1:4 f1:4 | d1:6 f1:2 g1:4 a1:4 | c1:4 a1:2 g1:2 f1:4 d1:4', 1.15),
+          T('org', 'd3+a3:16 | d3+g#3:16 | d3+a3:16 | c3+f3:16', .5), D({ k: 'X.....x.X.......', s: '....X.......X...', h: 'x...x...x...x...', D: 'X.......X.......' })] },
+        B: { len: 64, tr: [
+          T('gtr', 'a#1:8 c2:8 | d2:12 c2:4 | a#1:8 g1:8 | a1:8 c2:4 c#2:4', 1), T('bass', 'a#0:8 c1:8 | d1:12 c1:4 | a#0:8 g1:8 | a1:8 c1:4 c#1:4', 1.15),
+          T('lead', 'd4:4 f4:4 g4:2 g#4:2 g4:4 | f4:4 d4:8 c4:4 | d4:4 f4:4 a#4:4 a4:4 | g4:2 f4:2 e4:4 c#4:8', .7), D({ k: 'X.....x.X...x...', s: '....X.......X.x.', c: 'x...x...x...x...' })] },
+      },
+    }),
+    /* Batum: altı sekizlik kıyı dansı, akordeon gibi org */
+    batum: () => ({
+      bpm: 138, spb: 3, order: 'AABB', loop: 1, parts: {
+        A: { len: 48, tr: [
+          T('bass', 'e1:3 b1:3 e1:3 b1:3 | c1:3 g1:3 c1:3 g1:3 | d1:3 a1:3 d1:3 a1:3 | b0:3 f#1:3 b0:3 f#1:3', 1.05), T('gtr', 'e2:3 !e2:3 e2:3 !e2:3 | c2:3 !c2:3 c2:3 !c2:3 | d2:3 !d2:3 d2:3 !d2:3 | b1:3 !b1:3 b1:3 !b1:3', .5),
+          T('org', 'g4 f#4 e4 b4:3 a4 g4 f#4 g4:3 | e4 g4 c5 e5:3 d5 c5 b4 c5:3 | d5 c5 a4 f#4:3 a4 b4 c5 a4:3 | b4 a4 g4 f#4:3 d#4:3 b3:3', .95), D({ D: 'X..X..X..X..', T: '.-x.-x.-x-xx', k: 'X.....X.....' })] },
+        B: { len: 48, tr: [
+          T('bass', 'a1:3 e1:3 a1:3 e1:3 | e1:3 b1:3 e1:3 b1:3 | c1:3 g1:3 d1:3 a1:3 | b0:3 f#1:3 b0:3 f#1:3', 1.05), T('org', 'a3+c4+e4:6 a3+c4+e4:6 | g3+b3+e4:6 g3+b3+e4:6 | g3+c4+e4:6 f#3+a3+d4:6 | f#3+b3+d#4:6 f#3+a3+b3:6', .55),
+          T('lead', 'e5:3 c5:3 a4:3 c5:3 | b4:3 g4:3 e4:6 | g4:3 c5:3 e5:3 d5:3 | d#5:6 b4:6', .75), D({ k: 'X..X..X..X..', s: '......X.....', h: 'x.xx.xx.xx.x' })] },
       },
     }),
     /* Remi'nin şarkısı: hikâyede Grange sahnesinde çalar, ağır ve kısa bir metal döngüsü */

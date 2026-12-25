@@ -253,7 +253,7 @@ function buildParts(ch) {
 }
 
 /* ---------- kol / bacak ---------- */
-const boneKey = (A, near) => A.glow ? '' : A.ch.id + A.ch.pals.indexOf(A.pal) + (near ? 'n' : 'f') + A.dir + (A.noInk ? 'x' : '');
+const boneKey = (A, near) => A.glow ? '' : A.ch.id + (A.pal.key || A.ch.pals.indexOf(A.pal)) + (near ? 'n' : 'f') + A.dir + (A.noInk ? 'x' : '');
 function drawArm(c, A, near) {
   const { ch, J, pal, p } = A, B = ch.body, P = ch.parts, far = !near;
   if (near ? A.noNear : A.noFar) { drawSocket(c, A, near); return; }
@@ -421,6 +421,15 @@ function rotBody(c, A) {
   const p = A.p, P = A.J.pel;
   if (p.rot) { c.translate(P[0], P[1]); c.rotate(p.rot * D2R); c.translate(-P[0], -P[1]); }
 }
+/* Deniz'in lafından "kanser olan" dövüşçü (Fighter.kanser): teni yeşile döner, saçı ağarır, gözaltları çöker, ter basar.
+   Palet asıl paletten türetilir; key, kol/bacak önbelleğinde sağlam halinden ayrı tutulmasını sağlar. */
+function hastaPal(ch, pal) { return pal.hastaP || (pal.hastaP = { ...pal, hasta: 1, key: 'h' + ch.pals.indexOf(pal), skin: mix(pal.skin, '#9cc23c', .56), hair: mix(pal.hair, '#d4d2c4', .66) }); }
+function hastaYuz(c, A) {
+  c.lineCap = 'round'; c.strokeStyle = 'rgba(82,34,92,.8)';
+  for (const [x, w] of [[6, 9], [28, 6.6]]) for (const [y, l] of [[9, 3.2], [13.5, 2]]) { c.lineWidth = l; c.beginPath(); c.moveTo(x - w, y - 2); c.quadraticCurveTo(x, y + 4.6, x + w, y - 2); c.stroke(); }   // gözaltı torbaları
+  for (const [x, y, r] of [[-8, 16, 3], [-13, 24, 2], [32, 16, 2.2], [14, -26, 2.4], [2, 42, 2]]) { dot(c, 'rgba(110,40,40,.75)', x, y, r); dot(c, '#e8e08a', x - .4, y - .5, r * .45); }                      // sivilce
+  for (let i = 0; i < 3; i++) { const u = ((A.t + i * 21) % 60) / 60, x = [-20, 20, 38][i], y = -26 + u * 46; c.globalAlpha = 1 - u; c.fillStyle = '#a8e8ff'; c.strokeStyle = OUT; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x, y - 7); c.quadraticCurveTo(x + 5, y + 2, x, y + 4); c.quadraticCurveTo(x - 5, y + 2, x, y - 7); c.fill(); c.stroke(); } c.globalAlpha = 1;
+}
 /* A = { ch, pal, p(poz), J, dir, ... }  — çizim, bağlam zaten birim ölçeğine getirilmiş olmalı */
 function drawFigure(c, A) {
   const { ch, p } = A;
@@ -439,7 +448,7 @@ function drawFigure(c, A) {
   if (!A.noHead) {
     if (!A.body) drawNeck(c, A);
     if (!A.body && ch.collar) { c.save(); torsoPath(c, A.J.T, -.4, .03); c.clip(); ch.collar(c, A, A.J.T); c.restore(); }
-    c.save(); headFrame(c, A); hd.draw(c, A); c.restore();
+    c.save(); headFrame(c, A); hd.draw(c, A); if (A.pal.hasta) hastaYuz(c, A); c.restore();
   }
   if (A.mid) A.mid(c, A);
   if (p.armFront) drawArm(c, A, false);

@@ -33,6 +33,9 @@ function flower(c, x, y, r, col, mid) {
   dot(c, mid, x, y, r * .3);
 }
 
+// Omar'ın kazağının kareleri, kol boyunca (KUMAS chars_ek.js'te; çizim anında yüklü olur)
+function kareKol(c, x0, x1, pal, far) { c.fillStyle = tone(pal.kare, far).b; for (let x = x0, i = 0; x < x1; x += 7, i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) c.fillRect(x, -14 + j * 7, Math.min(7, x1 - x), 7); }
+
 const CHARS = [
   /* ---------------------------------------------------------------- METE */
   {
@@ -86,32 +89,24 @@ const CHARS = [
     id: 'omar', name: 'OMAR', full: 'OMAR', nick: 'MAKARACI', cm: 187, kg: 92, build: 'İRİ YARI',
     about: 'Şakası ağırdır. Makarası daha da ağır.',
     body: BODY({ sh: 14.8, chest: 13.8, waist: 12.4, hip: 11.2, belly: 1.4, delt: 6.5, rArm: 5.4, rElb: 4.1, rFore: 4.8, rWri: 3.2, rThi: 8.4, rKnee: 5.5, rCalf: 5.9, rAnk: 3.4, neck: 5.2, fist: 1.2, head: 1.05, def: .25 }),
-    outfit: { sleeve: .64, slvW: 1.5, shortLen: .84, sock: .34, shoe: 'sneaker', hem: -.2 },
+    outfit: { sleeve: 1, slvW: 1.34, legW: 1.1, cuff: 1.55, shoe: 'sneaker', hem: -.24 },
     pals: [
-      { skin: '#c28755', hair: '#1f1512', shirt: '#12a5a0', fl: ['#ff5f8d', '#ffd447'], leaf: '#0a6d62', tee: '#f4f0e6', pants: '#d9bf86', sock: '#f3f1ec', shoe: ['#f0f0f2', '#e0402f'] },
-      { skin: '#c28755', hair: '#1f1512', shirt: '#5a2d91', fl: ['#ff9d2e', '#7be0ff'], leaf: '#34185c', tee: '#22212b', pants: '#5d6672', sock: '#24242c', shoe: ['#2a2a33', '#f2c230'] },
+      { skin: '#d3a076', hair: '#17131a', shirt: '#2a4f9e', kare: '#141b38', trim: '#22305c', pants: '#39404f', shoe: ['#f0f0f2', '#2a4f9e'] },
+      { skin: '#d3a076', hair: '#17131a', shirt: '#8a2a3a', kare: '#2a1420', trim: '#5a1a2c', pants: '#2a2c36', shoe: ['#2a2a33', '#f2c230'] },
     ],
-    chains: [{ id: 'b', at: [-31, 4], n: 4, seg: 15, dx: -9.5, stiff: .1 }],
+    chains: [],
     idle: { lean: 2, bend: 2, nhx: 6, nhy: 18, fhx: 27, fhy: 11, nfx: -18, ffx: 16 },
+    // kareli, tüylü örgü kazak: gövde, üst kol ve ön kol aynı desenle kaplanır
     torsoArt(c, A, T) {
-      const p = A.pal, u = chestU(A.p), t = tone(p.shirt); flood(c, t.b);
-      const put = (x, v, r, k) => { const q = T(x, v); if (k === 2) { c.fillStyle = p.leaf; oval(c, q[0], q[1], r * 1.3, r * .5, x * 4); c.fill(); } else flower(c, q[0], q[1], r, p.fl[k], '#fff4c8'); };
-      for (const f of [[-.8, .3, 3, 2], [-.6, .72, 3, 2], [-.36, .12, 3, 2], [.74, .4, 3, 2], [.7, .86, 2.6, 2], [-.72, .5, 3.3, 0], [-.42, .84, 3, 1], [-.5, .3, 2.8, 1], [-.86, .06, 3, 0], [-.3, -.06, 3, 0], [.84, .6, 3, 1], [.72, .16, 3.2, 0], [.92, -.06, 2.8, 1], [-.92, .86, 2.6, 0]]) put(f[0] + (u - .3) * .4, f[1], f[2], f[3]);
-      const tee = [[u - .24, -.4], [u - .2, .1], [u - .22, .5], [u - .38, .86], [u - .5, 1.12], [u + .36, 1.12], [u + .34, .84], [u + .24, .5], [u + .2, .1], [u + .24, -.4]];
-      tPoly(c, T, tee); c.fillStyle = p.tee; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.5; c.stroke();
-      c.strokeStyle = tone(p.tee).s; c.lineWidth = .8; tLine(c, T, [[u - .12, .56], [u + .02, .5], [u + .16, .58]]); tLine(c, T, [[u - .14, .2], [u + .02, .14], [u + .14, .22]]);
-      // yaka
-      c.fillStyle = t.h; c.strokeStyle = OUT; c.lineWidth = 1.2;
-      tPoly(c, T, [[u - .5, 1.06], [u - .82, .98], [u - .66, .74], [u - .32, .86]]); c.fill(); c.stroke();
-      tPoly(c, T, [[u + .34, 1.06], [u + .6, 1], [u + .54, .76], [u + .28, .86]]); c.fill(); c.stroke();
+      const p = A.pal, t = tone(p.shirt); flood(c, t.b); c.fillStyle = p.kare;
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 7; j++) if ((i + j) % 2) { const u = -1.35 + i * .5, v = -.46 + j * .25; tPoly(c, T, [[u, v], [u + .5, v], [u + .5, v + .25], [u, v + .25]]); c.fill(); }
+      const R = seeded(6); c.strokeStyle = t.h; c.lineWidth = .4; c.globalAlpha = .55; for (let i = 0; i < 70; i++) { const q = T(-1.05 + R() * 2.1, -.3 + R() * 1.35), a = R() * TAU; line(c, q[0], q[1], q[0] + Math.cos(a) * 1.5, q[1] + Math.sin(a) * 1.5); } c.globalAlpha = 1;   // tüyler
+      folds(c, T, t, .6); c.strokeStyle = p.trim; c.lineWidth = 3; tLine(c, T, [[-1.1, -.2], [0, -.25], [1.1, -.2]]);
     },
-    collar(c, A, T) {                                                        // altın zincir
-      const u = chestU(A.p) * .9, pts = [[-.6, 1.03], [u - .26, .82], [u, .72], [u + .24, .82], [.5, 1.03]];
-      c.strokeStyle = OUT; c.lineWidth = 2.2; tLine(c, T, pts); c.strokeStyle = '#f0c13c'; c.lineWidth = 1.1; tLine(c, T, pts);
-      const q = T(u, .7); dot(c, OUT, q[0], q[1], 2.1); dot(c, '#ffe08a', q[0], q[1], 1.4);
-    },
-    sleeveArt(c, L, t, pal, far) { flower(c, L * .4, -1.6, 2.6, tone(pal.fl[0], far).b, '#fff4c8'); flower(c, L * .82, 2.4, 2.4, tone(pal.fl[1], far).b, '#fff4c8'); c.fillStyle = tone(pal.leaf, far).b; oval(c, L * .78, -4.2, 2.8, 1.1, .6); c.fill(); oval(c, L * .16, 3, 2.6, 1, -.5); c.fill(); },
-    legArt(c, part, L, t) { c.strokeStyle = t.s; c.lineWidth = .8; c.strokeRect(L * .42, -2.4, 6.4, 6.4); line(c, L * .42, -.4, L * .42 + 6.4, -.4); },
+    collar(c, A, T) { crew(c, A, T, A.pal.trim, .93); },
+    sleeveArt(c, L, t, pal, far) { kareKol(c, -9, L + 12, pal, far); },
+    wrist(c, B, pal, far) { KUMAS.onKol(c, this, pal, far, B, [], (k, L) => kareKol(k, 0, L * .86, pal, far)); },
+    legArt(c, part, L, t) { c.strokeStyle = t.h; c.globalAlpha = .4; c.lineWidth = .5; line(c, 0, 1.6, L, 1.2); c.globalAlpha = 1; },
     quotes: ['Şaka maka fena dövdüm ha!', 'Makarayı sardık, seni de araya sardık.', 'Gülme, sıra sana da gelir. Geldi bile!'],
     ending: ['Omar kupayı aldı, beş dakika ciddi durmaya çalıştı.', 'Kırk saniye sürdü.', 'Kupa şu an evde saksı olarak kullanılıyor.'],
   },
@@ -120,12 +115,12 @@ const CHARS = [
     id: 'anil', name: 'ANIL', full: 'ANIL', nick: 'FIRTINA', cm: 178, kg: 78, build: 'GÖBEKLİ AMA KUVVETLİ',
     about: 'Trabzonlu. Hamsisi taze, yumruğu daha taze.',
     body: BODY({ sh: 13.6, chest: 12.6, waist: 11.2, hip: 10.2, belly: 3.2, delt: 6, rArm: 5.2, rElb: 3.9, rFore: 4.6, rWri: 3, rThi: 8.3, rKnee: 5.4, rCalf: 6, rAnk: 3.2, neck: 4.9, fist: 1.14, head: 1.09, def: .4 }),
-    outfit: { sleeve: .66, slvW: 1.42, shortLen: .72, sock: .8, shoe: 'krampon', hem: -.16 },
+    outfit: { sleeve: .66, slvW: 1.42, legW: 1.1, cuff: 1.6, shoe: 'sneaker', hem: -.16 },
     pals: [
-      { skin: '#efb692', hair: '#ea6a1c', shirt: '#7d1535', s2: '#3c9fdb', trim: '#ffffff', pants: '#7d1535', p2: '#3c9fdb', sock: '#7d1535', sock2: '#3c9fdb', shoe: ['#f4f4f6', '#1d1d24'], num: '#ffffff' },
-      { skin: '#efb692', hair: '#ea6a1c', shirt: '#f1f1f4', s2: '#dfe6ee', trim: '#7d1535', pants: '#3c9fdb', p2: '#7d1535', sock: '#f1f1f4', sock2: '#7d1535', shoe: ['#1d1d24', '#f2c230'], num: '#7d1535' },
+      { skin: '#efb692', hair: '#ea6a1c', shirt: '#7d1535', s2: '#3c9fdb', trim: '#ffffff', pants: '#3f639c', shoe: ['#f4f4f6', '#7d1535'], num: '#ffffff' },
+      { skin: '#efb692', hair: '#ea6a1c', shirt: '#f1f1f4', s2: '#dfe6ee', trim: '#7d1535', pants: '#2c3a5a', shoe: ['#1d1d24', '#f2c230'], num: '#7d1535' },
       // hikâyenin ilk yarısı: saçı dökülmüş (kel). En sonda kalsın, hikaye.js son palet diye buluyor
-      { kel: 1, skin: '#efb692', hair: '#ea6a1c', shirt: '#7d1535', s2: '#3c9fdb', trim: '#ffffff', pants: '#7d1535', p2: '#3c9fdb', sock: '#7d1535', sock2: '#3c9fdb', shoe: ['#f4f4f6', '#1d1d24'], num: '#ffffff' },
+      { kel: 1, skin: '#efb692', hair: '#ea6a1c', shirt: '#7d1535', s2: '#3c9fdb', trim: '#ffffff', pants: '#3f639c', shoe: ['#f4f4f6', '#7d1535'], num: '#ffffff' },
     ],
     chains: [],
     idle: { lean: 9, bend: 6, nhx: 8, nhy: 17, fhx: 27, fhy: 4, py: 44.4 },
@@ -139,7 +134,8 @@ const CHARS = [
     },
     collar(c, A, T) { crew(c, A, T, A.pal.trim, .87); },
     sleeveArt(c, L, t, pal, far) { c.fillStyle = tone(pal.s2, far).b; c.fillRect(-9, -2.2, L + 12, 3.4); c.fillRect(-9, 4, L + 12, 6); c.fillStyle = tone(pal.trim, far).b; c.fillRect(L + 1.6, -9, 1.6, 20); c.fillStyle = 'rgba(24,8,44,.25)'; c.fillRect(-9, 2.6, L + 16, 10); },
-    legArt(c, part, L, t, pal, far, A) { c.fillStyle = tone(pal.p2, far).b; c.fillRect(-4, 2.6, L + 12, 2.2); if (!far) { c.save(); c.translate(L * .58, -2); c.rotate(-Math.PI / 2); c.scale(A.dir, 1); chestText(c, '61', 4.6, '900 $ Kanit, Impact, sans-serif', pal.trim === '#ffffff' ? '#ffffff' : pal.trim); c.restore(); } },
+    // Anıl'ın üstünde forma var ama altında HER modda kot: futbolla ilgisi yok, hikâyede de futbol lafı geçmez
+    legArt(c, part, L, t) { c.strokeStyle = t.h; c.globalAlpha = .5; c.lineWidth = .5; line(c, 0, 1.6, L, 1.2); if (part === 'th') { c.strokeStyle = '#c89a4a'; c.lineWidth = .4; c.globalAlpha = .8; c.beginPath(); c.moveTo(2, -5); c.quadraticCurveTo(7, -4, 8, -8); c.stroke(); } c.globalAlpha = 1; },
     quotes: ['Uy! Hamsi kadar canın varmış da!', 'Biz Trabzon\'da buna ısınma deriz, haçan!', 'Ula sen bi çay iç, kendine gel!'],
     ending: ['Anıl kupayı alıp ilk otobüsle Trabzon\'a gitti.', 'Kupaya mısır unu koyup içinde hamsi kızarttı.', 'Bütün mahalle doydu. Kupa hâlâ balık kokuyor.'],
   },
@@ -188,12 +184,12 @@ const CHARS = [
     body: BODY({ sh: 17, chest: 16, waist: 14.4, hip: 12.6, belly: .8, delt: 7.9, rArm: 6.6, rElb: 4.9, rFore: 5.8, rWri: 3.8, rThi: 9.4, rKnee: 6.1, rCalf: 6.7, rAnk: 3.9, neck: 6.4, fist: 1.34, head: 1.08, def: .85 }),
     outfit: { sleeve: .44, slvW: 1.26, legW: 1.05, cuff: 1.5, shoe: 'boot', hem: -.1, shoeS: 1.12, belt: 1 },
     pals: [
-      { skin: '#d69c73', hair: '#43230f', shirt: '#1d2b55', art: '#f7bd3a', pants: '#443226', belt: '#6b4020', shoe: ['#33231a', '#8c7a62'], band: '#6b3b1a' },
-      { skin: '#d69c73', hair: '#1c1613', shirt: '#7a1418', art: '#ffe0a0', pants: '#2b2a30', belt: '#8b8f9c', shoe: ['#24222a', '#6c6c78'], band: '#2a2a33' },
-      // hikâye finali: gözleri kızarmış İlker Abi (kizil bayrağını heads.js okur). Seçim ekranında çıkmaz.
-      { skin: '#d69c73', hair: '#43230f', shirt: '#1d2b55', art: '#f7bd3a', pants: '#443226', belt: '#6b4020', shoe: ['#33231a', '#8c7a62'], band: '#6b3b1a', kizil: 1 },
+      { skin: '#d69c73', hair: '#43230f', shirt: '#1d2b55', art: '#f7bd3a', pants: '#443226', belt: '#6b4020', shoe: ['#33231a', '#8c7a62'], bere: '#e2d8c2' },
+      { skin: '#d69c73', hair: '#1c1613', shirt: '#7a1418', art: '#ffe0a0', pants: '#2b2a30', belt: '#8b8f9c', shoe: ['#24222a', '#6c6c78'], bere: '#3a3f4a' },
+      // hikâye: Baron'la ikinci maç, gözleri kızarmış İlker Abi (kizil bayrağını heads.js okur). Seçim ekranında çıkmaz.
+      { skin: '#d69c73', hair: '#43230f', shirt: '#1d2b55', art: '#f7bd3a', pants: '#443226', belt: '#6b4020', shoe: ['#33231a', '#8c7a62'], bere: '#e2d8c2', kizil: 1 },
     ],
-    chains: [{ id: 'b', at: [-28, -4], n: 5, seg: 19, dx: -4 }, { id: 'd', at: [17, 46], n: 4, seg: 16.5, dx: -.4, stiff: .14 }, { id: 'n', at: [-17, 12], n: 4, seg: 16, dx: 0 }],
+    chains: [{ id: 'b', at: [-28, -4], n: 5, seg: 20, dx: -3 }, { id: 'n', at: [-19, 12], n: 4, seg: 21, dx: -.6 }, { id: 'f', at: [38, 0], n: 4, seg: 16, dx: .4 }],
     idle: { py: 43.6, lean: 8, bend: 9, nhx: 2, nhy: 25, fhx: 30, fhy: 13, nfx: -19, ffx: 18, nt: 'fist', ft: 'grab' },
     torsoArt(c, A, T) {
       const p = A.pal, u = chestU(A.p), t = tone(p.shirt); flood(c, t.b);
@@ -235,7 +231,7 @@ const CHARS = [
     torsoArt(c, A, T) { const t = tone(A.pal.shirt); flood(c, t.b); folds(c, T, t, 1); },
     collar(c, A, T) { crew(c, A, T, tone(A.pal.shirt).h, .9); },
     legArt(c, part, L, t) { c.strokeStyle = t.h; c.globalAlpha = .45; c.lineWidth = .5; line(c, 0, 1.6, L, 1.2); c.globalAlpha = 1; },
-    quotes: ['Yendim işte. Ne diyeyim.', 'Köşeli düşünür, düz vururum.', 'Özelliğim yok dediler. Özelliğim buymuş.'],
+    quotes: ['Yendim işte. Ne diyeyim.', 'Köşeli düşünür, düz vururum.', 'Baştan söyledim. Ben haklıyım.'],
     ending: ['Uğur kupayı aldı. "İyi" dedi.', 'Eve gitti, kupayı rafa koydu. Raf düzdü, kupa düz durdu.', 'Uğur mutluydu. Yüzünden belli olmuyordu ama mutluydu.'],
   },
   /* ---------------------------------------------------------------- SEZER */

@@ -4,7 +4,7 @@
 // wf/wb: yürüme, jx: zıplama ileri hızı, def: savunma çarpanı, bars: hız ve savunma göstergesi (güç ve enerji boy-kilodan hesaplanır)
 const STATS = {
   mete: { wf: 4.5, wb: 3.6, jx: 6.8, def: 1.06, bob: [.115, .8], bars: [7, 7], flip: 1 },
-  omar: { wf: 4.1, wb: 3.3, jx: 6.2, def: 1.17, bob: [.1, 1], bars: [6, 8] },
+  omar: { wf: 4.1, wb: 3.3, jx: 6.2, def: 1.25, bob: [.1, 1], bars: [6, 8] },
   anil: { wf: 4.8, wb: 3.8, jx: 6.9, def: 1.02, bob: [.17, 1], bars: [8, 6] },
   bora: { wf: 5, wb: 4.3, jx: 7.5, def: .9, bob: [.09, .7], bars: [10, 5] },
   ilker: { wf: 3.1, wb: 2.4, jx: 5, def: 1.1, bob: [.085, .8], bars: [2, 10] },
@@ -36,6 +36,9 @@ class Fighter extends Actor {
     this.floorY = FLOOR + 6; this.inp = { f: 0, b: 0, u: 0, d: 0, g: 0 };
     this.spin = 0;
   }
+  // f.kanser = { t, v } verilince dövüşçünün görünüşü de bozulur, null olunca düzelir (hastaPal: figure.js)
+  get kanser() { return this._kn; }
+  set kanser(k) { if (k && !this.sagPal) { this.sagPal = this.pal; this.pal = hastaPal(this.ch, this.pal); } else if (!k && this.sagPal) { this.pal = this.sagPal; this.sagPal = null; } this._kn = k; }
   get opp() { return this.W.f[1 - this.side]; }
   reset(x, dir) {
     this.x = x; this.h = 0; this.vx = this.vy = this.kb = 0; this.dir = dir; this.y = FLOOR;
@@ -52,8 +55,8 @@ class Fighter extends Actor {
     return _poseCache[k] || (_poseCache[k] = mkPose(this.ch.idle, p ? P[p] : {}));
   }
   use(p, k = .3) { this.tp = this.poseOf(p); this.tk = k; }
-  // pal.metal (hikâye finalindeki öfkeli Bora): bütün bağırışları growl olur
-  voice(t) { Audio2.voice(this.ch.id, this.pal.metal && (t === 'ha' || t === 'shout') ? 'growl' : t); }
+  // pal.metal (öfkeli Bora) ve pal.kizil (zazalı İlker Abi): bütün bağırışları growl olur
+  voice(t) { Audio2.voice(this.ch.id, (this.pal.metal || this.pal.kizil) && (t === 'ha' || t === 'shout') ? 'growl' : t); }
   go(s) { this.s = s; this.st = 0; }
   endMove() {
     this.mv = null; this.sp = null; this.hb = null; this.conn = 0; this.hitIds = null; this.lt = 0; this.bnc = 0; this.float = 0; this.grav = 0;
@@ -210,16 +213,19 @@ class Fighter extends Actor {
     const high = (this.y - at[1]) > this.H * .58, wasAir = this.h > 0 || this.s === 'fall', cr = this.s === 'crouch' || (this.mv && this.mv.cr) || (this.s === 'hit' && this.wasCr);
     this.endMove(); this.flash = 5; this.mash = 0;
     // etki
-    const big = b.dmg >= 200, laf = att.ch.laf, metal = att.pal.metal;
+    const big = b.dmg >= 200, laf = att.ch.laf, metal = att.pal.metal, kizil = att.pal.kizil;
     if (laf) { FX.ring(at[0], at[1], { col: '#ffb0c0', r1: heavy ? 90 : 56, w: 9 }); Audio2.sfx('pop'); }                       // Deniz: darbe yok, laf var
     else {
       FX.spark(at[0], at[1], heavy ? 'heavy' : 'hit', big ? 1.6 : heavy ? 1.05 : .9); FX.sweat(at[0], at[1], k, heavy ? 6 : 3);
       if (metal) { W.dist = Math.max(W.dist || 0, heavy ? 26 : 13); Audio2.sfx(heavy ? 'distH' : 'distL'); FX.ring(at[0], at[1], { col: '#ff2a3a', r1: heavy ? 190 : 100, w: 14 }); }   // W.dist: ekran bozulması (HikayeDovus çizer)
-      else Audio2.sfx(b.slap ? 'slap' : big ? 'hitX' : heavy ? 'hitH' : 'hitL');
+      else if (kizil) {                                    // zazalı İlker Abi: vuruşlar bas gibi iner, duman saçar. Ekran dalgalanmasını yine HikayeDovus çizer
+        W.dist = Math.max(W.dist || 0, heavy ? 30 : 15); Audio2.sfx(heavy ? 'dumH' : 'dumL'); FX.ring(at[0], at[1], { col: '#9ae04a', r1: heavy ? 210 : 110, w: 16 });
+        for (let i = 0; i < (heavy ? 9 : 4); i++) FX.add({ k: 'puff', x: at[0] + rnd(-16, 16), y: at[1] + rnd(-16, 16), vx: k * rnd(1, 7), vy: rnd(-3, 1), r: rnd(12, 30), col: pick(['#b8d8a0', '#8ab87a', '#e6f0d8', '#d84a3a']), life: 44 });
+      } else Audio2.sfx(b.slap ? 'slap' : big ? 'hitX' : heavy ? 'hitH' : 'hitL');
     }
     if (heavy || Math.random() < .4) this.voice('hurt');
     if (counter) W.note(att.side, 'KARŞI!');
-    if (heavy && !b.su && Math.random() < .5) FX.word(at[0] + k * 26, at[1] - 60, pick(laf ? ['OF!', 'YETER!', 'TAMAM YA!', 'BAŞIM!'] : metal ? ['DJENT!', 'BRRRÜT!', 'KRAAANG!', 'GRÖÖV!'] : ['KÜT!', 'ÇAT!', 'PAT!', 'GÜM!', 'TAK!']));
+    if (heavy && !b.su && Math.random() < .5) FX.word(at[0] + k * 26, at[1] - 60, pick(laf ? ['OF!', 'YETER!', 'TAMAM YA!', 'BAŞIM!'] : metal ? ['DJENT!', 'BRRRÜT!', 'KRAAANG!', 'GRÖÖV!'] : kizil ? ['CİGCİG!', 'DUMAN!', 'ZAZAAA!', 'CÜRÜM!'] : ['KÜT!', 'ÇAT!', 'PAT!', 'GÜM!', 'TAK!']));
     if (big) { FX.word(at[0], at[1] - 100, pick(['GÜÜÜM!', 'ÇAAAT!', 'KÜÜÜT!']), { size: 96, life: 50 }); W.shake(24, 28); W.white = 7; } else if (heavy) W.shake(7, 12);
     const hs = b.one ? 26 : b.su ? (src === 'melee' ? 5 : 3) : heavy ? 11 : 7; this.hs = hs; if (src === 'melee') att.hs = hs;
     this.dir = -k;
@@ -299,6 +305,7 @@ class Fighter extends Actor {
     const [f, a] = this.S.bob, s = Math.sin(this.t * f), q = Math.sin(this.t * f + .8), t = Object.assign({}, this.poseOf(null));
     t.py += s * a * .9; t.lean += q * a * .9; t.nhy += q * a * 1.1; t.fhy += s * a * 1.2; t.nhx += s * a * .5; t.head += s * a;
     if (this.hp < 250) { t.lean += 7; t.head += 8; t.py -= 1.5; t.ex = this.t % 90 < 45 ? 'grit' : t.ex; }
+    if (this.kanser) { t.lean += 13; t.bend += 7; t.head += 12; t.py -= 2.5; t.ex = 'dizzy'; }   // iki büklüm
     this.tp = t; this.tk = .25;
   }
   // yürürken yumruk: üst gövde vuruşta, bacaklar adımda
@@ -368,6 +375,7 @@ class Fighter extends Actor {
   drawBody(c) {
     const q = this.spr || (this.spr = new FigSprite()); if (!this.noUpd) q.update(this, this.zoom || 1.07);
     c.save(); c.translate(this.x, this.y); if (this.spin) { const k = Math.cos(this.spin); c.scale(Math.abs(k) < .3 ? .3 * sgn(k) : k, 1); }
+    if (this.kanser) c.scale(.88, .97);                      // eriyip gitmiş
     q.draw(c); c.restore();
   }
   drawShadow(c) { const k = clamp(1 - this.h / 520, .35, 1), w = (this.s === 'down' ? 150 : this.half * 1.9) * k; c.fillStyle = `rgba(10,4,20,${.42 * k})`; oval(c, this.x - (this.s === 'down' ? this.dir * 10 : 0), FLOOR + 9, w, 13 * k); c.fill(); }

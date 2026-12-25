@@ -260,17 +260,10 @@ const PROJ = {
       }
     },
   },
-  kare: {
-    def: { dmg: 98, vx: 9.4, w: 110, h: 72, kb: 9 },
-    end(p) { FX.ring(p.x, p.y, { col: '#6dff7a', r1: 90 }); for (let i = 0; i < 10; i++) FX.add({ k: 'shard', x: p.x, y: p.y, vx: rnd(-6, 6), vy: rnd(-8, 1), g: .4, r: rnd(4, 8), col: '#6dff7a', rot: 0, life: 26 }); },
-    draw(c, p) {
-      c.translate(p.x, p.y); c.scale(p.dir, 1); c.lineJoin = 'miter'; c.lineCap = 'butt';
-      const A = 30, L = 40, ph = (p.t * 5) % (L * 2);
-      c.save(); c.beginPath(); c.rect(-150, -60, 206, 120); c.clip();
-      for (const [w, col, a] of [[22, '#1f9c3a', .35], [13, OUT, 1], [8, '#4dff62', 1], [2.6, '#f2fff2', 1]]) { c.strokeStyle = col; c.globalAlpha = a; c.lineWidth = w; c.beginPath(); let y = -A, x = -240 + ph; c.moveTo(x, y); while (x < 60) { x += L; c.lineTo(x, y); y = -y; c.lineTo(x, y); } c.stroke(); }
-      c.restore();
-      c.fillStyle = OUT; c.fillRect(40, -40, 24, 80); c.fillStyle = '#4dff62'; c.fillRect(44, -36, 16, 72); c.fillStyle = '#f2fff2'; c.fillRect(48, -32, 6, 64);
-    },
+  getz: {                                             // Omar'ın süperi: araba arkadan gelir, sahneyi boydan boya geçer (çizim: hikaye_sahne.js getz)
+    def: { dmg: 64, vx: 16, w: 400, h: 170, hits: 5, gap: 6, kb: 8, st: 26, life: 260, su: 1, mg: 0 }, init(p) { p.y = p.y0 = FLOOR - 85; },
+    tick(p) { p.x += p.vx * (p.cool > 0 ? .45 : 1) * p.dir; if (p.hits === 1) p.kd = 1; if (p.t % 3 === 0) FX.dust(p.x - p.dir * 200, FLOOR + 4, 2, -p.dir); if (p.t === 20) Audio2.sfx('horn'); },
+    draw(c, p) { c.translate(p.x, FLOOR + 16); c.scale(.66, .66); getz(c, 0, 0, { dir: p.dir, t: p.t, yol: p.t * 22, motor: 1, far: 1 }); },
   },
   kol: {
     def: { dmg: 88, w: 92, h: 60, kb: 8, hits: 2, gap: 24, life: 240, vx: 15.5, solid: 0 },

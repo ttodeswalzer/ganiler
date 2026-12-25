@@ -249,26 +249,23 @@ function goatee(c, col, m, t, full = 1) {
 
 /* ================= OMAR ================= */
 {
-  const face = facePath({ jx: -21, jy: 25, cw: 13, cy: 50, mx: 35, kx: 38.5, bx: 36, sx: -39 });
-  const hair = new Path2D('M35,-31 C24,-35 10,-36 -1,-33 C-8,-30 -11,-24 -11,-14 L-12,4 L-20,3 L-20,-9 C-26,-11 -31,-6 -34,4 C-44,0 -49,-18 -46,-34 L-50,-40 L-42,-44 L-44,-54 L-34,-54 L-32,-65 L-22,-61 L-15,-70 L-7,-64 L3,-72 L9,-65 L20,-71 L24,-62 L35,-65 L35,-56 L43,-53 C42,-44 40,-37 35,-31 Z');
-  const fade = 'M-11,-20 L-12,6 L-24,4 L-36,8 L-46,-20 L-30,-30 Z';
-  const st = [['M30,-36 L34,-56', 0, 2.6], ['M20,-38 L20,-62', 1, 2.4], ['M10,-38 L4,-64', 0, 2.6], ['M0,-36 L-12,-62', 1, 2.4], ['M-10,-30 L-30,-52', 0, 2.6], ['M-16,-24 L-40,-40', 1, 2.2]];
-  // mullet'ın öne düşen yakın tutamı: kulağın arkasından omuza
-  const mul = new Path2D('M-37,-22 C-50,-10 -50,10 -54,26 C-57,40 -66,50 -78,55 C-70,59 -62,60 -55,58 C-58,62 -62,65 -66,67 C-52,68 -42,60 -35,49 C-28,38 -25,22 -24,8 C-28,2 -31,-8 -30,-20 Z');
-  const mst = [['M-40,-14 C-46,8 -44,30 -58,52', 0, 2.8], ['M-34,-10 C-38,14 -36,34 -48,58', 1, 2.6], ['M-30,0 C-31,18 -32,32 -40,48', 0, 2.2]];
+  // hacimli, dalgalı siyah saç; perçem alna düşer, kulağın üstünü örter
+  const face = facePath({ jx: -20, jy: 24, cw: 11, cy: 50, mx: 34, kx: 37.5, bx: 36, sx: -39 });
+  const hair = new Path2D('M39,-16 C35,-18 31,-22 29,-28 L24,-20 C20,-26 19,-30 19,-33 C14,-24 6,-19 -3,-18 L2,-25 C-5,-22 -11,-16 -13,-7 L-18,-12 L-20,-3 L-27,-7 L-30,3 L-38,2 C-46,-2 -50,-10 -49,-18 L-57,-20 C-54,-26 -56,-32 -54,-38 L-60,-44 C-52,-46 -52,-54 -46,-60 L-48,-69 C-38,-66 -32,-74 -24,-76 L-22,-84 C-14,-78 -4,-84 6,-82 L12,-88 C16,-80 28,-82 34,-74 L43,-75 C42,-67 50,-60 50,-52 L57,-47 C50,-42 52,-34 48,-28 L50,-20 C46,-20 42,-17 39,-16 Z');
+  const st = [['M29,-30 C36,-44 30,-58 14,-66', 0, 3.2], ['M19,-34 C24,-50 10,-62 -8,-66', 1, 3.2], ['M4,-24 C16,-38 4,-54 -16,-56', 0, 3.2], ['M-12,-12 C0,-28 -10,-46 -32,-48', 1, 3.2], ['M-20,-6 C-14,-20 -26,-34 -44,-32', 0, 2.8], ['M-31,0 C-28,-12 -36,-20 -48,-20', 1, 2.6], ['M46,-32 C48,-50 34,-66 20,-72', 1, 2.8], ['M-4,-74 C-20,-74 -34,-66 -42,-54', 0, 2.6], ['M40,-22 C44,-34 40,-44 34,-50', 0, 2.6]];
   HEADS.omar = {
-    back(c, A) {
-      const t = tone(A.pal.hair), n = ch0(A, 'b', [[-31, 4], [-41, 20], [-50, 36], [-60, 50], [-72, 60]]);
-      hairTube(c, [[-18, -14], ...n], [14, 24, 28, 27, 20, 4], t, { wave: 3, str: [-.78, -.52, -.26, 0, .28, .6] });
-    },
     draw(c, A) {
       const t = tone(A.pal.skin), h = tone(A.pal.hair);
-      drawFaceBase(c, face, t, [-21, 3, 1.05]);
-      drawFace(c, A, { iris: '#4a2c18', brow: A.pal.hair, bth: 6, nose: 1.08, bearded: 1, map: { fight: 'smirk' }, eN: [6, -5, 18, 12.4], beard: (c, A, m) => goatee(c, A.pal.hair, m, t) });
-      const sw = clamp(((A.chain('b') || [[0, 0], [0, 0], [-50, 36]])[2][0] + 50) * .012, -.35, .35);
-      c.save(); c.translate(-34, -10); c.rotate(-sw); c.translate(34, 10); hairFill(c, mul, h, mst); c.restore();
+      drawFaceBase(c, face, t, [-21, 5, 1.02]);
+      c.save(); c.clip(face); c.fillStyle = A.pal.hair; c.globalAlpha = .16; c.beginPath(); c.moveTo(-24, 14); c.quadraticCurveTo(-4, 34, 8, 34); c.lineTo(42, 34); c.lineTo(42, 62); c.lineTo(-28, 62); c.fill(); c.restore();   // çene boyunca kirli sakal
+      drawFace(c, A, {
+        iris: '#4a2c18', brow: A.pal.hair, bth: 7.2, nose: 1.12, lid: .74, bearded: 1, map: { fight: 'smirk' }, eN: [6, -5, 17, 11.4], eF: [27.6, -5, 11.4, 10.6],
+        beard: c => {                                                      // ince bıyık, dudak altı tutam, kısa çene sakalı
+          c.fillStyle = h.b; c.strokeStyle = h.l; c.lineWidth = 1.2;
+          for (const d of ['M21,20.8 C13,19.6 5,23 1.6,30 C8,27.4 14,26 20.6,25.4 C27,26 31,27 35,30 C34.4,24.4 28,20.8 21,20.8 Z', 'M16.6,39.6 C19,38.8 23,38.8 25,39.6 L23.4,44 L18.6,44 Z', 'M3,44 C9,48 13,46.6 20,46.4 C27,46.4 31,46.6 35,42.6 C35,51 31,57.6 21,58 C11,58 4,53 3,44 Z']) { const p = new Path2D(d); c.fill(p); c.stroke(p); }
+        },
+      });
       hairFill(c, hair, h, st);
-      c.save(); c.clip(hair); c.fillStyle = t.s; c.globalAlpha = .4; c.fill(new Path2D(fade)); c.restore();
     },
   };
 }
@@ -343,45 +340,39 @@ function glasses(c, A) {
 
 /* ================= İLKER ABİ ================= */
 {
+  // krem bere, uzun açık dalgalı saç, bıyık, dolu sakal, güneş gözlüğü.
+  // pal.kizil (zazadan sonra): gözlük berenin üstüne kalkar, kızarmış gözler görünür
   const face = facePath({ jx: -21, jy: 24, cw: 13, cy: 49, mx: 35, kx: 38.5, bx: 37, sx: -39 });
-  const hair = new Path2D('M36,-29 C28,-36 14,-39 4,-36 C-4,-32 -9,-24 -11,-12 C-13,-2 -16,2 -18,10 L-38,20 C-52,6 -56,-20 -50,-38 C-42,-58 -20,-71 4,-69 C22,-70 40,-60 43,-44 C43,-38 40,-32 36,-29 Z');
-  const st = [['M32,-40 C14,-58 -14,-56 -32,-28 C-38,-16 -36,2 -34,16', 0, 3], ['M36,-50 C14,-68 -22,-64 -42,-34 C-48,-20 -46,0 -40,14', 1, 2.6], ['M18,-40 C2,-46 -14,-38 -24,-16 L-26,14', 1, 2.4], ['M8,-38 C-6,-38 -16,-24 -20,4', 0, 2.6], ['M22,-64 C0,-72 -26,-64 -44,-46', 0, 2.4]];
-  const beardTop = new Path2D('M-22,2 C-24,16 -22,32 -13,46 C-8,56 0,60 16,60 C32,60 38,50 39,38 C40,28 39,18 37,8 C36,14 34,19 30,20.6 C24,18 14,18 8,21 C0,22 -6,18 -10,8 C-13,4 -18,0 -22,2 Z');
+  const yan = new Path2D('M-4,-34 C-12,-20 -12,0 -11,20 L-36,28 C-52,10 -54,-18 -46,-36 Z');
+  const sakal = new Path2D('M-22,4 C-26,22 -23,40 -12,53 C-4,64 6,71 17,71 C30,71 38,60 40,46 C41,32 40,20 37,9 C36,15 34,19 30,21 C24,18 14,18 8,21 C0,23 -6,19 -10,10 C-13,5 -18,1 -22,4 Z');
+  const kubbe = new Path2D('M44,-30 C46,-62 24,-80 -4,-78 C-34,-76 -52,-54 -49,-22 C-22,-30 16,-34 44,-30 Z'), kivrim = new Path2D('M46,-34 C46,-28 45,-21 42,-19 C14,-23 -20,-20 -46,-9 C-52,-12 -54,-20 -53,-26 C-24,-37 16,-41 46,-34 Z');
+  const gozluk = (c, dy) => {
+    c.save(); c.translate(0, dy); const L = [new Path2D('M-9,-12 C0,-14 12,-13 17,-11 C19,0 14,12 5,12 C-5,12 -11,0 -9,-12 Z'), new Path2D('M22,-11 C27,-13 35,-13 39,-10 C40,1 35,11 29,11 C23,11 21,0 22,-11 Z')];
+    c.strokeStyle = '#0c0b10'; c.lineWidth = 4.4; line(c, 14, -10, 24, -10); line(c, -8, -9, -26, -5);
+    for (const p of L) { c.fillStyle = '#15141c'; c.fill(p); c.save(); c.clip(p); c.strokeStyle = 'rgba(150,180,220,.5)'; c.lineWidth = 3.6; line(c, -6, 8, 8, -16); line(c, 24, 8, 36, -14); c.restore(); c.strokeStyle = '#0c0b10'; c.lineWidth = 3.4; c.stroke(p); } c.restore();
+  };
   HEADS.ilker = {
-    back(c, A) { const t = tone(A.pal.hair), n = ch0(A, 'b', [[-28, -4], [-34, 15], [-39, 34], [-43, 53], [-46, 72], [-48, 90]]); hairTube(c, [[-10, -20], ...n], [20, 27, 29, 28, 25, 19, 5], t, { dark: 1, wave: 3, str: [-.75, -.45, -.12, .2, .55] }); },
+    back(c, A) { const n = ch0(A, 'b', [[-28, -4], [-32, 16], [-36, 36], [-39, 56], [-42, 76], [-44, 96]]); hairTube(c, [[-10, -20], ...n], [20, 29, 32, 32, 29, 22, 6], tone(A.pal.hair), { dark: 1, wave: 6, str: [-.75, -.45, -.12, .2, .55] }); },
     draw(c, A) {
-      const t = tone(A.pal.skin), h = tone(A.pal.hair);
+      const t = tone(A.pal.skin), h = tone(A.pal.hair), b = tone(A.pal.bere), kz = A.pal.kizil;
+      hairTube(c, ch0(A, 'f', [[38, 0], [41, 16], [42, 32], [41, 48], [40, 64]]), [8, 10, 10, 8, 2.4], h, { wave: 4, str: [-.3, .4] });   // yüzün öbür yanından inen tutam
       drawFaceBase(c, face, t, [-21, 3, 1]);
       drawFace(c, A, {
         iris: '#3f6f9a', brow: mix(A.pal.hair, '#160a06', .3), bth: 8, nose: 1.14, lid: .86, by: 1.6, bearded: 1, eN: [6.4, -4, 16.5, 11], eF: [27.8, -4, 11.6, 10.4],
-        beard: (c, A, m) => {
-          const n = ch0(A, 'd', [[17, 46], [18, 63], [18, 80], [17, 97], [16, 112]]);
-          hairTube(c, [[13, 34], ...n], [22, 26, 23, 18, 12, 3], h, { str: [-.7, -.42, -.12, .2, .5, .8] });
-          // halka
-          const q = n[3], q2 = n[2]; c.save(); c.translate(q[0], q[1]); c.rotate(Math.atan2(q[1] - q2[1], q[0] - q2[0]) - Math.PI / 2); c.fillStyle = OUT; rr(c, -15, -5, 30, 10, 3); c.fill(); c.fillStyle = '#c9a24a'; rr(c, -13, -3.2, 26, 6.4, 2); c.fill(); c.fillStyle = '#f6dc96'; c.fillRect(-11, -2.6, 20, 1.6); c.restore();
-          c.fillStyle = h.b; c.strokeStyle = h.l; c.lineWidth = 1.6; c.fill(beardTop); c.stroke(beardTop);
-          c.save(); c.clip(beardTop); c.lineWidth = 2.2;
-          for (let i = 0; i < 9; i++) { c.strokeStyle = i % 2 ? h.h : h.s; c.beginPath(); c.moveTo(-18 + i * 7, 12 + Math.abs(i - 5) * -1.6); c.quadraticCurveTo(-14 + i * 6.4, 36, -4 + i * 5, 62); c.stroke(); }
-          c.restore();
-          const mu = new Path2D('M21,18 C12,17 2,22 -3,36 C5,31 11,29 20,28 C28,28 33,30 38,35 C38,24 31,18 21,18 Z');
-          c.fillStyle = h.b; c.fill(mu); c.strokeStyle = h.l; c.lineWidth = 1.5; c.stroke(mu);
+        beard: c => {
+          c.fillStyle = h.b; c.strokeStyle = h.l; c.lineWidth = 1.6; c.fill(sakal); c.stroke(sakal);
+          c.save(); c.clip(sakal); c.lineWidth = 2.2; for (let i = 0; i < 10; i++) { c.strokeStyle = i % 2 ? h.h : h.s; c.beginPath(); c.moveTo(-20 + i * 6.6, 14 + Math.abs(i - 5) * -1.6); c.quadraticCurveTo(-17 + i * 6.4, 40, -4 + i * 4.8, 74); c.stroke(); } c.restore();
+          const mu = new Path2D('M21,18 C12,17 2,22 -3,36 C5,31 11,29 20,28 C28,28 33,30 38,35 C38,24 31,18 21,18 Z'); c.fillStyle = h.b; c.fill(mu); c.strokeStyle = h.l; c.lineWidth = 1.5; c.stroke(mu);
           c.strokeStyle = h.h; c.lineWidth = 1.5; c.beginPath(); c.moveTo(17, 20.6); c.quadraticCurveTo(7, 22, 1, 31); c.moveTo(25, 20.6); c.quadraticCurveTo(32, 22, 35, 29); c.stroke();
         },
       });
-      hairFill(c, hair, h, st);
-      // deri alın bandı
-      c.save(); c.lineCap = 'butt';
-      c.strokeStyle = OUT; c.lineWidth = 12; c.beginPath(); c.moveTo(38, -26); c.quadraticCurveTo(8, -36, -20, -26); c.quadraticCurveTo(-38, -20, -51, -10); c.stroke();
-      c.strokeStyle = A.pal.band; c.lineWidth = 7.6; c.stroke();
-      c.restore();
-      for (const [x, y] of [[29, -29.4], [16, -31.6], [3, -31.4], [-10, -28.8]]) { dot(c, OUT, x, y, 3.2); dot(c, '#d8dae4', x, y, 2.1); }
-      // örgü
-      const n = ch0(A, 'n', [[-17, 12], [-17, 28], [-17, 44], [-17, 60], [-17, 74]]);
-      const L = []; for (let i = 0; i < n.length - 1; i++) for (const k of [0, .5]) L.push([lerp(n[i][0], n[i + 1][0], k), lerp(n[i][1], n[i + 1][1], k)]);
-      L.push(n[n.length - 1]);
-      for (const q of L) dot(c, OUT, q[0], q[1], 8 + HW * .7);
-      L.forEach((q, i) => { dot(c, h.b, q[0], q[1], 8 - i * .25); c.strokeStyle = i % 2 ? h.s : h.h; c.lineWidth = 2.4; c.beginPath(); c.arc(q[0], q[1], 5, i % 2 ? 3.4 : .2, i % 2 ? 5.6 : 2.4); c.stroke(); });
-      const q = L[L.length - 2]; dot(c, OUT, q[0], q[1], 8); dot(c, '#c9a24a', q[0], q[1], 5.6); dot(c, '#f6dc96', q[0] - 1.4, q[1] - 1.6, 1.8);
+      if (!kz) gozluk(c, 0);
+      hairFill(c, yan, h, [['M-10,-30 C-20,-10 -20,8 -18,24', 0, 2.8], ['M-24,-30 C-34,-10 -32,10 -28,26', 1, 2.8], ['M-38,-28 C-46,-10 -42,6 -36,20', 0, 2.4]]);
+      const n = ch0(A, 'n', [[-19, 12], [-19, 33], [-19, 54], [-19, 75], [-19, 95]]); hairTube(c, [[-24, -8], ...n], [16, 21, 23, 21, 16, 4], h, { wave: 6, ph: 1 });
+      for (const p of [kubbe, kivrim]) { c.strokeStyle = OUT; c.lineWidth = HW * 2; c.stroke(p); c.fillStyle = p === kubbe ? b.b : b.h; c.fill(p); }
+      c.save(); c.clip(kubbe); c.strokeStyle = b.s; c.lineWidth = 1.6; c.globalAlpha = .6; for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(-46 + i * 11, -26); c.quadraticCurveTo(-34 + i * 8.4, -56, -4 + (i - 4) * 2, -80); c.stroke(); } c.restore();
+      c.save(); c.clip(kivrim); c.strokeStyle = b.s; c.lineWidth = 1.5; c.globalAlpha = .7; for (let i = 0; i < 19; i++) line(c, -52 + i * 5.4, -6, -51 + i * 5.4, -42); c.restore();
+      if (kz) gozluk(c, -42);
     },
   };
 }

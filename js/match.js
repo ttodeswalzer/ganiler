@@ -188,11 +188,11 @@ class Match {
 // rush: ileri atılan özel [ad, en az, en çok uzaklık], near: yakın dövüş özeli, sup: süper menzili
 const AIP = {
   mete: { aa: 'sp2', sup: [120, 700] },
-  omar: { near: ['sp2', 90, 205], sup: [100, 520] },
+  omar: { near: ['sp2', 90, 205], sup: [100, 700] },
   anil: { rush: ['sp2', 120, 300], sup: [60, 900] },
   bora: { rush: ['sp2', 110, 270], sup: [150, 900], keep: 1 },
   ilker: { rush: ['sp1', 90, 290], rush2: ['sp2', 230, 540], sup: [120, 620] },
-  ugur: { rush: ['sp2', 170, 430], sup: [60, 215] },
+  ugur: { rush: ['sp1', 150, 430], near: ['sp2', 60, 170], sup: [60, 215] },
   sezer: { near: ['sp2', 100, 225], sup: [120, 620] },
 };
 class AI {
@@ -262,7 +262,7 @@ class AI {
       else if (k < .82) this.go('F', irnd(14, 34)); else if (k < .92) this.push('U+F', 3).push('', 2); else this.go('B', irnd(8, 18));
     } else if (d > reach + 70) {
       const k = R();
-      if (inr(r.rush, .3)) this.push(m.ch.id === 'ilker' ? 'sp' : 'D+sp', 2);
+      if (inr(r.rush, .3)) this.push(r.rush[0] === 'sp1' ? 'sp' : 'D+sp', 2);
       else if (inr(r.rush2, .28)) this.push('D+sp', 2);
       else if (inr(r.near, .34)) this.push('D+sp', 2);
       else if (k < .15 && m.mvs.sp1.proj) this.push('sp', 2);

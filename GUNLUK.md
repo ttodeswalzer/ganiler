@@ -2,6 +2,33 @@
 
 En yeni kayıt üstte. Her iş için bir başlık aç: ne değişti, neden, hangi dosyada, nasıl denendi, ne eksik kaldı.
 
+## 2026-12-25: Can, Ankara, Batum, yeni görünüşler, hikâye 14 bölüm
+
+**İstek:** Deniz hikâyede bir bölüm oynansın, Ankara haritası gelsin, "kanser" rakibin görünüşünü değiştirsin; Anıl futboldan hoşlanmasın ve her modda kot giysin; Can eklensin, Gürcistan'da laptop çalıp uzaktan bilgi versin, kimseyle yüz yüze gelmesin, süperinde havaya ateş etsin; Omar ve İlker Abi fotoğraflarına benzesin, Omar'ın süperi arabası olsun; Ece'nin adı Zeynep olsun; Remi parasını alamadığı patronla kavga edip Giresun'a dönsün, ötekiler karışmasın; İlker, Remi ve Bigo eski arkadaş olsun; Bigo'nun pastayla ilgisi kalmasın, gücü zaza (cigcig) olsun; Uğur "BEN HAKLIYIM" diye kafa atsın; İlker'in zazalı dövüşü Bora'nın öfkesi gibi özel olsun.
+
+**Yeni dosyalar:** `chars_can.js` (Can), `hikaye_tasra.js` (Levan, Nihat Bey, Vehbi Bey), `stage_ankara.js`, `stage_batum.js`, `stage_giresun.js` (yalnızca son sahne).
+
+**Hikâye:** 1-7 aynı sırada (Ece artık Zeynep). 8 Can - Levan (Batum), 9 İlker - Baron (kazanılamaz), 10 İlker zazalı - Baron, 11 Deniz - Nihat Bey (Ankara), 12 Remi ile patron (yalnızca ara sahne), 13 Bora - Belgin (kazanılamaz), 14 Bora metal öfkesi - Belgin. Bölümün `mac` alanı olmayabilir: o zaman yalnızca ara sahnedir.
+
+**Var olan dosyalarda**
+
+- `chars.js`, `heads.js`: Omar ve İlker'in görünüşü baştan çizildi, Anıl kot giydi. `chars_ek.js`: Bigo'nun güçleri duman oldu, pasta kalktı.
+- `moves.js`, `fx.js`: Omar'ın süperi Getz, Uğur'un özeli kafa. Uğur'un kare dalgası silindi.
+- `fighter.js`, `figure.js`: `kanser` artık getter/setter, değer atanınca hasta paleti takar, silinince eskisini geri verir. `pal.key` hasta kolların önbellekte sağlamlarla karışmasını önler.
+- `match.js`: hücum gücü `sp1` olan dövüşçü (İlker, Uğur) için yapay zekâ genelleşti.
+- `hikaye.js`: `dumanli` ekran dalgalanması, `vur` ara sahne isabeti. `audio.js`: `ankara`, `batum`, `cigcig` şarkıları.
+
+**Denge (yapay zekâ kendisiyle, dövüşçü başı yaklaşık 440 maç, hata payı ±5 puan)**
+
+| | Mete | Omar | Anıl | Bora | İlker | Uğur | Sezer | Bigo | Remi | Deniz | Can |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Normal | 49 | 53 | 46 | 47 | 62 | 43 | 52 | 55 | 48 | 45 | 50 |
+| Gani | 47 | 47 | 46 | 56 | 51 | 44 | 46 | 50 | 50 | 60 | 50 |
+
+**Denendi:** bütün ara sahneler sona kadar; 1, 9 ve 13. maç hiç kazanılamıyor, diğerleri Normal ayarında %50-96 kazanılıyor; menüler, seçim, dokunmatik ve 11 dövüşçünün turnuvası.
+
+**Eksik:** Gerçek telefonda ve oyun kolunda denenmedi. Can'ın boyu ve kilosu tahmin. İlker Normal'de, Deniz Gani'de güçlü; Uğur biraz zayıf. Yeni haritalar fotoğraf görülmeden çizildi. Eski kaydı olan oyuncuda bazı yeni bölümler açık gelir.
+
 ## 2026-12-25: Kaçırılan Ece, Deniz, Kız Kulesi, metal öfkesi
 
 **İstek:** İlk kavgada Sezer'in deri ceketi yırtılsın, Ece'yi eski sevgilisi kaçırsın ve telefon yerine o aransın; Bigo ile Remi'nin rolü aynı kalsın; final boss mor saçlı feminist bir kadın olsun, Bora önce yenilsin, herkes moral versin, metal öfkesiyle dönsün ve dövüş epik yeni bir haritaya taşınsın; Bora 360 TL'ye rezalet soslu döner satan dönerciyle dövüşsün; dil yetişkin ve ağzı bozuk olsun; Deniz sahnelere alakasız laflarla girsin, diğer modlarda oynansın ve yalnızca konuşarak hasar versin.

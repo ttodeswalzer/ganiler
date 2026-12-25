@@ -1,7 +1,7 @@
 'use strict';
 /* GANİLER — hikâyenin ikinci grup rakipleri: HIDIR USTA (6. bölüm, dönerci) ve BELGİN (final boss).
    hikaye_karakter.js ile aynı kural: yalnızca CH'ye eklenirler, seçim ekranında çıkmazlar.
-   Belgin'in kötülüğü davasında değil: kadınları koruduğunu söyleyip Ece'nin ne istediğini hiç dinlememesinde. Diyalog yazarken bunu koru. */
+   Belgin'in kötülüğü davasında değil: kadınları koruduğunu söyleyip Zeynep'in ne istediğini hiç dinlememesinde. Diyalog yazarken bunu koru. */
 {
   const add = o => { CH[o.id] = o; }, { onKol } = KUMAS;
   add({

@@ -16,12 +16,12 @@ Sonra `http://localhost:8000` adresine git. İnternet yalnızca Kanit yazı tipi
 
 ## Modlar
 
-- Hikâye: kaçırılan Ece'nin peşinde 11 bölüm; diyaloglar, ara sahneler, takım maçları ve iki boss. Yetişkinlere göre yazıldı, küfür içerir
+- Hikâye: kaçırılan Zeynep'in peşinde 14 bölüm; diyaloglar, ara sahneler, takım maçları ve iki boss. Yetişkinlere göre yazıldı, küfür içerir
 - Tek oyuncu: turnuva ya da tek maç, dört zorluk
 - İki oyuncu: aynı klavyede ya da oyun kollarıyla
 - Antrenman ve hareket listesi
 
-Haritalar: Kadıköy, Grange Bar, Modsan Sanayi Sitesi, Çamsan Park AVM, Üsküdar, Yenidoğan, Havacılar, Kız Kulesi.
+Haritalar: Kadıköy, Grange Bar, Modsan Sanayi Sitesi, Çamsan Park AVM, Üsküdar, Yenidoğan, Havacılar, Kız Kulesi, Ankara, Batum.
 
 ## Kontroller
 
@@ -50,17 +50,18 @@ Tuşlar Ayarlar menüsünden değiştirilebilir. Telefonda ekran tuşları çık
 | Dövüşçü | Özel | İkinci özel | Süper |
 |---|---|---|---|
 | Mete | Dövme Ejderi | Ejder Aparkatı | Ejder Uyanışı |
-| Omar | Makara | Kahkaha Krizi | Makaranın Dibi |
+| Omar | Makara | Kahkaha Krizi | Getz Geliyor |
 | Anıl | Hamsi Fırtınası | Horon Tepmesi | Karadeniz Dalgası |
 | Bora | Death Growl | Headbang | Diferansiyel Solo |
 | İlker Abi | Kasırga | Buzdolabı Şarjı | Barbar Öfkesi |
-| Uğur | Kare Dalga | Küp Kafa | Sıradan Yumruk |
+| Uğur | Ben Haklıyım | Düz, Düz, Kroşe | Sıradan Yumruk |
 | Sezer | Kol Fırlatma | Kol Sopası | Tokat Manyağı |
-| Bigo | Pasta Servisi | Tahta Şaplak | Zaza Bulutu |
+| Bigo | Cigcig Halkası | Dumanaltı | Zaza Bulutu |
 | Remi | Feedback | Stage Dive | Son Şarkı |
 | Deniz | Ses Kaydı | Bir De Şey Var | Kanser Etti |
+| Can | Laptop | Şarj Kablosu | Havaya Ateş |
 
-Deniz kimseye vurmaz: bütün tuşları konuşmadır. Süperi rakibin canını yavaş yavaş, uzun süre eritir.
+Deniz kimseye vurmaz: bütün tuşları konuşmadır. Süperi rakibin canını yavaş yavaş, uzun süre eritir, görünüşünü de bozar.
 
 ## Geliştirme
 

@@ -1,5 +1,5 @@
 'use strict';
-/* GANİLER — yalnızca hikâyede görünenler: BERKO, TAYFO, SARP, ŞEVKO, CEMO, BARON (dövüşür), ECE (yalnızca ara sahne).
+/* GANİLER — yalnızca hikâyede görünenler: BERKO, TAYFO, SARP, ŞEVKO, CEMO, BARON (dövüşür), ZEYNEP (yalnızca ara sahne).
    CHARS dizisine değil yalnızca CH'ye eklenirler, bu yüzden seçim ekranında ve turnuvada çıkmazlar.
    Birini seçilebilir yapmak için chars_ek.js'teki gibi CHARS'a da eklemek gerekir (bu dosya ui.js'ten sonra yüklenir, IDS'e yetişmez).
    Dövüşen bir karaktere gerekenler: CH, STATS, MOVES, WIN, AIP, HEADS, ACC/ACC2 ve audio.js içindeki VC sesi. */
@@ -51,9 +51,9 @@
     legArt(c, part, L, t) { c.strokeStyle = t.s; c.lineWidth = .8; line(c, 0, -.6, L, -.4); },
     quotes: ['Saatlik ücret işliyor.', 'Bu şehirde her çizgi benim.'], ending: [],
   });
-  /* ================= ECE: Sezer'in sevgilisi ================= */
+  /* ================= ZEYNEP: Sezer'in sevgilisi ================= */
   add({
-    id: 'ece', name: 'ECE', full: 'ECE', nick: 'SEZER’İN SEVGİLİSİ', cm: 169, kg: 57, build: '', about: '',
+    id: 'zeynep', name: 'ZEYNEP', full: 'ZEYNEP', nick: 'SEZER’İN SEVGİLİSİ', cm: 169, kg: 57, build: '', about: '',
     body: BODY({ torso: 28.4, sh: 9.6, chest: 9.2, waist: 6.6, hip: 8.8, delt: 3.6, rArm: 2.9, rElb: 2.4, rFore: 2.7, rWri: 1.9, rThi: 6.4, rKnee: 4.1, rCalf: 4.2, rAnk: 2.4, neck: 3, fist: .84, head: 1.02 }),
     outfit: { sleeve: 1, slvW: 1.35, legW: 1.04, cuff: 1.25, shoe: 'sneaker', hem: -.14 },
     pals: [{ skin: '#f0c2a0', hair: '#6a3420', shirt: '#e8a81e', trim: '#fff2cc', pants: '#3a4a7a', shoe: ['#f4f4f6', '#e0607a'] }],
@@ -152,7 +152,7 @@
       c.strokeStyle = '#d8d4dc'; c.lineWidth = 5; c.beginPath(); c.moveTo(30, -46); c.bezierCurveTo(4, -56, -28, -42, -40, 2); c.stroke();                                                // beyaz tutam
     },
   };
-  HEADS.ece = {
+  HEADS.zeynep = {
     back(c, A) { const n = ch0(A, 'b', [[-24, 0], [-26, 18], [-28, 36], [-30, 54], [-32, 72], [-34, 88]]); hairTube(c, [[-8, -22], ...n], [20, 26, 27, 26, 23, 17, 5], tone(A.pal.hair), { dark: 1, wave: 5 }); },
     draw(c, A) {
       const t = tone(A.pal.skin), h = tone(A.pal.hair), face = this.f || (this.f = facePath({ jx: -15, cx: 19, cw: 7, cy: 47, mx: 30.6, kx: 34, bx: 32.6, fx: 30, sx: -34 }));
@@ -202,10 +202,10 @@
   Object.assign(STATS, {
     berko: { wf: 4.5, wb: 3.6, jx: 6.6, def: 1.04, bob: [.12, .9], bars: [7, 7] }, tayfo: { wf: 5.1, wb: 4.2, jx: 7.4, def: .92, bob: [.17, 1.1], bars: [9, 5] },
     sarp: { wf: 4.6, wb: 3.7, jx: 6.8, def: 1.02, bob: [.15, 1], bars: [7, 7] }, sevko: { wf: 3.8, wb: 3, jx: 5.6, def: 1.06, bob: [.09, .9], bars: [4, 8] }, cemo: { wf: 4.6, wb: 4, jx: 6.8, def: 1, bob: [.11, .7], bars: [7, 6] },
-    baron: { wf: 3.7, wb: 2.8, jx: 5.4, def: 1.2, bob: [.08, .8], bars: [4, 9] }, ece: { wf: 4, wb: 3, jx: 6, def: 1, bob: [.09, .5], bars: [5, 5] },
+    baron: { wf: 3.7, wb: 2.8, jx: 5.4, def: 1.2, bob: [.08, .8], bars: [4, 9] }, zeynep: { wf: 4, wb: 3, jx: 6, def: 1, bob: [.09, .5], bars: [5, 5] },
   });
-  Object.assign(ACC, { berko: '#5a606e', tayfo: '#2f6cf0', baron: '#c9a24a', sarp: '#e0701e', sevko: '#4a9ac8', cemo: '#3aa89a', ece: '#f0a81e' });
-  Object.assign(ACC2, { berko: '#14151c', tayfo: '#3a0a18', baron: '#2a1a14', sarp: '#3a1c10', sevko: '#4a3420', cemo: '#1c3440', ece: '#7a2a3a' });
+  Object.assign(ACC, { berko: '#5a606e', tayfo: '#2f6cf0', baron: '#c9a24a', sarp: '#e0701e', sevko: '#4a9ac8', cemo: '#3aa89a', zeynep: '#f0a81e' });
+  Object.assign(ACC2, { berko: '#14151c', tayfo: '#3a0a18', baron: '#2a1a14', sarp: '#3a1c10', sevko: '#4a3420', cemo: '#1c3440', zeynep: '#7a2a3a' });
   Object.assign(AIP, { sarp: { rush: ['sp2', 110, 280], sup: [60, 260] }, sevko: { near: ['sp2', 90, 220], sup: [140, 900] }, cemo: { near: ['sp2', 80, 190], sup: [150, 900], keep: 1 }, berko: { rush: ['sp2', 120, 300], near: ['sp1', 100, 230], sup: [60, 260] }, tayfo: { rush: ['sp2', 140, 340], sup: [60, 260] }, baron: { near: ['sp2', 100, 260], sup: [140, 900], keep: 1 } });
 
   /* ================= EŞYALAR ================= */

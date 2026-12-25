@@ -25,15 +25,17 @@ Betikler ortak kapsamda, `index.html` içindeki sırayla yüklenir (modül yok).
 | `js/moves.js` | Özel güçler, süperler, galibiyet hareketleri |
 | `js/fighter.js` | Dövüşçü durumları, `STATS`, güç, enerji, blok |
 | `js/match.js` | Raund, çarpışma, kamera, yapay zekâ (`AI`, `AIP`) |
-| `js/chars_ek.js` | Bigo ve Remi: bütün parçaları tek dosyada; ortak eşofman çizimi (`KUMAS`), pasta, zaza |
+| `js/chars_ek.js` | Bigo ve Remi: bütün parçaları tek dosyada; ortak eşofman çizimi (`KUMAS`), zaza |
 | `js/chars_deniz.js` | Deniz: bütün parçaları tek dosyada; konuşarak vurma |
+| `js/chars_can.js` | Can: bütün parçaları tek dosyada; havaya ateş, `laptopEl` |
 | `js/fx.js`, `js/audio.js` | Efekt ve mermiler; kodla üretilen ses ve müzik |
-| `js/stages.js`, `js/stage_*.js` | Harita altyapısı; Kadıköy, Grange Bar, Modsan, Çamsan Park AVM (gündüz ve gece), Üsküdar, Yenidoğan, Havacılar, Kız Kulesi (fırtına). `apartman` ve `dukkan` ortak çizimler |
+| `js/stages.js`, `js/stage_*.js` | Harita altyapısı; Kadıköy, Grange Bar, Modsan, Çamsan Park AVM (gündüz ve gece), Üsküdar, Yenidoğan, Havacılar, Kız Kulesi (fırtına), Ankara, Batum. `stage_giresun.js` yalnızca hikâyenin sonunda görünür, `MAPS`'te yok. `apartman` ve `dukkan` ortak çizimler |
 | `js/ui.js`, `js/scenes.js`, `js/main.js` | Göstergeler, menüler ve ekranlar, ana döngü |
 | `js/hikaye.js` | Hikâye modu: bölümler, diyaloglar, maç ayarları (`BOLUMLER`) |
 | `js/hikaye_sahne.js` | Ara sahne motoru: `Sahne`, `Oyuncu`, konuşma kutusu, Getz |
-| `js/hikaye_karakter.js` | Yalnızca hikâyedekiler: Berko, Tayfo, Sarp, Şevko, Cemo, Baron, Ece |
+| `js/hikaye_karakter.js` | Yalnızca hikâyedekiler: Berko, Tayfo, Sarp, Şevko, Cemo, Baron, Zeynep |
 | `js/hikaye_rakip.js` | Yalnızca hikâyedekiler: Hıdır Usta (dönerci), Belgin (final boss) |
+| `js/hikaye_tasra.js` | Yalnızca hikâyedekiler: Levan (Batum), Nihat Bey (Ankara), Vehbi Bey (Grange'ın patronu, yalnızca ara sahne) |
 | `araclar/denge.html` | Yapay zekâyı kendisiyle dövüştürüp kazanma oranı ölçer (`?sn=40&lv=1,3`) |
 
 ## Karakterler
@@ -43,15 +45,16 @@ Tarifler oyunun sahibinden geldi. Görünüşü değiştirirken bunlara sadık k
 | id | Tarif | Boy / kilo |
 |---|---|---|
 | `mete` | Kaslı, hafif uzun saçlı, keçi sakal ve bıyık, dövmeli | 185 / 88 |
-| `omar` | İri yapılı, keçi sakallı, hafif yanık tenli, mullet saçlı, makara biri | 187 / 92 |
-| `anil` | Turuncu saçlı, tipik Trabzonlu, Trabzonspor formalı ve şortlu, hafif göbekli ama güçlü | 178 / 78 |
+| `omar` | İri yapılı, kabarık dalgalı siyah saç, ince bıyık ve çene sakalı, mavi-lacivert kareli kazak, makara biri; süperi Getz'ini çağırıp ezmek | 187 / 92 |
+| `anil` | Turuncu saçlı, tipik Trabzonlu, Trabzonspor formalı, her modda kot pantolonlu, hafif göbekli ama güçlü; futboldan hoşlanmaz | 178 / 78 |
 | `bora` | Tel gibi, uzun saçlı metalci, yuvarlak gözlüklü mühendis, Opeth tişörtlü, bol paça kot | 192 / 74 |
-| `ilker` | Buzdolabı gibi, uzun saç ve sakallı metalci, Warcraft tişörtlü barbar | 180 / 118 |
-| `ugur` | Kare kafalı, sade biri, biraz yapılı | 178 / 84 |
+| `ilker` | Buzdolabı gibi, krem bereli, güneş gözlüklü, uzun açık saçlı ve sakallı metalci, Warcraft tişörtlü | 180 / 118 |
+| `ugur` | Kare kafalı, sade biri, biraz yapılı; kafa atarken "BEN HAKLIYIM" diye bağırır | 178 / 84 |
 | `sezer` | Uzun saçlı, sakalsız, hafif göbekli, siyah giyinir; özel gücü kolunu çıkarıp fırlatmak | 181 / 79 |
-| `bigo` | Kel, kalın enseli, sarı camlı damla gözlük, bordo eşofman, tahta eller; cümle sonunda "cürüm" der | 187 / 100 |
-| `remi` | Sıska metalci, uzun kumral saç, ters lacivert şapka, bıyık ve keçi sakal; kimsenin tarafını tutmaz | 181 / 62 |
+| `bigo` | Kel, kalın enseli, sarı camlı damla gözlük, bordo eşofman, tahta eller; cümle sonunda "cürüm" der; bütün gücü zaza (cigcig), pastayla ilgisi yok | 187 / 100 |
+| `remi` | Sıska metalci, uzun kumral saç, ters lacivert şapka, bıyık ve keçi sakal; kimsenin tarafını tutmaz, Giresunlu | 181 / 62 |
 | `deniz` | Uzun düz koyu kahve saç, yeşil göz, kırmızı V yaka tişört, kolunda ince çizgi dövme; sahneye girip konuyla ilgisiz şeyler anlatır | 168 / 58 |
+| `can` | Ortadan ayrık koyu saç, gür siyah sakal, lacivert tişört, siyah kolluk; Batum'da yaşar, süperi havaya ateş | 180 / 82 |
 
 ## Dövüş kuralları
 
@@ -63,7 +66,7 @@ Tarifler oyunun sahibinden geldi. Görünüşü değiştirirken bunlara sadık k
 - Blok tuşu her yükseklikteki vuruşu tutar. Geri basarak savunmada alçak vuruşlar için eğilmek gerekir.
 - Yürürken yumruk ve tekme atılabilir. Bu yüzden fırlatma ileri + yumruk değil, blok + sert yumruktur.
 - **Deniz asla fiziksel şiddet uygulamaz**, yalnızca konuşarak hasar verir. `ch.laf: 1` ve `normals` içindeki `laf` (sesin menzili) bunu sağlar; vuruş kutusu uzuvdan hesaplanmaz, fırlatma yerine `lafaTut` çalışır. Pozlarında eli rakibe uzatma.
-- **Zamanla işleyen hasar:** `f.kanser = { t: kare, v: kare başına can }`, `Match.kanserTick` işler. Raund başında silinir.
+- **Zamanla işleyen hasar:** `f.kanser = { t: kare, v: kare başına can }`, `Match.kanserTick` işler. Raund başında silinir. Değer atanınca dövüşçünün görünüşü de değişir (`hastaPal`, `hastaYuz`), silinince düzelir.
 - Anıl, Mete'den bir tık zayıf kalmalı. Bora'nın yumrukları eğilen rakibe de değmeli (`normals` içindeki `lpHb` pozu bunun için).
 
 ## Hikâye modu
@@ -76,12 +79,18 @@ Diyalog değiştirmek ya da bölüm eklemek için yalnızca `hikaye.js` yeter. A
 { poz: { sezer: 'otur' }, bekle: 40 },         // duruş, 40 kare bekle
 ```
 
-- **Omurga:** Ece'yi eski sevgilisi Berko kaçırır, Ganiler semt semt arar. Final boss Belgin'dir. Getz Omar'ındır ve hikâye onun üzerinden yürümez.
-- **Belgin:** kötülüğü feminist ya da kilolu olması değil, Ece'yi dinlememesidir. Kilo ve cinsiyetle dalga geçen replik yazma.
+- **Omurga:** Zeynep'i eski sevgilisi Berko kaçırır, Ganiler semt semt arar. Final boss Belgin'dir. Getz Omar'ındır ve hikâye onun üzerinden yürümez.
+- **Belgin:** kötülüğü feminist ya da kilolu olması değil, Zeynep'i dinlememesidir. Kilo ve cinsiyetle dalga geçen replik yazma.
 - **Dil:** yetişkinlere göre, duygusal ve gerçekçi; yer yer küfürlü ("hassiktir" düzeyinde). Nutuk, süper kahraman lafı yok. Sezer'in kafe sahnesi ve Bigo'nun zaza sahnesi mutlaka kalır.
-- **Anıl** hikâyeye kel başlar (`pals` sonundaki `kel: 1`), 5. bölümün sonunda kafasına losyon dökülür, 7. bölüme saçlı girer. Remi, Bigo ve Deniz hikâyede oynanmaz.
+- **Anıl** hikâyeye kel başlar (`pals` sonundaki `kel: 1`), 5. bölümün sonunda kafasına losyon dökülür, 7. bölüme saçlı girer. Remi ve Bigo hikâyede oynanmaz.
+- **Futbol yok:** Anıl forma giyer ama futboldan hoşlanmaz. Hikâyenin hiçbir yerinde futbol lafı geçmez.
+- **Abiler:** İlker Abi, Bigo ve Remi eski üç arkadaş, ötekilerin abisidir.
+- **Can** öteki Ganilerle hiç aynı sahneye girmez, yalnızca telefonla konuşur (8. bölüm, Batum). Sahnede olmayan biri konuşunca yalnızca portresi çıkar.
+- **Deniz** yalnızca 11. bölümde (Ankara) oynanır; olaydan haberi olmadan yanlış evrakı yanlış kişiye yollar.
+- **Remi'nin sahnesi** (12. bölüm) ana olaydan bağımsızdır, `mac` alanı yoktur; oynanan karakterler yalnızca izler.
 - **Ceket:** Sezer'in son iki paleti deri ceketli (`deri`) ve kolu yırtık (`yirtik`). 1. bölümde can `mac.yirt[0]` altına inince palet değişir (`HikayeDovus.tick`).
 - **Metal öfkesi:** Bora'nın son paleti (`metal: 1`) yüz boyası, distortion'lı vuruş sesi ve yazısı getirir. Vuruşlar `W.dist` değerini yükseltir, `HikayeDovus` ekranı buna göre bozar (`bozul`). Sarsıntı ayarı kapalıysa ekran bozulmaz.
+- **Zaza hâli:** İlker'in son paleti (`kizil: 1`) 10. bölümde aynı düzeni kullanır: bas vuruş sesi, yeşil duman, dalgalanan ekran (`dumanli`), kendi şarkısı (`cigcig`).
 - **Takım maçı:** `mac: { biz: ['omar', 'ilker'], onlar: ['berko', 'tayfo'], harita: 'camsan' }`. `kaybet: 1` maçı kazanılamaz yapar (`Match.yazgi`).
 - Takım maçında `f[0]` ve `f[1]` değişir; dövüşçüyü değişkende saklama.
 - Hikâye karakterleri `CHARS` dizisinde değil yalnızca `CH` içindedir, bu yüzden seçim ekranında ve turnuvada çıkmazlar.
@@ -112,8 +121,9 @@ Diyalog değiştirmek ya da bölüm eklemek için yalnızca `hikaye.js` yeter. A
 
 ## Açık işler
 
+- Seçim ızgarası doldu: 11 dövüşçü + rastgele = 12 kutu. Yeni dövüşçü eklenecekse `Select.cell` (scenes.js) değişmeli.
 - Grange Bar ve Modsan hayal edilerek çizildi, gerçek fotoğraflara göre düzeltilebilir.
-- Yenidoğan ve Havacılar fotoğraf görülmeden çizildi.
+- Yenidoğan, Havacılar, Ankara, Batum ve Giresun fotoğraf görülmeden çizildi.
 - Kız Kulesi'nin terası gerçeğine göre değil, final sahnesi için hayal edilerek çizildi.
 - Omar ve Bigo dışındaki kilolar tahmin; gerçekleri gelince girilecek.
 - Gerçek telefonda ve gerçek oyun kolunda denenmedi.

@@ -53,7 +53,7 @@
     },
   };
 
-  Object.assign(STATS, { deniz: { wf: 4.5, wb: 4, jx: 6.6, def: .94, bob: [.13, .7], bars: [7, 6] } });
+  Object.assign(STATS, { deniz: { wf: 4.5, wb: 4, jx: 6.6, def: .97, bob: [.13, .7], bars: [7, 6] } });
   Object.assign(AIP, { deniz: { near: ['sp2', 90, 220], sup: [100, 520], keep: 1 } });
 
   const balon = (c, w, h, d, col = '#fff') => { c.lineJoin = 'round'; c.fillStyle = col; c.strokeStyle = OUT; c.lineWidth = 6; const kuy = () => poly(c, [-d * w * .3, h * .3, -d * w * .56, h * .9, -d * w * .08, h * .46]); kuy(); c.stroke(); rr(c, -w / 2, -h / 2, w, h, h * .4); c.stroke(); c.fill(); kuy(); c.fill(); };

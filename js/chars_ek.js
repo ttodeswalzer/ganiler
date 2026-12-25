@@ -3,14 +3,15 @@
    Bir karakterin bütün parçaları (görünüş, kafa, sayılar, güçler, galibiyet) burada bir arada; ilk 7 Gani'ninkiler
    chars/heads/moves/fighter/match dosyalarına dağılmış durumda.
    Dosya match.js'ten sonra, stages.js ve ui.js'ten önce yüklenmeli: IDS ve seyirciler CHARS'tan türetiliyor.
-   Hikâyede ikisiyle de oynanmaz: Bigo finalde gelir, Remi kimsenin tarafını tutmaz. */
+   Hikâyede ikisiyle de oynanmaz. İlker Abi, Bigo ve Remi eski üç arkadaş, ötekilerin de abisi. Remi kimsenin tarafını tutmaz.
+   Bigo'nun bütün gücü zaza (öteki adıyla cigcig). */
 
 /* ---------- eşofman ve uzun kol: hikaye_karakter.js de kullanır ----------
    outfit.sleeve = 1 üst kolu kaplar; ön kolun kumaşını wrist çizer (el önceden çizilmiş olur, bilekte kesilir). */
 const KUMAS = (() => {
-  function onKol(c, ch, pal, far, B, seritler) {
+  function onKol(c, ch, pal, far, B, seritler, desen) {   // desen(c, L): kumaşın üstüne ek çizim (Omar'ın kareleri)
     const P = ch.parts.fa, t = tone(pal.shirt, far), L = B.armL; c.save(); c.beginPath(); c.rect(-9, -12, L * .97 + 9, 24); c.clip(); c.scale(1, 1.16);
-    c.strokeStyle = OUT; c.lineWidth = OW * 2; c.stroke(P.path); c.fillStyle = t.b; c.fill(P.path); c.save(); c.clip(P.path); c.fillStyle = t.s; c.fillRect(-9, 1.4, L + 18, 9);
+    c.strokeStyle = OUT; c.lineWidth = OW * 2; c.stroke(P.path); c.fillStyle = t.b; c.fill(P.path); c.save(); c.clip(P.path); if (desen) desen(c, L); c.globalAlpha = desen ? .45 : 1; c.fillStyle = t.s; c.fillRect(-9, 1.4, L + 18, 9); c.globalAlpha = 1;
     c.fillStyle = tone(pal.trim, far).b; for (const y of seritler) c.fillRect(-9, y, L + 18, .85); c.fillRect(L * .86, -9, 3, 18); c.restore();
     c.strokeStyle = OUT; c.lineWidth = .8; line(c, L * .97 - .3, -B.rWri * 1.2, L * .97 - .3, B.rWri * 1.2); c.restore();
   }
@@ -39,13 +40,15 @@ const KUMAS = (() => {
   };
   window.zazaEl = (c, A) => sarma(c, A.J.fh[0] + 6, A.J.fh[1] - 2, -.3, A.t);
   window.zazaAgiz = (c, A) => { const m = A.headPt([31, 30]); sarma(c, m[0], m[1], A.J.ha + .16, A.t); };
-  const dilim = c => { fillPoly(c, '#6a3420', [-7, 0, 8, 0, 6, -9, -5, -7]); c.strokeStyle = OUT; c.lineWidth = 1.6; c.stroke(); c.fillStyle = '#fff4e4'; c.fillRect(-5.6, -5, 11.6, 1.6); dot(c, '#e01c2c', 1, -10, 1.9); };
-  window.pastaEl = (c, A) => { const h = A.J.fh; c.save(); c.translate(h[0] + 3, h[1] - 3); dilim(c); c.restore(); };
   // Remi'nin gitarı balta gibi: sapından tutulur
   window.gitarBalta = ac => (c, A) => { const h = A.J.nh; c.save(); c.translate(h[0], h[1]); c.rotate(ac); c.translate(-30, 0); drawGuitar(c); c.restore(); };
 
   Object.assign(PROJ, {
-    pasta: { def: { dmg: 92, vx: 10, w: 44, h: 44, kb: 8, st: 22, life: 130 }, init(p) { p.vy = -5.4; }, tick(p) { p.x += p.vx * p.dir; p.y += p.vy; p.vy += .27; if (p.y > FLOOR - 8) p.kill(); }, end(p) { FX.junk(p.x, p.y, 8, ['#6a3420', '#fff4e4', '#e01c2c']); Audio2.sfx('slap'); }, draw(c, p) { c.translate(p.x, p.y); c.rotate(p.t * .16 * p.dir); c.scale(3.1, 3.1); c.translate(0, 4); dilim(c); } },
+    halka: {                                           // Bigo'nun ağzından çıkan duman halkası
+      def: { dmg: 92, vx: 8.2, w: 62, h: 84, kb: 8, st: 22, life: 130 }, tick(p) { p.x += p.vx * p.dir; p.y = p.y0 + Math.sin(p.t * .1) * 6; if (p.t % 5 === 0) FX.add({ k: 'puff', x: p.x - p.dir * 24, y: p.y + rnd(-30, 30), vx: 0, vy: -.6, r: rnd(7, 14), col: '#c4dcae', life: 24 }); },
+      end(p) { for (let i = 0; i < 8; i++) FX.add({ k: 'puff', x: p.x + rnd(-20, 20), y: p.y + rnd(-34, 34), vx: rnd(-2, 2), vy: rnd(-2, 1), r: rnd(12, 24), col: '#c4dcae', life: 30 }); },
+      draw(c, p) { const g = Math.min(1, .4 + p.t / 18); c.translate(p.x, p.y); c.scale(g, g); for (const [w, q] of [[25, '#3a5a34'], [18, '#8ab87a'], [9, '#e6f0d8']]) { c.strokeStyle = q; c.lineWidth = w; c.beginPath(); c.ellipse(0, 0, 19, 36, Math.sin(p.t * .12) * .12, 0, TAU); c.stroke(); } },
+    },
     zaza: {                                            // süper: ağır ağır ilerleyen duman; içinde kalan yer
       def: { dmg: 46, vx: 5.4, w: 230, h: 250, hits: 6, gap: 11, kb: 3, st: 26, life: 170, su: 1, mg: 0 }, init(p) { p.y = p.y0 = FLOOR - 150; },
       tick(p) { p.x += p.vx * (p.cool > 0 ? .35 : 1) * p.dir; if (p.hits === 1) { p.kd = 1; p.kb = 9; } },
@@ -61,7 +64,7 @@ const KUMAS = (() => {
 
 /* ================= BIGO ================= */
 CHARS.push({
-  id: 'bigo', name: 'BIGO', full: 'BIGO', nick: 'CÜRÜM', cm: 187, kg: 100, build: 'KEL, KALIN ENSE', about: 'Nereden geldiği belli değil. Pastası hep yanında.', el: '#6e4630',
+  id: 'bigo', name: 'BIGO', full: 'BIGO', nick: 'CÜRÜM', cm: 187, kg: 100, build: 'KEL, KALIN ENSE', about: 'İlker’le Remi’nin eski arkadaşı. Cigcigi hakiki, sözü az.', el: '#6e4630',
   body: BODY({ sh: 15.6, chest: 14.6, waist: 12.8, hip: 11.2, belly: 2, delt: 6.8, rArm: 5.7, rElb: 4.4, rFore: 5, rWri: 3.2, rThi: 8.5, rKnee: 5.6, rCalf: 5.9, neck: 6.4, fist: 1.2, head: 1.1, def: .2 }),
   outfit: { sleeve: 1, slvW: 1.12, legW: 1.12, cuff: 1.4, shoe: 'sneaker', hem: -.2 },
   pals: [
@@ -75,8 +78,8 @@ CHARS.push({
       circ(k, 0, 0, 5); k.fillStyle = '#f6f2ea'; k.fill(); k.lineWidth = .9; k.strokeStyle = OUT; k.stroke(); chestText(k, 'B', 7.4, 'italic 900 $ Kanit, Impact, sans-serif', '#9a1226', '#f5a81c', .9, .3);
     });
   }),
-  quotes: ['Pastayı bitirememiştim, cürüm.', 'Kalk, üstünü silkele, cürüm.', 'Kötü bir şey yapmadın, denk geldin, cürüm.'],
-  ending: ['Bigo kupayı aldı, içine pasta koydu.', 'Nereye gittiğini soran oldu. “Buralardayım, cürüm” dedi.', 'Ertesi gün kimse adresini bilmiyordu. Kupa kafenin rafında duruyor.'],
+  quotes: ['Cigcig sönmeden bitti iş, cürüm.', 'Kalk, üstünü silkele, cürüm.', 'Kötü bir şey yapmadın, denk geldin, cürüm.'],
+  ending: ['Bigo kupayı aldı, içine zazayı koydu.', 'Nereye gittiğini soran oldu. “Buralardayım, cürüm” dedi.', 'Ertesi gün kimse adresini bilmiyordu. Kupa kafenin rafında, hafif tütüyor.'],
 });
 HEADS.bigo = {
   draw(c, A) {
@@ -160,14 +163,14 @@ Object.assign(AIP, {
 
 Object.assign(MOVES, {
   bigo: {
-    sp1: { name: 'PASTA SERVİSİ', desc: 'Elindeki dilimi rakibin yüzüne servis eder.', dur: 50, proj: 1, step(f, t, W) {
-      if (t < 15) { f.use({ py: 45, lean: -8, tw: -.6, nhx: 6, nhy: 16, fhx: 8, fhy: -8, ft: 'grab', ex: 'smirk' }, .4); f.over = pastaEl; }
-      if (t === 15) { f.over = null; W.fire(f, 'pasta', { x: f.x + f.dir * 74, y: f.y - f.H * .74 }); f.voice('ha'); Audio2.sfx('whooshH'); } if (t >= 15 && t < 34) f.use({ py: 43, lean: 18, tw: .5, nhx: 2, nhy: 20, fhx: 42, fhy: -4, ft: 'open', ex: 'shout' }, .6); } },
-    sp2: { name: 'TAHTA ŞAPLAK', desc: 'Tahta gibi elleriyle iki kere tokatlar.', dur: 54, step(f, t) {
-      if (t < 12) f.use('hpW', .4); if (t === 12) { f.voice('shout'); Audio2.sfx('whooshH'); f.vx = f.dir * 9; } if (t === 20) f.vx = 0;
-      if (t >= 12 && t < 24) { f.use({ ...P.hpH, nt: 'palm', nhy: -4 }, .7); if (t < 20) f.strike({ x0: 0, x1: 136, y0: f.H * .4, y1: f.H, dmg: 46, st: 24, bs: 15, kb: 3, id: 1, slap: 1 }); }
-      if (t === 26) { Audio2.sfx('whooshH'); f.vx = f.dir * 6; } if (t === 33) f.vx = 0; if (t >= 26 && t < 40) { f.use({ py: 42, lean: 22, tw: -.8, px: 5, nhx: 6, nhy: 16, fhx: 46, fhy: -2, ft: 'palm', ex: 'shout', nfx: -19, ffx: 18 }, .7); if (t < 34) f.strike({ x0: 0, x1: 142, y0: f.H * .3, y1: f.H, dmg: 78, st: 23, bs: 17, kb: 11, id: 2, kd: 1, vx: 8, vy: 8, slap: 1 }); } } },
-    su: { name: 'ZAZA BULUTU', desc: 'Derin çeker, bütün sokağa üfler.', dur: 92, step(f, t, W) {
+    sp1: { name: 'CİGCİG HALKASI', desc: 'Cigcigden bir nefes, ağzından kocaman bir duman halkası.', dur: 50, proj: 1, step(f, t, W) {
+      if (t < 15) { f.use({ py: 47, lean: -6, head: -8, nhx: 5, nhy: 18, fhx: 13, fhy: -12, ft: 'grab', ex: 'smirk' }, .4); f.over = zazaAgiz; }
+      if (t === 15) { f.over = zazaEl; W.fire(f, 'halka', { x: f.x + f.dir * 78, y: f.y - f.H * .74 }); f.voice('ha'); Audio2.sfx('air'); } if (t >= 15 && t < 36) f.use({ py: 45, lean: 12, head: 4, nhx: 2, nhy: 20, fhx: 16, fhy: 16, ft: 'grab', ex: 'shout' }, .5); } },
+    sp2: { name: 'DUMANALTI', desc: 'Dibindekinin yüzüne iki nefes üfler. İkincisi yere serer.', dur: 56, step(f, t, W) {
+      const uf = (a, i, d) => { if (t === a) { f.voice(i ? 'growl' : 'ha'); Audio2.sfx('air'); f.vx = f.dir * 7; if (!W.headless) for (let k = 0; k < 12; k++) FX.add({ k: 'puff', x: f.x + f.dir * rnd(40, 80), y: f.y - f.H * rnd(.66, .9), vx: f.dir * rnd(3, 9), vy: rnd(-2, 2), r: rnd(16, 34), col: pick(['#8ab87a', '#c4dcae', '#e6f0d8']), life: 34 }); } if (t === a + 8) f.vx = 0;
+        if (t >= a && t < a + 13) { f.use({ py: 43, px: 4, lean: 18, head: 10, nhx: -4, nhy: 22, fhx: 14, fhy: 18, ft: 'grab', ex: 'shout', nfx: -19, ffx: 17 }, .6); if (t < a + 8) f.strike({ x0: 0, x1: 150, y0: f.H * .35, y1: f.H, dmg: d, st: 24, bs: 16, kb: i ? 10 : 2.5, id: 1 + i, ...(i ? { kd: 1, vx: 8, vy: 8 } : {}) }); } };
+      f.over = zazaEl; if (t < 12) { f.use({ py: 47, lean: -8, head: -10, nhx: 4, nhy: 20, fhx: 13, fhy: -13, ft: 'grab', ex: 'smirk' }, .4); f.over = zazaAgiz; } uf(12, 0, 46); uf(26, 1, 78); } },
+    su: { name: 'ZAZA BULUTU', desc: 'Cigcigi dibine kadar çeker, bütün sokağa üfler.', dur: 92, step(f, t, W) {
       if (t < 30) { f.use({ py: 48, lean: -8, head: -10, nhx: 4, nhy: 22, fhx: 13, fhy: -13, ft: 'grab', ex: 'smirk' }, .3); f.over = zazaAgiz; f.inv = 2; if (t === 4) Audio2.sfx('charge'); }
       if (t === 30) { f.over = null; W.fire(f, 'zaza', { x: f.x + f.dir * 90 }); f.voice('growl'); Audio2.sfx('air'); W.shake(5, 30); } if (t >= 30) f.use({ py: 45, lean: 18, head: 8, nhx: 2, nhy: 20, fhx: 22, fhy: 16, ex: 'shout' }, .4); } },
   },
@@ -188,6 +191,6 @@ Object.assign(MOVES, {
   },
 });
 Object.assign(WIN, {
-  bigo(f, t) { f.use({ py: 48.6, lean: -3, nhx: 4, nhy: 22, fhx: t % 90 < 40 ? 13 : 24, fhy: t % 90 < 40 ? -12 : 10, ft: 'grab', ex: 'smirk' }, .2); f.over = pastaEl; if (t === 6) f.voice('laugh'); },
+  bigo(f, t) { f.use({ py: 48.6, lean: -3, nhx: 4, nhy: 22, fhx: t % 90 < 40 ? 13 : 24, fhy: t % 90 < 40 ? -12 : 10, ft: 'grab', ex: 'smirk' }, .2); f.over = t % 90 < 40 ? zazaAgiz : zazaEl; if (t === 6) f.voice('laugh'); },
   remi(f, t) { const k = Math.sin(t * 1.1); f.mid = strapGuitar; f.use({ py: 46, lean: -3, head: 8 + Math.sin(t * .35) * 16, nhx: 1, nhy: 24 + k * 2.4, fhx: 25, fhy: 12 + Math.sin(t * .2) * 3, ft: 'grab', ex: t % 100 < 60 ? 'flat' : 'shout', nfx: -14, ffx: 13 }, .5); if (t === 4) Audio2.sfx('chug'); },
 });
