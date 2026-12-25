@@ -4,8 +4,8 @@
 const ACC = { mete: '#25b4ea', omar: '#ff8f1f', anil: '#b3264c', bora: '#8d55e0', ilker: '#3d6cf0', ugur: '#93a1b8', sezer: '#2fae52' };
 const ACC2 = { mete: '#0c3f7a', omar: '#0d7d7a', anil: '#2a78b8', bora: '#2a1a4a', ilker: '#5a2a12', ugur: '#3a4458', sezer: '#0c4a2a' };
 const IDS = CHARS.map(c => c.id);
-const HOME = { mete: 'grange', omar: 'kadikoy', anil: 'modsan', bora: 'grange', ilker: 'modsan', ugur: 'kadikoy', sezer: 'kadikoy' };
-const MAPS = ['kadikoy', 'grange', 'modsan'];
+const HOME = { mete: 'grange', omar: 'kadikoy', anil: 'modsan', bora: 'grange', ilker: 'modsan', ugur: 'kadikoy', sezer: 'camsan' };
+const MAPS = ['kadikoy', 'grange', 'modsan', 'camsan'];
 const fmt = n => String(Math.min(9999999, n | 0)).padStart(6, '0');
 const inR = (m, r) => m.x >= r[0] && m.x <= r[0] + r[2] && m.y >= r[1] && m.y <= r[1] + r[3];
 
@@ -104,7 +104,7 @@ class List {
 }
 // alt bilgi satırı
 function hint(c, s, y = 694) { c.fillStyle = 'rgba(4,4,20,.72)'; c.fillRect(-60, y - 20, VW + 120, 60); lab(c, s, VW / 2, y + 2, 21, '#dfe8ff', { sw: 0, st: null, max: 1220 }); }
-const KT = { sp: 'ÖZEL', su: 'SÜPER', lp: 'HAFİF YUMRUK', hp: 'SERT YUMRUK', lk: 'HAFİF TEKME', hk: 'SERT TEKME', bl: 'BLOK' };
+const KT = { sp: 'ÖZEL', su: 'SÜPER', lp: 'HAFİF YUMRUK', hp: 'SERT YUMRUK', lk: 'HAFİF TEKME', hk: 'SERT TEKME', bl: 'BLOK', tg: 'DEĞİŞ' };
 const kl = (p, a) => Input.isTouch && KT[a] ? KT[a] : keyLabel(Settings.keys[p][a][0]);
 
 /* ================= DÖVÜŞ GÖSTERGELERİ ================= */
@@ -132,6 +132,15 @@ const HUD = {
     c.save(); c.fillStyle = '#05051a'; c.fillRect(x - 4, y - 4, w + 8, h + 8); c.fillStyle = f.enFl > 0 && t % 8 < 4 ? '#ff3a2a' : '#dfe8ff'; c.fillRect(x - 2, y - 2, w + 4, h + 4); c.fillStyle = '#10241c'; c.fillRect(x, y, w, h);
     c.fillStyle = low ? '#ff8a2a' : '#4ae08a'; c.fillRect(Math.min(X(0), X(w * v)), y, w * v, h); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(Math.min(X(0), X(w * v)), y + 1, w * v, 2); c.restore();
   },
+  // takım maçı: kenarda bekleyen arkadaşın yüzü ve canı
+  yedek(c, M, i, t) {
+    const b = M.takim[i].find(f => f !== M.f[i]); if (!b) return; const x = i ? VW - 200 - 250 : 200, y = 144, px = i ? x + 214 : x, bx0 = i ? x : x + 44, hz = M.degT[i] <= 0 && !b.dead;
+    c.save(); c.fillStyle = '#05051a'; c.fillRect(px - 3, y - 3, 42, 40); c.fillStyle = ACC[b.ch.id]; c.fillRect(px, y, 36, 34); c.beginPath(); c.rect(px, y, 36, 34); c.clip(); put(c, portrait(b.ch.id, b.palIdx || 0, 76, 72, 1.02, { cy: .54, dir: i ? -1 : 1, ex: b.dead ? 'ko' : 'fight', bruised: b.dead }), px, y, 36, 34); c.restore();
+    if (b.dead) { c.strokeStyle = '#ff2a2a'; c.lineWidth = 5; line(c, px + 4, y + 4, px + 32, y + 30); line(c, px + 32, y + 4, px + 4, y + 30); }
+    c.fillStyle = '#05051a'; c.fillRect(bx0 - 3, y + 19, 206, 15); c.fillStyle = '#5a0610'; c.fillRect(bx0, y + 22, 200, 9); const w = 200 * b.hp / b.hpMax; c.fillStyle = '#ffc81e'; c.fillRect(i ? bx0 + 200 - w : bx0, y + 22, w, 9);
+    lab(c, b.ch.name, i ? x + 200 : bx0, y + 8, 17, '#fff', { al: i ? 'right' : 'left', it: 1, w: 900, max: 100 });
+    if (!i && !b.dead) lab(c, Input.isTouch ? 'DEĞİŞ' : `${kl(0, 'tg')}: DEĞİŞ`, bx0 + 200, y + 8, 16, hz ? '#ffe23a' : '#7a84a8', { al: 'right' });
+  },
   wins(c, x, y, f, R, dir) { for (let i = 0; i < R; i++) { const X = x + dir * i * 30; circ(c, X, y, 11); c.fillStyle = f.wins > i ? '#ffd21e' : 'rgba(8,8,34,.7)'; c.fill(); c.lineWidth = 5; c.strokeStyle = '#05051a'; c.stroke(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke(); if (f.wins > i) txt(c, 'G', X, y + 1, 17, { fill: '#8a1010', it: 1 }); } },
   draw(c, M, S) {
     const [a, b] = M.f, t = M.t, o = S.o || {}, W = 470, y = 50;
@@ -143,10 +152,11 @@ const HUD = {
     for (const [f, x, d] of [[a, 24, 1], [b, VW - 24 - 76, -1]]) { const ex = f.s === 'hit' || f.s === 'fall' ? 'hurt' : f.hp < 250 ? 'grit' : 'fight'; c.save(); rr(c, x, 40, 76, 72, 8); c.lineWidth = 8; c.strokeStyle = '#05051a'; c.stroke(); c.fillStyle = vgrad(c, 40, 112, ACC[f.ch.id], ACC2[f.ch.id]); c.fill(); c.save(); c.clip(); put(c, portrait(f.ch.id, f.palIdx || 0, 76, 72, 1.02, { ex, dir: d, cy: .54, cx: d > 0 ? .5 : .5, bruised: f.hp < 250 }), x, 40); if (f.flash > 0) { c.fillStyle = 'rgba(255,60,40,.5)'; c.fillRect(x, 40, 76, 72); } c.restore(); c.lineWidth = 2.6; c.strokeStyle = f.side ? '#4fb0ff' : '#ff4a3a'; c.stroke(); c.restore(); }
     // KO + süre
     c.save(); c.translate(VW / 2, y + 13); const pk = (a.hp < 250 || b.hp < 250) && t % 30 < 15 ? 1.1 : 1; c.scale(pk, pk); txt(c, 'KO', 0, 0, 42, { it: 1, fill: ['#ffb0a0', '#ff2a1a', '#a80a14'], st: '#05051a', sw: 9, st2: '#fff', sw2: 14 }); c.restore();
-    const s = Math.ceil(M.time / TSEC); txt(c, M.o.training ? '∞' : String(s).padStart(2, '0'), VW / 2, 105, 56, { fill: s <= 10 && !M.o.training && t % 20 < 10 ? ['#fff', '#ff5a3a'] : ['#fffbd0', '#ffc81e', '#f0800a'], st: '#05051a', sw: 9, st2: '#fff', sw2: 13 });
+    const s = Math.ceil(M.time / TSEC); txt(c, M.o.training || s > 999 ? '∞' : String(s).padStart(2, '0'), VW / 2, 105, 56, { fill: s <= 10 && !M.o.training && t % 20 < 10 ? ['#fff', '#ff5a3a'] : ['#fffbd0', '#ffc81e', '#f0800a'], st: '#05051a', sw: 9, st2: '#fff', sw2: 13 });
     // isimler, raundlar
     lab(c, a.ch.name, 116, 92, 27, '#fff', { al: 'left', it: 1, w: 900 }); lab(c, b.ch.name, VW - 116, 92, 27, '#fff', { al: 'right', it: 1, w: 900 });
     if (!M.o.training) { this.wins(c, 562, 96, a, M.o.rounds || 2, -1); this.wins(c, VW - 562, 96, b, M.o.rounds || 2, 1); }
+    if (M.takim) for (const i of [0, 1]) this.yedek(c, M, i, t);
     // süper
     this.meter(c, 40, 684, 330, a, 0, t); this.meter(c, VW - 40 - 330, 684, 330, b, 1, t);
     // kombo ve notlar

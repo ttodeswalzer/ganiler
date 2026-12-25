@@ -16,11 +16,12 @@ Sonra `http://localhost:8000` adresine git. İnternet yalnızca Kanit yazı tipi
 
 ## Modlar
 
+- Hikâye: Çamsan'da başlayan 7 bölüm; diyaloglar, ara sahneler, takım maçları ve boss
 - Tek oyuncu: turnuva ya da tek maç, dört zorluk
 - İki oyuncu: aynı klavyede ya da oyun kollarıyla
 - Antrenman ve hareket listesi
 
-Haritalar: Kadıköy, Grange Bar, Modsan Sanayi Sitesi.
+Haritalar: Kadıköy, Grange Bar, Modsan Sanayi Sitesi, Çamsan Park AVM.
 
 ## Kontroller
 
@@ -32,6 +33,7 @@ Haritalar: Kadıköy, Grange Bar, Modsan Sanayi Sitesi.
 | Özel | Y | Num 6 ya da P |
 | Süper | H | Num 3 ya da Ş |
 | Blok | Boşluk | Num 0 ya da J |
+| Dövüşçü değiştir (hikâye takım maçı) | E | Num 7 ya da U |
 
 - İkinci özel: aşağı + özel
 - Blok tuşu her yükseklikteki vuruşu tutar. Geri yönü basılı tutmak da savunur, ama alçak vuruşlara karşı eğilmek gerekir
@@ -54,3 +56,7 @@ Tuşlar Ayarlar menüsünden değiştirilebilir. Telefonda ekran tuşları çık
 | İlker Abi | Kasırga | Buzdolabı Şarjı | Barbar Öfkesi |
 | Uğur | Kare Dalga | Küp Kafa | Sıradan Yumruk |
 | Sezer | Kol Fırlatma | Kol Sopası | Tokat Manyağı |
+
+## Geliştirme
+
+Değişiklik günlüğü: [GUNLUK.md](GUNLUK.md). Kod düzeni ve kurallar: [CLAUDE.md](CLAUDE.md).

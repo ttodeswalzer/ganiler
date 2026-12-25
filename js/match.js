@@ -8,6 +8,11 @@ class Match {
   constructor(o) {
     this.o = o; this.headless = !!o.headless; this.proj = []; this.notes = []; this.t = 0; this.pt = 0; this.round = 0;
     this.f = [new Fighter(CH[o.a], o.pa || 0, 0, this)]; this.f.push(new Fighter(CH[o.b], o.pb || 0, 1, this));
+    /* Takım maçı (hikâye modu): o.takim = [[id, id], [id, id]]. Sahadaki dövüşçü hep this.f[taraf],
+       bekleyen takim[taraf] içinde durur. İlk sıradaki id, o.a / o.b ile aynı olmalı. */
+    this.takim = o.takim ? o.takim.map((l, i) => l.map((id, k) => k ? new Fighter(CH[id], 0, i, this) : this.f[i])) : null;
+    this.degT = [0, 0]; this.dus = [0, 0]; this.aiDeg = [irnd(420, 800), irnd(420, 800)]; this.ft = 0;
+    if (o.yenilmez !== undefined) for (const f of this.ekip(o.yenilmez)) f.hpMin = 260;
     this.dmgMul = o.dmgMul; this.maxT = o.time || 99;
     this.ai = [0, 1].map(i => o.cpu && o.cpu[i] ? new AI(this, i, o.lvl === undefined ? .45 : o.lvl) : null);
     this.cam = { x: (STAGE_W - VW) / 2, z: 1 }; this.sh = 0; this.shT = 0; this.white = 0; this.slow = 0;
@@ -17,13 +22,49 @@ class Match {
     this.round++; this.phase = 'intro'; this.pt = this.round > 1 ? 34 : 0; this.time = this.maxT * TSEC; this.proj.length = 0; FX.clear(); this.sf = null; this.slow = 0; this.notes.length = 0; this.result = null;
     this.f[0].reset(STAGE_W / 2 - 200, 1); this.f[1].reset(STAGE_W / 2 + 200, -1);
     if (this.round === 1 && !this.headless && !this.o.quick) for (const f of this.f) f.go('intro');
+    if (this.takim) this.takim.forEach((l, i) => l.forEach(f => f !== this.f[i] && f.reset(this.f[i].x, this.f[i].dir)));
     this.cam.x = (STAGE_W - VW) / 2; this.cam.z = 1;
+  }
+  ekip(i) { return this.takim ? this.takim[i] : [this.f[i]]; }
+  yedek(i) { return this.takim && this.takim[i].find(f => f !== this.f[i] && !f.dead); }
+  // Dövüşçü değiştir: yedek yukarıdan atlar. zorla: sahadaki yere serildi, bekleme ve durum şartı aranmaz
+  degis(i, zorla) {
+    const a = this.f[i], b = this.yedek(i); if (!b) return false;
+    if (!zorla && (this.degT[i] > 0 || !['idle', 'crouch'].includes(a.s) || a.h > 0 || this.proj.some(p => p.o === a && !p.dead))) return false;
+    b.endMove(); b.go('air'); Object.assign(b, { x: a.x, dir: a.dir, h: 250, y: FLOOR - 250, vx: 0, vy: -5, jd: 0, kb: 0, hs: 0, stun: 0, hist: [], buf: {}, inv: 26, comboN: 0, comboT: 0, wins: a.wins, score: a.score });
+    b.pose(b.poseOf('jdown'), 1); b.resolve(); b.hair(true);
+    this.f[i] = b; this.degT[i] = 150; if (this.ai[i]) this.ai[i] = new AI(this, i, this.ai[i].L);
+    if (!this.headless) { FX.dust(a.x, FLOOR + 4, 10); FX.ring(a.x, FLOOR - 120, { col: '#ffe27a', r1: 170 }); } Audio2.sfx('whooshH'); this.note(i, `${b.ch.name} GİRDİ!`);
+    return true;
+  }
+  takimTick(press) {
+    for (let i = 0; i < 2; i++) {
+      if (this.degT[i] > 0) this.degT[i]--;
+      if (this.dus[i] && ++this.dus[i] > 84) { this.dus[i] = 0; this.degis(i, true); continue; }
+      const a = this.f[i], b = this.yedek(i); if (!b || a.dead) continue;
+      b.hp = b.lag = Math.min(b.hpMax, b.hp + .1);                        // kenarda bekleyen yavaşça toparlar
+      if (!this.ai[i]) { if (press && press[i] & B_TG) this.degis(i); }
+      else if (--this.aiDeg[i] <= 0 || (a.hp < 300 && b.hp > a.hp + 200 && Math.random() < .01)) { if (this.degis(i)) this.aiDeg[i] = irnd(420, 900); }
+    }
+  }
+  /* Kaybetmesi yazılmış maç (o.yenilmez = kazanacak taraf). Kazanacak tarafın canı hpMin'in altına inmez ve geri dolar;
+     oyuncu kaçıp dursa bile vuruşlar zamanla sertleşir, 80 saniyede maç kendiliğinden biter. */
+  yazgi() {
+    const w = this.o.yenilmez, l = this.f[1 - w], f = this.f[w]; this.ft++;
+    if (f.hp <= f.hpMin && this.ft - (this.yzN || -999) > 240) { this.yzN = this.ft; this.note(w, 'BANA MISIN DEMİYOR!'); }
+    if (f.hp < 620 && f.s !== 'hit' && f.s !== 'fall') f.hp = Math.min(620, f.hp + 2.2);
+    if (this.ft > 2400) f.S.atk *= 1.0005;
+    if (this.ft > 4800 && !l.dead && l.h <= 0) { FX.spark(l.x, l.y - l.H * .7, 'heavy', 1.6); Audio2.sfx('hitX'); l.ko(-l.dir, {}); }
   }
   fire(f, type, o) { const p = new Proj(this, f, type, o); this.proj.push(p); return p; }
   shake(v, t = 16) { if (Settings.shake) { this.sh = Math.max(this.sh * (this.shT > 0 ? 1 : 0), v); this.shT = Math.max(this.shT, t); this.shM = Math.max(t, 1); } }
   note(side, s) { this.notes.push({ side, s, t: 0 }); if (this.notes.length > 4) this.notes.shift(); }
   superFlash(f, name) { this.sf = { f, name, t: 0, dur: this.headless ? 2 : 56 }; Audio2.sfx('super'); FX.ring(f.x, f.y - f.H * .6, { r0: 200, r1: 20, col: '#ffe27a', life: 24, w: 16 }); }
   onKO(f) {
+    if (this.phase === 'fight' && this.yedek(f.side)) {                   // takım arkadaşı ayakta: raunt bitmez
+      if (!this.dus[f.side]) { this.dus[f.side] = 1; f.inv = 1e6; this.white = 5; this.slow = 40; Audio2.sfx('ko'); this.shake(14, 22); }
+      return;
+    }
     if (this.phase === 'fight') { this.phase = 'ko'; this.pt = 0; this.slow = 84; this.white = 6; Audio2.sfx('ko'); this.shake(18, 26); }
   }
   tick(bits, press) {
@@ -46,6 +87,8 @@ class Match {
       F[i].feed(b, p);
     }
     F[0].step(); F[1].step();
+    if (live && this.takim) this.takimTick(press);
+    if (live && this.o.yenilmez !== undefined) this.yazgi();
     this.bodies();
     for (const p of this.proj) if (!p.dead) p.tick();
     this.hits();
@@ -124,7 +167,7 @@ class Match {
   decide() {
     const [a, b] = this.f, R = this.o.rounds || 2; let w = -1;
     if (a.hp > b.hp) w = 0; else if (b.hp > a.hp) w = 1;
-    const perfect = w >= 0 && this.f[w].hp >= this.f[w].hpMax;
+    const perfect = w >= 0 && !this.takim && this.f[w].hp >= this.f[w].hpMax;
     if (w >= 0) this.f[w].wins++; else if (a.wins < R - 1 && b.wins < R - 1) { a.wins++; b.wins++; }
     this.result = { w, perfect, ko: this.phase === 'ko' };
     Audio2.say(w < 0 ? 'Berabere!' : perfect ? 'Kusursuz!' : CH[this.f[w].ch.id].name.toLocaleLowerCase('tr') + ' kazandı!');

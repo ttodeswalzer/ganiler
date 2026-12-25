@@ -111,13 +111,13 @@ function mkCanvas(w, h) {
 /* ---------- ayarlar ---------- */
 const DEFAULT_KEYS = [
   { up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'],
-    lp: ['KeyR'], hp: ['KeyT'], sp: ['KeyY'], lk: ['KeyF'], hk: ['KeyG'], su: ['KeyH'], bl: ['Space'] },
+    lp: ['KeyR'], hp: ['KeyT'], sp: ['KeyY'], lk: ['KeyF'], hk: ['KeyG'], su: ['KeyH'], bl: ['Space'], tg: ['KeyE'] },
   { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'],
     lp: ['Numpad4', 'KeyI'], hp: ['Numpad5', 'KeyO'], sp: ['Numpad6', 'KeyP'],
-    lk: ['Numpad1', 'KeyK'], hk: ['Numpad2', 'KeyL'], su: ['Numpad3', 'Semicolon'], bl: ['Numpad0', 'KeyJ'] },
+    lk: ['Numpad1', 'KeyK'], hk: ['Numpad2', 'KeyL'], su: ['Numpad3', 'Semicolon'], bl: ['Numpad0', 'KeyJ'], tg: ['Numpad7', 'KeyU'] },
 ];
 const cloneKeys = k => k.map(o => Object.fromEntries(Object.entries(o).map(([a, v]) => [a, v.slice()])));
-const Settings = { diff: 1, rounds: 2, time: 99, music: 6, sfx: 8, voice: 1, shake: 1, hi: 50000, keys: cloneKeys(DEFAULT_KEYS) };
+const Settings = { diff: 1, rounds: 2, time: 99, music: 6, sfx: 8, voice: 1, shake: 1, hi: 50000, hikaye: 0, keys: cloneKeys(DEFAULT_KEYS) };
 const Store = {
   key: 'ganiler.ayar.v1',
   load() {
@@ -134,10 +134,10 @@ const Store = {
 };
 
 /* ---------- girdi ---------- */
-const B_UP = 1, B_DN = 2, B_LT = 4, B_RT = 8, B_LP = 16, B_HP = 32, B_LK = 64, B_HK = 128, B_SP = 256, B_SU = 512, B_ST = 1024, B_BL = 2048;
-const ACT = { up: B_UP, down: B_DN, left: B_LT, right: B_RT, lp: B_LP, hp: B_HP, lk: B_LK, hk: B_HK, sp: B_SP, su: B_SU, bl: B_BL };
-const ACT_LIST = ['up', 'down', 'left', 'right', 'lp', 'hp', 'sp', 'lk', 'hk', 'su', 'bl'];
-const ACT_NAME = { up: 'ZIPLA', down: 'EĞİL', left: 'SOL', right: 'SAĞ', lp: 'HAFİF YUMRUK', hp: 'SERT YUMRUK', sp: 'ÖZEL GÜÇ', lk: 'HAFİF TEKME', hk: 'SERT TEKME', su: 'SÜPER', bl: 'BLOK' };
+const B_UP = 1, B_DN = 2, B_LT = 4, B_RT = 8, B_LP = 16, B_HP = 32, B_LK = 64, B_HK = 128, B_SP = 256, B_SU = 512, B_ST = 1024, B_BL = 2048, B_TG = 4096;   // B_TG: takım maçında dövüşçü değiştir
+const ACT = { up: B_UP, down: B_DN, left: B_LT, right: B_RT, lp: B_LP, hp: B_HP, lk: B_LK, hk: B_HK, sp: B_SP, su: B_SU, bl: B_BL, tg: B_TG };
+const ACT_LIST = ['up', 'down', 'left', 'right', 'lp', 'hp', 'sp', 'lk', 'hk', 'su', 'bl', 'tg'];
+const ACT_NAME = { up: 'ZIPLA', down: 'EĞİL', left: 'SOL', right: 'SAĞ', lp: 'HAFİF YUMRUK', hp: 'SERT YUMRUK', sp: 'ÖZEL GÜÇ', lk: 'HAFİF TEKME', hk: 'SERT TEKME', su: 'SÜPER', bl: 'BLOK', tg: 'DEĞİŞTİR' };
 
 const Input = {
   held: new Set(), tapped: new Set(), touch: 0, touchTap: 0,
@@ -179,7 +179,7 @@ const Input = {
       if (b(15) || p.axes[0] > .5) v |= B_RT;
       if (b(2)) v |= B_LP; if (b(3)) v |= B_HP; if (b(0)) v |= B_LK; if (b(1)) v |= B_HK;
       if (b(5)) v |= B_SP; if (b(7)) v |= B_SU; if (b(4) || b(6)) v |= B_BL;
-      if (b(9)) v |= B_ST;
+      if (b(9)) v |= B_ST; if (b(8)) v |= B_TG;
       return v;
     });
   },

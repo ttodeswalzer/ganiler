@@ -56,6 +56,9 @@ const EXPR = {
   ko: { o: 4, i: -4, eyes: 'shut', m: 'slack' },
   smile: { o: -2, i: -3, lid: .8, m: 'grin' },
   laugh: { o: -4, i: -8, eyes: 'arc', m: 'laugh' },
+  konus: { o: -2, i: -1, lid: .78, m: 'open' },          // hikâye: konuşurken ağız açık
+  uzgun: { o: 3, i: -5, lid: .62, m: 'frown' },
+  saskin: { o: -7, i: -6, lid: 1.15, m: 'slack' },
   dizzy: { o: 1, i: -5, eyes: 'spiral', m: 'wavy' },
 };
 function eye(c, x, y, w, h, o) {
@@ -73,7 +76,8 @@ function eye(c, x, y, w, h, o) {
     p.moveTo(-w * .52, h * .12); p.bezierCurveTo(-w * .3, -h * .62 * op, w * .2, -h * .72 * op, w * .52, -h * .05);
     p.bezierCurveTo(w * .3, h * .46, -w * .2, h * .52, -w * .52, h * .12);
     c.save(); c.clip(p);
-    c.fillStyle = '#f7f1ea'; c.fillRect(-w, -h, w * 2, h * 2);
+    c.fillStyle = o.kan ? '#ff8f80' : '#f7f1ea'; c.fillRect(-w, -h, w * 2, h * 2);
+    if (o.kan) { c.strokeStyle = '#c80f1c'; c.lineWidth = 1; for (const [a, b] of [[-.5, -.2], [-.5, .15], [.5, -.12], [.5, .2]]) line(c, w * a, h * b, w * a * .3, h * b * .4); }   // kızarmış göz
     const ix = w * (o.look || .12), r = h * .47;
     dot(c, mix(o.iris, '#000000', .45), ix, -h * .05, r); dot(c, o.iris, ix, 0, r * .78); dot(c, '#0b0609', ix, -h * .04, r * .46);
     c.fillStyle = 'rgba(40,14,40,.32)'; c.fillRect(-w, -h, w * 2, h * (1 - .42 * op) - h * .1);
@@ -155,7 +159,7 @@ function drawFace(c, A, q) {
   const blink = A.blink < 0 && !e.eyes, lid = (e.lid || .7) * (q.lid || 1);
   // göz çukuru
   c.fillStyle = t.s; c.globalAlpha = .5; oval(c, n[0], n[1] - 1, n[2] * .72, n[3] * .72); c.fill(); oval(c, f[0], f[1] - 1, f[2] * .7, f[3] * .74); c.fill(); c.globalAlpha = 1;
-  const o = { iris: q.iris, lid, eyes: e.eyes, t: A.t, look: q.look };
+  const o = { iris: A.pal.kizil ? '#e0101c' : q.iris, kan: A.pal.kizil, lid, eyes: e.eyes, t: A.t, look: q.look };
   eye(c, n[0], n[1], n[2], n[3], Object.assign({}, o, { shut: blink || e.wink || A.bruised && !e.eyes }));
   eye(c, f[0], f[1], f[2], f[3], Object.assign({}, o, { shut: blink }));
   const fo = e.f ? e.f[0] : e.o, fi = e.f ? e.f[1] : e.i, bt = q.bth || 5, by = q.by || 0;

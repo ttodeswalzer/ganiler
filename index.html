@@ -34,6 +34,9 @@
   #dugme .o { background: rgba(255, 143, 31, .56); }
   #dugme .s { background: rgba(200, 16, 42, .62); }
   #dugme .b { grid-column: 1 / -1; grid-row: 1; aspect-ratio: auto; height: min(12vh, 11vw); border-radius: 999px; background: rgba(120, 130, 160, .5); }
+  #dugme .d { display: none; }                 /* yalnızca takım maçında görünür */
+  .takim #dugme .d { display: block; grid-column: 3; grid-row: 1; aspect-ratio: auto; height: min(12vh, 11vw); border-radius: 999px; background: rgba(141, 85, 224, .62); }
+  .takim #dugme .b { grid-column: 1 / 3; }
   #dugme button.on { background: var(--altin); color: #14101a; border-color: var(--yazi); }
   #mola { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 1.5vh); min-width: 84px; min-height: 40px; border-radius: 8px; border: 2px solid rgba(238, 242, 255, .5); background: rgba(5, 5, 26, .5); color: var(--yazi); font: inherit; font-size: 14px; }
   #cevir { display: none; }
@@ -59,28 +62,32 @@
   <div id="dugme">
     <button type="button" data-b="lp">HAFİF<br>YUMRUK</button><button type="button" data-b="hp">SERT<br>YUMRUK</button><button type="button" data-b="sp" class="o">ÖZEL</button>
     <button type="button" data-b="lk" class="t">HAFİF<br>TEKME</button><button type="button" data-b="hk" class="t">SERT<br>TEKME</button><button type="button" data-b="su" class="s">SÜPER</button>
-    <button type="button" data-b="bl" class="b">BLOK</button>
+    <button type="button" data-b="bl" class="b">BLOK</button><button type="button" data-b="tg" class="d">DEĞİŞ</button>
   </div>
   <button type="button" id="mola">GERİ / MOLA</button>
   <p id="cevir">Büyük görmek için telefonu yan çevir</p>
 </div>
-<script src="js/core.js?v=7"></script>
-<script src="js/audio.js?v=7"></script>
-<script src="js/figure.js?v=7"></script>
-<script src="js/heads.js?v=7"></script>
-<script src="js/chars.js?v=7"></script>
-<script src="js/poses.js?v=7"></script>
-<script src="js/fx.js?v=7"></script>
-<script src="js/sprite.js?v=7"></script>
-<script src="js/moves.js?v=7"></script>
-<script src="js/fighter.js?v=7"></script>
-<script src="js/match.js?v=7"></script>
-<script src="js/stages.js?v=7"></script>
-<script src="js/stage_kadikoy.js?v=7"></script>
-<script src="js/stage_grange.js?v=7"></script>
-<script src="js/stage_modsan.js?v=7"></script>
-<script src="js/ui.js?v=7"></script>
-<script src="js/scenes.js?v=7"></script>
-<script src="js/main.js?v=7"></script>
+<script src="js/core.js?v=8"></script>
+<script src="js/audio.js?v=8"></script>
+<script src="js/figure.js?v=8"></script>
+<script src="js/heads.js?v=8"></script>
+<script src="js/chars.js?v=8"></script>
+<script src="js/poses.js?v=8"></script>
+<script src="js/fx.js?v=8"></script>
+<script src="js/sprite.js?v=8"></script>
+<script src="js/moves.js?v=8"></script>
+<script src="js/fighter.js?v=8"></script>
+<script src="js/match.js?v=8"></script>
+<script src="js/stages.js?v=8"></script>
+<script src="js/stage_kadikoy.js?v=8"></script>
+<script src="js/stage_grange.js?v=8"></script>
+<script src="js/stage_modsan.js?v=8"></script>
+<script src="js/stage_camsan.js?v=8"></script>
+<script src="js/ui.js?v=8"></script>
+<script src="js/hikaye_karakter.js?v=8"></script>
+<script src="js/scenes.js?v=8"></script>
+<script src="js/hikaye_sahne.js?v=8"></script>
+<script src="js/hikaye.js?v=8"></script>
+<script src="js/main.js?v=8"></script>
 </body>
 </html>

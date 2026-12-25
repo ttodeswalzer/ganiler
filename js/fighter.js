@@ -30,6 +30,7 @@ class Fighter extends Actor {
     super(ch, pal);
     this.W = W; this.side = side; this.palIdx = pal; this.S = Object.assign({ atk: powOf(ch) }, STATS[ch.id]); this.mvs = MOVES[ch.id];
     this.H = ch.cm * PPC; this.half = (ch.body.waist * .8 + 6.5) * this.U * .92;
+    this.hpMin = 0;   // hikâyede yenilmez rakibin canı bunun altına inmez (bkz. Match.yazgi)
     this.hpMax = 1000; this.hp = this.lag = 1000; this.meter = 0; this.wins = 0; this.score = 0;
     this.enMax = this.en = enMaxOf(ch); this.enReg = enRegOf(ch); this.enT = 0; this.hv = heavyLag(ch); this.jv = jumpOf(ch);
     this.floorY = FLOOR + 6; this.inp = { f: 0, b: 0, u: 0, d: 0, g: 0 };
@@ -181,7 +182,7 @@ class Fighter extends Actor {
     if (this.projInv > 0 && src !== 'melee' && !b.su) { FX.spark(at[0], at[1], 'block'); Audio2.sfx('block'); return 'null'; }
     if (this.blocking(b)) {
       const chip = (src !== 'melee' || att.s === 'special') && b.dmg > 0 ? Math.round(b.dmg * (b.chipK || .12) * att.S.atk) : 0;
-      this.hp = Math.max(0, this.hp - chip); this.go('block'); this.bs = b.bs || 14; this.kb = k * (b.kb || 6) * 1.05; this.vx = 0;
+      this.hp = Math.max(this.hpMin, this.hp - chip); this.go('block'); this.bs = b.bs || 14; this.kb = k * (b.kb || 6) * 1.05; this.vx = 0;
       FX.spark(at[0], at[1], 'block', heavy ? 1.1 : .8); Audio2.sfx('block'); this.hs = att.hs = src === 'melee' ? (heavy ? 9 : 6) : 4; if (src !== 'melee') att.hs = 0;
       att.gain(b.mg === 0 ? 0 : 2); this.gain(2);
       this.spend(clamp(b.dmg * .13, 4, 16));
@@ -200,7 +201,7 @@ class Fighter extends Actor {
     att.comboN = inCombo ? (att.comboN || 0) + 1 : 1;
     const n = att.comboN, sc = b.su ? Math.max(.62, 1 - (n - 1) * .055) : Math.max(.3, 1 - (n - 1) * .13);
     let dmg = b.dmg * att.S.atk / this.S.def * sc * (att.weak && src === 'melee' ? .65 : 1) * (counter ? 1.2 : 1) * (W.dmgMul ? W.dmgMul[att.side] : 1);
-    dmg = Math.max(1, Math.round(dmg)); this.hp = Math.max(0, this.hp - dmg); this.lagT = 40;
+    dmg = Math.max(1, Math.round(dmg)); this.hp = Math.max(this.hpMin, this.hp - dmg); this.lagT = 40;
     att.comboD = n === 1 ? dmg : (att.comboD || 0) + dmg; att.comboT = 70; if (n > (att.maxCombo || 0)) att.maxCombo = n;
     att.score += Math.round(dmg / 10) * 100 + (n > 1 ? n * 100 : 0);
     att.gain(b.mg === 0 ? 0 : dmg * .075 + 1); this.gain(dmg * .05); this.stun += b.su ? 0 : dmg * .13;
@@ -335,7 +336,7 @@ class Fighter extends Actor {
       if (this.h <= 0) {
         this.h = 0;
         if (this.s === 'fall') {
-          if (this.pend) { this.hp = Math.max(0, this.hp - this.pend); this.lagT = 30; this.pend = 0; if (this.hp <= 0) { this.dead = true; W.onKO(this); this.voice('ko'); } }
+          if (this.pend) { this.hp = Math.max(this.hpMin, this.hp - this.pend); this.lagT = 30; this.pend = 0; if (this.hp <= 0) { this.dead = true; W.onKO(this); this.voice('ko'); } }
           Audio2.sfx('thud'); FX.dust(this.x, FLOOR + 6, 9); W.shake(this.bounced ? 3 : 8, 10); W.onFall && W.onFall(this);
           if (!this.bounced && this.vy < -6) { this.bounced = 1; this.vy = 4.6; this.h = 1; this.vx *= .5; } else { this.go('down'); this.vx = 0; this.vy = 0; this.kb = this.vx * .5; }
         } else if (this.s === 'air' || (this.s === 'attack' && this.mv && this.mv.air)) { this.vx = this.vy = 0; this.p.rot = 0; this.mv = null; this.conn = 0; this.go('idle'); this.use('land', .7); Audio2.sfx('land'); FX.dust(this.x, FLOOR + 4, 3); }

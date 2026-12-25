@@ -7,6 +7,7 @@ Kullanıcıyla ve oyun içindeki metinlerde Türkçe kullan.
 
 - Kütüphane, paket ya da derleme yok. `index.html` dosyasını tarayıcıda açmak yeterli.
 - `main` dalına gönderilen her şey birkaç dakika içinde herkesin oynadığı adrese yansır: https://ttodeswalzer.github.io/ganiler/
+- **Günlük:** işe başlarken `GUNLUK.md` dosyasının en üst kaydını oku, bitince ne yaptığını ve nedenini oraya ekle. Kod yorumlarında neden öyle yapıldığını yaz.
 - Birden fazla kişi çalışıyor. İşe başlamadan önce `git pull` yap, göndermeden önce tekrar kontrol et. `git push --force` kullanma.
 - **Her yayında `index.html` içindeki bütün `?v=N` sayılarını bir artır.** Yoksa oyuncuların tarayıcısı eski dosyaları kullanır.
 - Depo herkese açık. Commit'lerde GitHub'ın `noreply` adresini kullan, dosyalara kişisel bilgi yazma.
@@ -25,8 +26,12 @@ Betikler ortak kapsamda, `index.html` içindeki sırayla yüklenir (modül yok).
 | `js/fighter.js` | Dövüşçü durumları, `STATS`, güç, enerji, blok |
 | `js/match.js` | Raund, çarpışma, kamera, yapay zekâ (`AI`, `AIP`) |
 | `js/fx.js`, `js/audio.js` | Efekt ve mermiler; kodla üretilen ses ve müzik |
-| `js/stages.js`, `js/stage_*.js` | Harita altyapısı; Kadıköy, Grange Bar, Modsan |
+| `js/stages.js`, `js/stage_*.js` | Harita altyapısı; Kadıköy, Grange Bar, Modsan, Çamsan Park AVM (gündüz ve gece) |
 | `js/ui.js`, `js/scenes.js`, `js/main.js` | Göstergeler, menüler ve ekranlar, ana döngü |
+| `js/hikaye.js` | Hikâye modu: bölümler, diyaloglar, maç ayarları (`BOLUMLER`) |
+| `js/hikaye_sahne.js` | Ara sahne motoru: `Sahne`, `Oyuncu`, konuşma kutusu, Getz |
+| `js/hikaye_karakter.js` | Berko, Tayfo, Baron, Ece, Dayı |
+| `araclar/denge.html` | Yapay zekâyı kendisiyle dövüştürüp kazanma oranı ölçer (`?sn=40&lv=1,3`) |
 
 ## Karakterler
 
@@ -53,10 +58,27 @@ Tarifler oyunun sahibinden geldi. Görünüşü değiştirirken bunlara sadık k
 - Yürürken yumruk ve tekme atılabilir. Bu yüzden fırlatma ileri + yumruk değil, blok + sert yumruktur.
 - Anıl, Mete'den bir tık zayıf kalmalı. Bora'nın yumrukları eğilen rakibe de değmeli (`normals` içindeki `lpHb` pozu bunun için).
 
+## Hikâye modu
+
+Diyalog değiştirmek ya da bölüm eklemek için yalnızca `hikaye.js` yeter. Adımların dili `hikaye_sahne.js` başında:
+
+```js
+['sezer', 'Kahvem soğudu mu?', 'ko'],          // kim, ne diyor, yüz ifadesi
+{ git: { sezer: 900 }, v: 4 },                 // yürüt
+{ poz: { sezer: 'otur' }, bekle: 40 },         // duruş, 40 kare bekle
+```
+
+- **Takım maçı:** `mac: { biz: ['omar', 'ilker'], onlar: ['berko', 'tayfo'], harita: 'camsan' }`. `kaybet: 1` maçı kazanılamaz yapar (`Match.yazgi`).
+- Takım maçında `f[0]` ve `f[1]` değişir; dövüşçüyü değişkende saklama.
+- Hikâye karakterleri `CHARS` dizisinde değil yalnızca `CH` içindedir, çünkü seçim ekranı 7 kişiye göre çizili.
+- `Fight`'tan türemeyen dövüş ekranı otomatik duraklamaz ve dokunmatik tuşları göstermez (`main.js`).
+- `Show` kurucusu `tick`'i çağırır: alt sınıfın alanları o sırada tanımsızdır.
+- Denemek için konsoldan `Hikaye.basla(5)` (0'dan sayar), sahneyi atlayıp dövüşe girmek için `Hikaye.basla(5, 1)`.
+
 ## Yeni içerik eklerken
 
 - **Karakter:** `CHARS` (chars.js), `HEADS` (heads.js), `MOVES` ve `WIN` (moves.js), `STATS` (fighter.js), `AIP` (match.js), `ACC`, `ACC2` ve `HOME` (ui.js), ses (audio.js), kapaktaki sıra (scenes.js başındaki `order`). Bazı ekranlar 7 karaktere göre yazıldı; `scenes.js` içinde sabit 7 ve 8 sayılarını, "6 RAKİP" yazısını kontrol et.
-- **Harita:** yeni `js/stage_*.js` dosyası (`STAGES` kaydı), `index.html` içine betik satırı, `MAPS` (ui.js), turnuva haritasındaki `PIN` (scenes.js), müzik (audio.js). Harita seçme ekranı 3 harita + rastgele için yazıldı.
+- **Harita:** yeni `js/stage_*.js` dosyası (`STAGES` kaydı), `index.html` içine betik satırı, `MAPS` (ui.js), turnuva haritasındaki `PIN` (scenes.js), müzik (audio.js). Harita seçme ekranı `MAPS` uzunluğuna göre çizilir; `scenes.js` içindeki `thumb` kamera tablosuna da ekle.
 - **Tuş:** `ACT`, `ACT_LIST`, `ACT_NAME`, `DEFAULT_KEYS` ve oyun kolu eşlemesi (core.js), dokunmatik düğme (index.html), README tablosu. Eski kayıtlı ayarlarda yeni tuş bulunmaz, `Store.load` bunu tamamlar.
 - **Vuruş:** Vuruş kutusu pozdaki uzuvdan hesaplanır (`boxOf`). Poz değişince menzil de değişir.
 

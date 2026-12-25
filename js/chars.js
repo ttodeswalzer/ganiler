@@ -186,6 +186,8 @@ const CHARS = [
     pals: [
       { skin: '#d69c73', hair: '#43230f', shirt: '#1d2b55', art: '#f7bd3a', pants: '#443226', belt: '#6b4020', shoe: ['#33231a', '#8c7a62'], band: '#6b3b1a' },
       { skin: '#d69c73', hair: '#1c1613', shirt: '#7a1418', art: '#ffe0a0', pants: '#2b2a30', belt: '#8b8f9c', shoe: ['#24222a', '#6c6c78'], band: '#2a2a33' },
+      // hikâye finali: gözleri kızarmış İlker Abi (kizil bayrağını heads.js okur). Seçim ekranında çıkmaz.
+      { skin: '#d69c73', hair: '#43230f', shirt: '#1d2b55', art: '#f7bd3a', pants: '#443226', belt: '#6b4020', shoe: ['#33231a', '#8c7a62'], band: '#6b3b1a', kizil: 1 },
     ],
     chains: [{ id: 'b', at: [-28, -4], n: 5, seg: 19, dx: -4 }, { id: 'd', at: [17, 46], n: 4, seg: 16.5, dx: -.4, stiff: .14 }, { id: 'n', at: [-17, 12], n: 4, seg: 16, dx: 0 }],
     idle: { py: 43.6, lean: 8, bend: 9, nhx: 2, nhy: 25, fhx: 30, fhy: 13, nfx: -19, ffx: 18, nt: 'fist', ft: 'grab' },
