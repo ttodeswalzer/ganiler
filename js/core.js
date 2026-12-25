@@ -141,7 +141,7 @@ const ACT_NAME = { up: 'ZIPLA', down: 'EĞİL', left: 'SOL', right: 'SAĞ', lp: 
 
 const Input = {
   held: new Set(), tapped: new Set(), touch: 0, touchTap: 0,
-  bits: [0, 0], prev: [0, 0], press: [0, 0], raw: [0, 0],
+  bits: [0, 0], prev: [0, 0], press: [0, 0], raw: [0, 0], yon: [0, 0], yonB: [0, 0],   // yon: yeni basılanlar, ama 2. oyuncunun tuşları 1. oyuncuya karışmaz (ritim.js)
   menu: { up: 0, down: 0, left: 0, right: 0, ok: 0, back: 0, start: 0 },
   rep: {}, codes: new Set(), lastCode: null, anyKey: 0, capture: null, solo: true, padCount: 0,
   mouse: { x: -1, y: -1, click: false, moved: false },
@@ -204,6 +204,9 @@ const Input = {
       this.bits[1] = kb[1] | (pad.length > 1 ? pad[1] : pad[0] || 0);
     }
     for (let i = 0; i < 2; i++) this.press[i] = this.bits[i] & ~this.prev[i];
+    // tek oyunculuda menü ve dövüş iki tuş takımını da kabul eder; ritim ve fatality yalnızca 1. oyuncununkini (WASD, kol, çubuk)
+    const kendi = this.solo ? [kb[0] | (pad[0] || 0) | (pad[1] || 0) | t, 0] : this.bits;
+    for (let i = 0; i < 2; i++) { this.yon[i] = kendi[i] & ~this.yonB[i]; this.yonB[i] = kendi[i]; }
 
     // menü girdisi (basılı tutunca tekrar eder)
     const all = kb[0] | kb[1] | (pad[0] || 0) | (pad[1] || 0) | t;

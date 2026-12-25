@@ -42,7 +42,7 @@ Haritalar: Kadıköy, Grange Bar, Modsan Sanayi Sitesi, Çamsan Park AVM, Üskü
 - Güç: vuruş hasarı kiloyla artar
 - Enerji: vuruş, özel güç ve blok enerji harcar, bekleyince dolar. Boyuna göre ince olan dövüşçünün deposu büyüktür ve çabuk dolar; boyuna göre ağır olan sert vurur ama yavaştır ve çabuk yorulur. Enerji blokta biterse savunma kırılır
 - Süper, alttaki çubuk dolunca çıkar. Bloklanamaz: zıpla, uzaklaş ya da rakip başlamadan vur
-- Ritimli süper: oyuncu süper atınca ayrı bir ekran açılır. Oklar daireye gelince aynı yöne kendi hareket tuşunla bas. İsabet arttıkça süper güçlenir (%75-135), %80 ve üstünde rakip sersemler. Ayarlar'dan kapatılabilir
+- Ritimli süper: oyuncu süper atınca ayrı bir ekran açılır. Oklar daireye gelince aynı yöne bas: 1. oyuncu W A S D, 2. oyuncu ok tuşları (telefonda çubuk, kolda yön). Zamanlama ne kadar kayarsa hasar o kadar düşer (en çok %135), hiç tutturamazsan süper boşa gider. %80 ve üstünde rakip sersemler. Ayarlar'dan kapatılabilir
 - Fatality: hikâyenin son maçında rakip düşmeden ekrana gelen yönlere sırayla bas
 
 Tuşlar Ayarlar menüsünden değiştirilebilir. Telefonda ekran tuşları çıkar.

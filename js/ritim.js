@@ -1,8 +1,9 @@
 'use strict';
 /* GANİLER — dövüşün yerine geçen iki ekran. Fight.ara içinde yaşarlar; tick() 1 döndürünce dövüşe geri dönülür.
-   RITIM   : oyuncu süper atınca açılır. Oklar daireye gelince aynı yöne basılır (hareket tuşları: WASD, oklar, kol, çubuk).
+   RITIM   : oyuncu süper atınca açılır. Oklar daireye gelince aynı yöne basılır (1. oyuncu WASD, 2. oyuncu ok tuşları; kol ve çubuk da olur).
              Tutturulan her vuruşta dövüşçü zıplayan araba gibi yaylanıp rakibe vurur. Hasarı kendi vermez: isabet oranı süperin
-             gücünü belirler (Fighter.ritimK: .75 - 1.35), %80 ve üstünde rakip sersemler ve süper kaçmaz.
+             gücünü belirler (Fighter.ritimK: 0 - 1.35). Her okun puanı zamanlamanın sapmasıyla azalır, kaçan ok 0'dır; neredeyse hiç tutmazsa süper
+             boşa gider. %80 ve üstünde rakip sersemler ve süper kaçmaz.
              Ayarlar > RİTİMLİ SÜPER ile kapanır. Bilgisayar, gösteri maçı ve denge ölçümü bu ekranı görmez (ritimK = 1).
    BITIRIS : Bora'nın final maçındaki fatality. Son vuruşta rakip düşmez, sırayla yön tuşu istenir. Zeynep ölmez: sonraki sahnede konuşuyor. */
 const YON = [{ b: B_UP, a: 'up', r: -Math.PI / 2, q: '#5ae07a' }, { b: B_DN, a: 'down', r: Math.PI / 2, q: '#ffb01e' }, { b: B_LT, a: 'left', r: Math.PI, q: '#ff4a6a' }, { b: B_RT, a: 'right', r: 0, q: '#3ad0ff' }], YON_HEP = B_UP | B_DN | B_LT | B_RT;
@@ -24,28 +25,30 @@ class Ritim {
   // yaylanma: yön yukarıysa hoplar, aşağıysa çöker, yanlarda sallanır
   yay(q, k, g) { if (k === 0) q.v = -15 * g; else if (k === 1) q.s = 1 - .3 * g; else q.r = (k === 2 ? -1 : 1) * .3 * g; if (k > 1) q.v = -5 * g; }
   tikla(q) { q.v += 1.5; q.y += q.v; if (q.y > 0) { q.y = 0; q.v = q.v > 4 ? -q.v * .42 : 0; } q.r *= .86; q.s += (1 - q.s) * .16; }
-  vurdu(n, tam) {
-    const laf = this.f.ch.laf, met = this.f.pal.metal; n.d = tam ? 2 : 1; this.pu += tam ? 1 : .65; this.kombo++; this.isik = 9; this.yazi = { s: tam ? 'TAM!' : 'İYİ', t: 0, q: tam ? ['#fff', '#ffe23a', '#ff8a0a'] : ['#fff', '#7af0c0'] };
+  vurdu(n, sap) {                                                             // sap: kaç kare geç (eksi: erken). 3 kareye kadar tam puan, pencerenin ucunda .25
+    const s = Math.abs(sap), puan = s <= 3 ? 1 : 1 - .75 * (s - 3) / (this.G - 3), tam = s <= 3, laf = this.f.ch.laf, met = this.f.pal.metal; n.d = tam ? 2 : 1; this.pu += puan; this.kombo++; this.isik = 9; this.yazi = { s: tam ? 'TAM!' : puan > .6 ? 'İYİ' : sap < 0 ? 'ERKEN' : 'GEÇ', t: 0, q: tam ? ['#fff', '#ffe23a', '#ff8a0a'] : ['#fff', '#7af0c0'] };
     // Deniz kimseye dokunmaz: o ekranda da yalnızca konuşur
     const poz = laf ? { ...P.stand, lean: [-4, 8, 4, 6][n.k], nhx: 8, nhy: [-16, 14, 4, 12][n.k], fhx: 17, fhy: [-20, 8, -10, -4][n.k], nt: 'open', ft: 'open', ex: n.k % 2 ? 'laugh' : 'shout' } : P[['chpH', 'chkH', 'hkH', 'hpH'][n.k]];
     this.A.pose(poz); this.B.pose(P[['hitH', 'hitC', 'hitL', 'hitH'][n.k]]); this.pz = 15; this.yay(this.ya, n.k, 1); this.yay(this.yb, n.k, tam ? 1.15 : .8);
     Audio2.sfx(laf ? 'pop' : met ? 'distH' : this.f.pal.kizil ? 'dumH' : tam ? 'hitH' : 'hitL'); Audio2.sfx('square'); if (tam) this.f.voice(laf ? 'laf' : 'ha'); this.fx.push({ t: 0, tam, k: n.k, s: laf ? pick(this.f.ch.laflar) : null });
   }
   kacti(n) { n.d = -1; this.kombo = 0; this.yazi = { s: 'KAÇTI', t: 0, q: ['#fff', '#ff5a3a'] }; this.A.pose(P.hitL); this.B.pose({ ...P.stand, nhx: 13, nhy: 19, fhx: 9, fhy: 17, armFront: 1, ex: 'laugh' }); this.pz = 15; Audio2.sfx('err'); }
+  get guc() { return this.oran < .1 ? 0 : 1.35 * this.oran; }                  // hasar çarpanı
   get oran() { return this.pu / this.L.length; }
   tick() {
     const t = ++this.t; if (this.isik > 0) this.isik--; if (this.yazi) this.yazi.t++; for (const q of this.fx) q.t++; this.fx = this.fx.filter(q => q.t < 20);
     if (this.pz > 0 && --this.pz === 0) { this.A.pose(null); this.B.pose(null); } this.tikla(this.ya); this.tikla(this.yb); this.A.tick(); this.B.tick();
     if (t >= this.T0 - this.ara * 2 && (t - this.T0) % this.ara === 0 && t < this.bit) { Audio2.sfx('dumL'); if (!this.pz) { this.ya.s = .95; this.yb.s = .95; } }   // tempo
     if (t < this.bit) {
-      const bas = Input.press[this.p] & YON_HEP; if (bas) { const n = this.L.filter(n => !n.d && Math.abs(n.t - t) <= this.G).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0]; if (n) { if (bas & YON[n.k].b) this.vurdu(n, Math.abs(n.t - t) <= 5); else this.kacti(n); } }
+      const bas = Input.yon[this.p] & YON_HEP; if (bas) { const n = this.L.filter(n => !n.d && Math.abs(n.t - t) <= this.G).sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0]; if (n) { if (bas & YON[n.k].b) this.vurdu(n, t - n.t); else this.kacti(n); } }
       for (const n of this.L) if (!n.d && t > n.t + this.G) this.kacti(n); return 0;
     }
     if (t === this.bit) { const r = this.oran; Audio2.sfx(r >= .8 ? 'pickc' : r >= .45 ? 'ok' : 'err'); if (r >= .8) this.f.voice(this.f.ch.laf ? 'laf' : 'shout'); this.A.pose(null); }
     if (t < this.bit + 46) return 0; this.uygula(); return 1;
   }
   uygula() {
-    const f = this.f, o = this.o, r = this.oran, W = f.W; f.ritimK = .75 + .6 * r; W.note(f.side, `RİTİM %${Math.round(r * 100)}`); W.white = 5;
+    const f = this.f, o = this.o, r = this.oran, W = f.W; f.ritimK = this.guc; if (!f.ritimK) { f.endMove(); f.go('idle'); W.note(f.side, 'SÜPER TUTMADI!'); return; }   // hiç tutturamadı: süper çıkmaz, çubuk da boşa gider
+    W.note(f.side, `RİTİM %${Math.round(r * 100)}`); W.white = 5;
     if (r >= .8 && !o.dead && o.h <= 0 && o.inv <= 0 && ['idle', 'crouch', 'block', 'attack', 'hit', 'dizzy'].includes(o.s)) {        // sersem ve süperin menziline çekilir
       const [a, b] = (AIP[f.ch.id] || { sup: [100, 600] }).sup, d = clamp(Math.abs(o.x - f.x), a + 10, Math.max(a + 20, b * .75)); o.endMove(); o.vx = o.kb = 0; o.go('dizzy'); o.dz = 150; o.stun = 0; o.mash = 0; o.x = clamp(f.x + f.dir * d, 74, STAGE_W - 74);
     }
@@ -69,7 +72,7 @@ class Ritim {
     if (t < this.T0 + 20) hint(c, Input.isTouch ? 'Ok daireye gelince çubuğu o yöne it' : 'Ok daireye gelince o yönün tuşuna bas', dok ? 176 : 546);
     if (this.kombo > 1) txt(c, `${this.kombo} SERİ`, 250, dok ? 240 : 190, 54, { it: 1, fill: GOLD, st: '#2a0a10', sw: 11 });
     if (this.yazi && this.yazi.t < 24 && t < this.bit) txt(c, this.yazi.s, X0, dok ? 146 : 556, 46, { it: 1, fill: this.yazi.q, st: '#05051a', sw: 10, scale: this.yazi.t < 5 ? 1.5 - this.yazi.t * .1 : 1 });
-    if (t >= this.bit) { const r = this.oran, k = Math.min(1, (t - this.bit) / 7); c.save(); c.translate(VW / 2, 280); c.scale(lerp(2.6, 1, easeOut(k)), lerp(2.6, 1, easeOut(k))); c.globalAlpha = k; big(c, r >= .8 ? 'EFSANE!' : r >= .55 ? 'FENA DEĞİL' : r >= .25 ? 'İDARE EDER' : 'REZALET', 0, 0, 128, { max: 1000 }); lab(c, `SÜPER GÜCÜ %${Math.round((.75 + .6 * r) * 100)}`, 0, 86, 34); c.restore(); }
+    if (t >= this.bit) { const r = this.oran, k = Math.min(1, (t - this.bit) / 7); c.save(); c.translate(VW / 2, 280); c.scale(lerp(2.6, 1, easeOut(k)), lerp(2.6, 1, easeOut(k))); c.globalAlpha = k; big(c, r >= .8 ? 'EFSANE!' : r >= .55 ? 'FENA DEĞİL' : r >= .25 ? 'İDARE EDER' : this.guc ? 'REZALET' : 'TUTMADI!', 0, 0, 128, { max: 1000 }); lab(c, this.guc ? `SÜPER GÜCÜ %${Math.round(this.guc * 100)}` : 'HASAR YOK', 0, 86, 34); c.restore(); }
     if (t < 10) { c.fillStyle = `rgba(255,255,255,${1 - t / 10})`; c.fillRect(-60, -60, VW + 120, VH + 120); }
   }
 }
@@ -86,7 +89,7 @@ class Bitiris {
     const t = ++this.t, F = this.F, M = F.M; if (this.yan > 0) this.yan--;
     if (this.ph === 0) {
       M.tick([0, 0], [0, 0]); F.S.tick(M); this.f.dz = 1e6; if (t < 30) return 0;
-      const bas = Input.press[0] & YON_HEP; if (bas) { if (bas & YON[this.L[this.i]].b) { this.i++; Audio2.sfx('distL'); if (this.i >= this.L.length) { this.ph = 1; this.t = 0; this.ust = 0; this.kur(); } } else { this.i = 0; this.yan = 14; Audio2.sfx('err'); } }
+      const bas = Input.yon[0] & YON_HEP; if (bas) { if (bas & YON[this.L[this.i]].b) { this.i++; Audio2.sfx('distL'); if (this.i >= this.L.length) { this.ph = 1; this.t = 0; this.ust = 0; this.kur(); } } else { this.i = 0; this.yan = 14; Audio2.sfx('err'); } }
       if (t > this.sure) { this.birak(0); return 1; } return 0;
     }
     return this.sinema();

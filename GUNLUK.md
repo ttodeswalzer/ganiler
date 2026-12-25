@@ -2,6 +2,16 @@
 
 En yeni kayıt üstte. Her iş için bir başlık aç: ne değişti, neden, hangi dosyada, nasıl denendi, ne eksik kaldı.
 
+## 2026-12-25: Ritimli süperde tuşlar ve hasar
+
+**İstek:** Ritim ekranında 1. oyuncu yalnızca WASD, 2. oyuncu yalnızca ok tuşlarını kullansın; zamanlamayı kaçıran, ne kadar kaçırdığına göre az hasar versin ya da hiç vermesin. Bütün modlarda geçerli.
+
+- `core.js`: `Input.yon`. Tek oyunculuda `Input.press` iki tuş takımını birleştirdiği için ayrı tutuldu. Fatality de bunu kullanır.
+- `ritim.js`: her okun puanı sapmayla azalır (3 kareye kadar 1, pencere ucunda .25, kaçan 0). Çarpan 0-1.35 (eskiden en az .75'ti). Toplam %10'un altındaysa süper çıkmaz, çubuk yine de boşalır.
+- Bilgisayarın süperi değişmedi (çarpan 1): oyuncu yaklaşık %74 isabette ona eşitlenir.
+
+**Denendi:** gerçek tuş olaylarıyla tek ve iki oyuncu, hikâye, yanlış tuş takımı, geç basma, hiç basmama; fatality. **Eksik:** gerçek telefon ve oyun kolu.
+
 ## 2026-12-25: Yeni adlar, Can'ın olta ve kasası, bloklanamayan süper, death metal finali
 
 **İstek:** Kasket'in adı Zibo, Neydi'nin adı Kaan, final boss Belgin'in adı Zeynep, Sezer'in sevgilisi Zeynep'in adı Gülnaz olsun; Can'ın güçleri balıkçılık, süperi sanal kumar (kasa açılımı, hep kazansın) olsun; süper güç bloklanamasın; Omar'ın saçı taper fade olsun; hikâyenin son sahnesinde Remi Giresun'da death metal çalsın.
