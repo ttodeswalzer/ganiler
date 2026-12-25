@@ -3,10 +3,10 @@
    İçerik burada değil hikaye.js'te durur. Bir sahne, sırayla işlenen adımlardan oluşur:
 
    ['sezer', 'metin', 'smile']          konuşma (üçüncüsü yüz ifadesi: heads.js EXPR). Kimse konuşmuyorsa ['anlat', 'metin']
-   { gir: { zeynep: { x, dir, poz, pal } } }  sahneye oyuncu ekle      { cik: ['zeynep'] }  oyuncu çıkar
-   { git: { zeynep: 900 }, v: 4, yan: 1 }  yürüt. yan: 1 beklemeden sıradaki adıma geçer
-   { poz: { zeynep: 'otur' } }             duruş: POZ ya da poses.js P anahtarı, null = dövüş duruşu, 'kazan' = zafer hareketi
-   { yon: { zeynep: -1 } }                 yüzünü çevir (1 sağ, -1 sol)
+   { gir: { gulnaz: { x, dir, poz, pal } } }  sahneye oyuncu ekle      { cik: ['gulnaz'] }  oyuncu çıkar
+   { git: { gulnaz: 900 }, v: 4, yan: 1 }  yürüt. yan: 1 beklemeden sıradaki adıma geçer
+   { poz: { gulnaz: 'otur' } }             duruş: POZ ya da poses.js P anahtarı, null = dövüş duruşu, 'kazan' = zafer hareketi
+   { yon: { gulnaz: -1 } }                 yüzünü çevir (1 sağ, -1 sol)
    { tut: { bigo: fn } }                eline eşya ver: fn(c, A), null = bırak
    { kam: 500 }  { bekle: 60 }  { ses: 'horn' }  { muzik: 'title' }  { titre: 12 }
    { kart: 'yazı' }                     karartıp zaman geçti kartı gösterir; kart: 'x', yap: fn ekran karanlıkken çalışır
@@ -81,7 +81,11 @@ class Oyuncu extends Show {
         approachPose(a.p, a.tp, .45); a.resolve(); a.hair(); return;
       }
     }
-    if (this.cal) { const t = this.t, k = Math.sin(t * 1.25); this.fix = { ...POZ.gitar, head: 6 + Math.sin(t * .31) * 14, nhy: 24 + k * 2.6, fhy: 12 + Math.sin(t * .13) * 3 }; this.a.mid = strapGuitar; }   // cal: gitar çalıyor (Remi)
+    if (this.cal) { const t = this.t, k = Math.sin(t * 1.25); this.fix = { ...POZ.gitar, head: 6 + Math.sin(t * .31) * 14, nhy: 24 + k * 2.6, fhy: 12 + Math.sin(t * .13) * 3 }; this.a.mid = strapGuitar;
+      if (this.cal === 2) {                                              // death metal: çift tempolu sağ el, saç savurma, arada böğürme
+        const g = t % 110 > 40 && t % 110 < 84; this.fix = { ...POZ.gitar, py: 44 + Math.sin(t * .5) * 1.2, lean: g ? -8 : 10 + Math.sin(t * .5) * 9, head: g ? -14 : 12 + Math.sin(t * .5) * 28, nhx: 1, nhy: 24 + Math.sin(t * 2.4) * 3, fhx: 25, fhy: 12 + Math.sin(t * .4) * 4, nfx: -18, ffx: 18, ex: g ? 'shout' : 'grit' };
+        if (t % 110 === 42) { Audio2.voice('remi', 'growl'); FX.word(this.x + 60, FLOOR - 470, pick(['BRÖÖÖRGH!', 'GRUAAAH!', 'ÖÖÖAAARGH!']), { size: 64, life: 46, fill: ['#fff', '#ff5a5a', '#8a0a1a'] }); }
+      } }   // cal: gitar çalıyor (Remi)
     super.tick();
   }
 }
@@ -94,7 +98,7 @@ class Sahne {
     this.gir(D.kadro || {}); if (D.kur) D.kur(this); this.sonraki();
   }
   leave() { FX.clear(); Audio2.dim(1); }
-  gir(k) { for (const id in k) { this.o[id] = new Oyuncu(id, k[id]); if (k[id].cal) this.o[id].cal = 1; } }
+  gir(k) { for (const id in k) { this.o[id] = new Oyuncu(id, k[id]); if (k[id].cal) this.o[id].cal = k[id].cal; } }
   bit() { if (this.son) return; this.son = 1; this.bitti(); }
   sonraki() {
     for (; ;) {

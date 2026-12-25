@@ -4,12 +4,12 @@
 // wf/wb: yürüme, jx: zıplama ileri hızı, def: savunma çarpanı, bars: hız ve savunma göstergesi (güç ve enerji boy-kilodan hesaplanır)
 const STATS = {
   mete: { wf: 4.5, wb: 3.6, jx: 6.8, def: 1.06, bob: [.115, .8], bars: [7, 7], flip: 1 },
-  omar: { wf: 4.1, wb: 3.3, jx: 6.2, def: 1.25, bob: [.1, 1], bars: [6, 8] },
+  omar: { wf: 4.1, wb: 3.3, jx: 6.2, def: 1.19, bob: [.1, 1], bars: [6, 8] },
   anil: { wf: 4.8, wb: 3.8, jx: 6.9, def: 1.02, bob: [.17, 1], bars: [8, 6] },
   bora: { wf: 5, wb: 4.3, jx: 7.5, def: .9, bob: [.09, .7], bars: [10, 5] },
-  ilker: { wf: 3.1, wb: 2.4, jx: 5, def: 1.1, bob: [.085, .8], bars: [2, 10] },
+  ilker: { wf: 3.1, wb: 2.4, jx: 5, def: 1.04, bob: [.085, .8], bars: [2, 10] },
   ugur: { wf: 4.2, wb: 3.4, jx: 6.4, def: .88, bob: [.1, .4], bars: [6, 5] },
-  sezer: { wf: 4.7, wb: 3.9, jx: 6.9, def: 1.28, bob: [.095, .9], bars: [8, 8] },
+  sezer: { wf: 4.7, wb: 3.9, jx: 6.9, def: 1.23, bob: [.095, .9], bars: [8, 8] },
 };
 // boya göre kilo (kg / m²): düşükse ince ve atletik, yüksekse güçlü ama hantal
 const powOf = ch => Math.pow(ch.kg / 85, .6);                                    // vuruş gücü doğrudan kiloyla artar
@@ -185,7 +185,9 @@ class Fighter extends Actor {
   take(b, k, at, att, src) {
     const W = this.W, heavy = b.dmg >= 80 || b.kd;
     if (this.projInv > 0 && src !== 'melee' && !b.su) { FX.spark(at[0], at[1], 'block'); Audio2.sfx('block'); return 'null'; }
-    if (this.blocking(b)) {
+    const sup = b.su || b.sup || (src === 'melee' && att.s === 'special' && att.spN === 'su');   // süper bloklanamaz: kaçmak, zıplamak ya da önce vurmak gerekir
+    if (sup && this.blocking(b)) { if (!this.delT) W.note(att.side, 'BLOK İŞLEMEZ!'); this.delT = 90; }
+    else if (this.blocking(b)) {
       const chip = (src !== 'melee' || att.s === 'special') && b.dmg > 0 ? Math.round(b.dmg * (b.chipK || .12) * att.S.atk) : 0;
       this.hp = Math.max(this.hpMin, this.hp - chip); this.go('block'); this.bs = b.bs || 14; this.kb = k * (b.kb || 6) * 1.05; this.vx = 0;
       FX.spark(at[0], at[1], 'block', heavy ? 1.1 : .8); Audio2.sfx('block'); this.hs = att.hs = src === 'melee' ? (heavy ? 9 : 6) : 4; if (src !== 'melee') att.hs = 0;
@@ -243,7 +245,7 @@ class Fighter extends Actor {
   /* ---- ana güncelleme ---- */
   step() {
     const W = this.W, o = this.opp;
-    if (this.inv > 0) this.inv--; if (this.flash > 0) this.flash--; if (this.projInv > 0) this.projInv--;
+    if (this.inv > 0) this.inv--; if (this.flash > 0) this.flash--; if (this.projInv > 0) this.projInv--; if (this.delT > 0) this.delT--;
     if (this.comboT > 0 && --this.comboT === 0) this.comboN = 0;
     if (this.lagT > 0) this.lagT--; else if (this.lag > this.hp) this.lag = Math.max(this.hp, this.lag - 9);
     this.stun = Math.max(0, this.stun - .085);

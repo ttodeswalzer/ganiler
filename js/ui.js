@@ -1,10 +1,10 @@
 'use strict';
 /* GANİLER — arayüz parçaları: portre, logo, menü listesi, dövüş göstergeleri */
 
-const ACC = { mete: '#25b4ea', omar: '#ff8f1f', anil: '#b3264c', bora: '#8d55e0', ilker: '#3d6cf0', ugur: '#93a1b8', sezer: '#2fae52', bigo: '#c81e34', remi: '#c89a5a', deniz: '#e0465a', can: '#4a6aa8', kasket: '#d87a2a', neydi: '#5a8a9a' };
-const ACC2 = { mete: '#0c3f7a', omar: '#0d7d7a', anil: '#2a78b8', bora: '#2a1a4a', ilker: '#5a2a12', ugur: '#3a4458', sezer: '#0c4a2a', bigo: '#7a4a08', remi: '#16203c', deniz: '#1c5a48', can: '#141a30', kasket: '#26304a', neydi: '#4a1420' };
+const ACC = { mete: '#25b4ea', omar: '#ff8f1f', anil: '#b3264c', bora: '#8d55e0', ilker: '#3d6cf0', ugur: '#93a1b8', sezer: '#2fae52', bigo: '#c81e34', remi: '#c89a5a', deniz: '#e0465a', can: '#4a6aa8', zibo: '#d87a2a', kaan: '#5a8a9a' };
+const ACC2 = { mete: '#0c3f7a', omar: '#0d7d7a', anil: '#2a78b8', bora: '#2a1a4a', ilker: '#5a2a12', ugur: '#3a4458', sezer: '#0c4a2a', bigo: '#7a4a08', remi: '#16203c', deniz: '#1c5a48', can: '#141a30', zibo: '#26304a', kaan: '#4a1420' };
 const IDS = CHARS.map(c => c.id);
-const HOME = { mete: 'yenidogan', omar: 'kadikoy', anil: 'havacilar', bora: 'kule', ilker: 'modsan', ugur: 'havacilar', sezer: 'camsan', bigo: 'camsan', remi: 'grange', deniz: 'ankara', can: 'batum', kasket: 'uskudar', neydi: 'modsan' };
+const HOME = { mete: 'yenidogan', omar: 'kadikoy', anil: 'havacilar', bora: 'kule', ilker: 'modsan', ugur: 'havacilar', sezer: 'camsan', bigo: 'camsan', remi: 'grange', deniz: 'ankara', can: 'batum', zibo: 'uskudar', kaan: 'modsan' };
 const MAPS = ['kadikoy', 'grange', 'modsan', 'camsan', 'uskudar', 'yenidogan', 'havacilar', 'kule', 'ankara', 'batum'];
 const fmt = n => String(Math.min(9999999, n | 0)).padStart(6, '0');
 const inR = (m, r) => m.x >= r[0] && m.x <= r[0] + r[2] && m.y >= r[1] && m.y <= r[1] + r[3];
@@ -152,7 +152,7 @@ const HUD = {
     c.save(); c.translate(VW / 2, y + 13); const pk = (a.hp < 250 || b.hp < 250) && t % 30 < 15 ? 1.1 : 1; c.scale(pk, pk); txt(c, 'KO', 0, 0, 42, { it: 1, fill: ['#ffb0a0', '#ff2a1a', '#a80a14'], st: '#05051a', sw: 9, st2: '#fff', sw2: 14 }); c.restore();
     const s = Math.ceil(M.time / TSEC); txt(c, M.o.training || s > 999 ? '∞' : String(s).padStart(2, '0'), VW / 2, 105, 56, { fill: s <= 10 && !M.o.training && t % 20 < 10 ? ['#fff', '#ff5a3a'] : ['#fffbd0', '#ffc81e', '#f0800a'], st: '#05051a', sw: 9, st2: '#fff', sw2: 13 });
     // isimler, raundlar
-    const ad = f => f.yanlis ? f.yanlis.s + '?' : f.ch.name;   // Neydi adını unutunca yanlış yazar
+    const ad = f => f.yanlis ? f.yanlis.s + '?' : f.ch.name;   // Kaan adını unutunca yanlış yazar
     lab(c, ad(a), 116, 92, 27, '#fff', { al: 'left', it: 1, w: 900 }); lab(c, ad(b), VW - 116, 92, 27, '#fff', { al: 'right', it: 1, w: 900 });
     if (!M.o.training) { this.wins(c, 562, 96, a, M.o.rounds || 2, -1); this.wins(c, VW - 562, 96, b, M.o.rounds || 2, 1); }
     if (M.takim) for (const i of [0, 1]) this.yedek(c, M, i, t);

@@ -2,6 +2,30 @@
 
 En yeni kayıt üstte. Her iş için bir başlık aç: ne değişti, neden, hangi dosyada, nasıl denendi, ne eksik kaldı.
 
+## 2026-12-25: Yeni adlar, Can'ın olta ve kasası, bloklanamayan süper, death metal finali
+
+**İstek:** Kasket'in adı Zibo, Neydi'nin adı Kaan, final boss Belgin'in adı Zeynep, Sezer'in sevgilisi Zeynep'in adı Gülnaz olsun; Can'ın güçleri balıkçılık, süperi sanal kumar (kasa açılımı, hep kazansın) olsun; süper güç bloklanamasın; Omar'ın saçı taper fade olsun; hikâyenin son sahnesinde Remi Giresun'da death metal çalsın.
+
+**Dikkat, adlar yer değiştirdi:** `zeynep` kimliği artık final boss, sevgili `gulnaz`. Aşağıdaki eski kayıtlarda Zeynep sevgiliyi, Belgin boss'u, Kasket ve Neydi de Zibo ile Kaan'ı anlatır. Kimlikler de değişti (`zibo`, `kaan`); `hat: 'kasket'` ise seyircilerin şapkasıdır, ona dokunma. Ödemedeki gizemli harf "B." yerine "Z." oldu.
+
+**Var olan dosyalarda**
+
+- `chars_can.js`: OLTA rakibi kendine çeker (`kb` eksi değer), TORİK TOKADI, KASA AÇILIMI (`kasaAc` yalnızca görüntü, vuran `odul`). `kasa` adı Levan'ın mermisinde kullanılıyor, `PROJ` adları ortak olduğu için çakışır.
+- `fighter.js`, `match.js`: süper bloklanamaz (`sup`), "BLOK İŞLEMEZ!" yazısı; yapay zekâ süpere karşı blok yerine zıplar. Kural hikâyedeki rakiplerin süperleri için de geçerli.
+- `heads.js`: Omar'ın saçı. `audio.js`: `death` şarkısı, `para` sesi. `hikaye_sahne.js`: `cal: 2`.
+- Denge: süper bloklanamayınca Kaan zayıfladı, İlker, Omar ve Sezer güçlendi; `def` ile düzeltildi.
+
+**Denge (yapay zekâ kendisiyle, dövüşçü başı yaklaşık 450 maç, hata payı ±5 puan)**
+
+| | Mete | Omar | Anıl | Bora | İlker | Uğur | Sezer | Bigo | Remi | Deniz | Can | Zibo | Kaan |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Normal | 48 | 46 | 47 | 47 | 59 | 43 | 46 | 52 | 56 | 45 | 48 | 51 | 60 |
+| Gani | 47 | 52 | 50 | 52 | 48 | 52 | 50 | 46 | 50 | 59 | 45 | 49 | 47 |
+
+**Denendi:** 13 dövüşçünün ve 11 hikâye rakibinin süperi blok tuşu basılıyken; bütün ara sahneler; hikâye maçları (1, 9 ve 13 yine kazanılamıyor); ritim ekranı ve fatality; menüler.
+
+**Eksik:** Şarkı kulakla dinlenmedi, yalnızca notaların ölçüsü sayıldı. Gerçek telefonda ve oyun kolunda denenmedi. Zibo ve Kaan'ın boyu ve kilosu tahmin.
+
 ## 2026-12-25: Ritimli süper, fatality, Kasket ve Neydi, oynanan Remi
 
 **İstek:** Oyunun adından "Kadıköy sokak dövüşü" kalksın; süper atılınca GTA San Andreas'taki zıplayan araba gibi, hareket tuşlarıyla oynanan ayrı bir ekran açılsın; Bora'nın final maçında yön tuşlarıyla fatality olsun; Remi'nin sahnesi oynansın; İlker boss maçında daha enerjik olsun; Uğur Havacılar'da, Mete Pendik'te Macrocenter'ın yakınında otursun; rapçi bir karakter bir sahneye girip "beni yaktın söndürdün" desin; isimleri unutan motorcu bir karakter alakasız bir sahneye girsin, ikisi de diğer modlarda oynansın.

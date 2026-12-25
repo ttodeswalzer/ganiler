@@ -64,7 +64,7 @@ class Match {
     if (k.t % 80 === 0 && !this.headless) { FX.word(f.x + rnd(-30, 30), f.y - f.H - 26, pick(['OF...', 'BİTMEDİ Mİ?', 'BAŞIM...', 'ALLAH’IM...', 'KANSER OLDUM']), { size: 32, life: 46, fill: ['#eaffc0', '#8ad03a'] }); f.flash = 3; }
     if (f.hp <= 0) { if (f.s === 'held') f.hp = 1; else f.ko(-f.dir, {}); }
   }
-  fire(f, type, o) { const p = new Proj(this, f, type, o); this.proj.push(p); return p; }
+  fire(f, type, o) { const p = new Proj(this, f, type, o); if (f.s === 'special' && f.spN === 'su') p.sup = 1; this.proj.push(p); return p; }   // sup: süperden çıktı, bloklanamaz
   shake(v, t = 16) { if (Settings.shake) { this.sh = Math.max(this.sh * (this.shT > 0 ? 1 : 0), v); this.shT = Math.max(this.shT, t); this.shM = Math.max(t, 1); } }
   note(side, s) { this.notes.push({ side, s, t: 0 }); if (this.notes.length > 4) this.notes.shift(); }
   superFlash(f, name) { this.sf = { f, name, t: 0, dur: this.headless ? 2 : 56 }; Audio2.sfx('super'); FX.ring(f.x, f.y - f.H * .6, { r0: 200, r1: 20, col: '#ffe27a', life: 24, w: 16 }); }
@@ -214,7 +214,8 @@ class AI {
     const key = p ? 'p' + p.id : mel && d < 300 ? 'a' + (W.t - o.st) : '';
     if (key && key !== this.key) {
       this.key = key; const r = R(), pb = lerp(.12, .9, L);
-      if (p && r < pb) {
+      if (p ? p.sup : o.s === 'special' && o.spN === 'su') { if (r < pb * .7 && free) { this.q = []; this.push(d < 260 ? 'U+F' : 'U', 3); } this.gd = null; }   // süper bloklanamaz: üstünden atlamayı dener
+      else if (p && r < pb) {
         if (!p.su && R() < .42 && d > 170 && free && p.h < 160) { this.q = []; this.push(d > 330 ? 'U+F' : 'U', 3).push(R() < .7 && d < 460 ? 'hk' : '', 2); this.gd = null; }
         else this.gd = { t: 34 + (p.su ? 60 : 0), low: p.lvl === 'l' || R() < .3 };
       } else if (!p && r < pb && free) { const lv = o.mv && o.mv.lvl; this.gd = { t: 15 + (o.s === 'special' ? 40 : 0), low: lv === 'l' ? R() < lerp(.3, .96, L) : lv === 'h' ? R() > lerp(.4, .94, L) : R() < .5 }; }

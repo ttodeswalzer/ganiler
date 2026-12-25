@@ -1,11 +1,11 @@
 'use strict';
-/* GANİLER — 12. ve 13. dövüşçü: KASKET (rapçi) ve NEYDİ (motorcu, herkesin adını unutur). Bütün parçaları bu dosyada.
+/* GANİLER — 12. ve 13. dövüşçü: ZİBO (rapçi) ve KAAN (motorcu, herkesin adını unutur). Bütün parçaları bu dosyada.
    İsimleri geçici: oyunun sahibi fotoğraf ve tarif verdi, isim vermedi. Değiştirmek için name, full ve hikaye.js'teki replikler yeter.
-   HİKÂYE KURALI: ikisi de oynanmaz, birer kez olayla ilgisiz bir sahneye girip çıkar. Kasket'in tek repliği var: "Beni yaktın, söndürdün." */
+   HİKÂYE KURALI: ikisi de oynanmaz, birer kez olayla ilgisiz bir sahneye girip çıkar. Zibo'nun tek repliği var: "Beni yaktın, söndürdün." */
 {
   const { onKol } = KUMAS;
   CHARS.push({
-    id: 'kasket', name: 'KASKET', full: 'KASKET', nick: 'TEK KAYIT', cm: 183, kg: 95, build: 'GENİŞ OMUZLU', about: 'Rapçi. Az konuşur, hepsi kafiyeli.',
+    id: 'zibo', name: 'ZİBO', full: 'ZİBO', nick: 'TEK KAYIT', cm: 183, kg: 95, build: 'GENİŞ OMUZLU', about: 'Rapçi. Az konuşur, hepsi kafiyeli.',
     body: BODY({ sh: 14.4, chest: 13.2, waist: 11, hip: 10.2, belly: 1, delt: 6.2, rArm: 5.2, rElb: 4, rFore: 4.6, rWri: 3.1, rThi: 8, rKnee: 5.3, rCalf: 5.5, neck: 5, fist: 1.12, head: 1.05, def: .1 }),
     outfit: { sleeve: 1, slvW: 1.24, legW: 1.24, cuff: 1.7, shoe: 'sneaker', hem: -.24 },
     pals: [
@@ -26,10 +26,10 @@
     collar(c, A, T) { const u = chestU(A.p) * .9, t = tone(A.pal.shirt); for (const s of [-1, 1]) { tPoly(c, T, [[u, .86], [u + s * .5, 1.12], [u + s * .62, .9], [u + s * .32, .7]]); c.fillStyle = t.h; c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.3; c.stroke(); } },
     legArt(c, part, L, t) { c.strokeStyle = t.h; c.globalAlpha = .4; c.lineWidth = .7; line(c, 0, 1.6, L, 1.2); c.globalAlpha = 1; },
     quotes: ['Bu bir maç değildi, nakarattı.', 'Yaktım. Söndürmesi sende.', 'Tek kayıtta bitti. Montaj yok.'],
-    ending: ['Kasket kupayı aldı, stüdyoya götürdü.', 'Kupanın içine mikrofon koydu. Yankı güzel çıktı.', 'Parçanın adı “Kupa”. İki dakika on saniye.'],
+    ending: ['Zibo kupayı aldı, stüdyoya götürdü.', 'Kupanın içine mikrofon koydu. Yankı güzel çıktı.', 'Parçanın adı “Kupa”. İki dakika on saniye.'],
   });
   CHARS.push({
-    id: 'neydi', name: 'NEYDİ', full: 'NEYDİ', nick: 'DİLİMİN UCUNDA', cm: 180, kg: 86, build: 'KASLI, DÖVMELİ', about: 'Motorunu hiç unutmaz. Senin adını çoktan unuttu.',
+    id: 'kaan', name: 'KAAN', full: 'KAAN', nick: 'DİLİMİN UCUNDA', cm: 180, kg: 86, build: 'KASLI, DÖVMELİ', about: 'Motorunu hiç unutmaz. Senin adını çoktan unuttu.',
     body: BODY({ sh: 13.8, chest: 12.8, waist: 9.4, hip: 9.2, delt: 6.2, rArm: 5.1, rElb: 3.8, rFore: 4.5, rWri: 2.9, rThi: 7.8, rKnee: 5.1, rCalf: 5.4, neck: 4.9, fist: 1.1, head: 1.02, def: .8 }),
     outfit: { legW: 1.1, cuff: 1.36, shoe: 'boot', hem: -.1, belt: 1 },
     pals: [
@@ -57,12 +57,12 @@
       c.globalAlpha = 1;
     },
     quotes: ['İyi dövüştün... neydi senin adın?', 'Seni bir yerden tanıyorum. Az önce mi dövdüm?', 'Kazandım mı? Kimi?'],
-    ending: ['Neydi kupayı kazandı, motorun arkasına bağladı.', 'Üç gün sonra kupayı fark etti: “Bu kimin lan?”', 'Sahibini arıyor. Bulan motorun yanına bıraksın.'],
+    ending: ['Kaan kupayı kazandı, motorun arkasına bağladı.', 'Üç gün sonra kupayı fark etti: “Bu kimin lan?”', 'Sahibini arıyor. Bulan motorun yanına bıraksın.'],
   });
   for (const o of CHARS.slice(-2)) CH[o.id] = o;
 
   const sakal = (c, h, s, yogun) => { c.fillStyle = h.b; c.strokeStyle = h.l; c.lineWidth = 1.5; c.fill(s); c.stroke(s); c.save(); c.clip(s); const R = seeded(4); c.lineWidth = 1.3; for (let i = 0; i < yogun; i++) { const x = -24 + R() * 64, y = 6 + R() * 50; c.strokeStyle = i % 2 ? h.h : h.s; c.globalAlpha = .6; line(c, x, y, x + 2, y + 6); } c.restore(); };
-  HEADS.kasket = {
+  HEADS.zibo = {
     draw(c, A) {
       const t = tone(A.pal.skin), h = tone(A.pal.hair), k = tone(A.pal.cap), face = this.f || (this.f = facePath({ jx: -21, jy: 25, cw: 12, cy: 50, mx: 34, kx: 37, bx: 35 }));
       c.fillStyle = h.s; c.beginPath(); c.moveTo(-40, -26); c.lineTo(-10, -26); c.lineTo(-14, 6); c.lineTo(-34, 14); c.quadraticCurveTo(-44, -4, -40, -26); c.fill();          // kısacık enseler
@@ -76,11 +76,11 @@
       const kub = this.k || (this.k = new Path2D('M42,-20 C44,-52 26,-72 -2,-72 C-32,-72 -48,-48 -44,-14 C-30,-19 -18,-22 -6,-23 C10,-26 28,-25 42,-20 Z')), sip = this.s || (this.s = new Path2D('M2,-26 C24,-34 54,-33 70,-20 C76,-14 74,-8 70,-9 C54,-17 30,-19 6,-15 C0,-17 -2,-22 2,-26 Z'));
       for (const p of [kub, sip]) { c.strokeStyle = OUT; c.lineWidth = HW * 2; c.stroke(p); } c.fillStyle = k.b; c.fill(kub);
       c.save(); c.clip(kub); c.fillStyle = k.s; c.globalAlpha = .6; c.beginPath(); c.moveTo(-50, -10); c.quadraticCurveTo(-34, -44, -20, -74); c.lineTo(-60, -80); c.fill(); c.globalAlpha = 1; c.strokeStyle = k.s; c.lineWidth = 1.8; c.beginPath(); c.moveTo(2, -73); c.quadraticCurveTo(-14, -52, -13, -20); c.stroke(); c.beginPath(); c.moveTo(4, -73); c.quadraticCurveTo(34, -58, 34, -20); c.stroke(); dot(c, k.s, 3, -71, 3.4); c.restore();
-      txt(c, 'K', 13, -46, 26, { it: 1, fill: k.h, st: k.s, sw: 5, raw: 1 });                                                                                                   // kendi baş harfi
+      txt(c, 'Z', 13, -46, 26, { it: 1, fill: k.h, st: k.s, sw: 5, raw: 1 });                                                                                                   // kendi baş harfi
       c.fillStyle = k.h; c.fill(sip); c.save(); c.clip(sip); c.fillStyle = k.s; c.fillRect(-10, -18, 90, 14); c.strokeStyle = k.b; c.lineWidth = 1.2; c.beginPath(); c.moveTo(4, -23); c.quadraticCurveTo(40, -31, 68, -16); c.stroke(); c.restore();
     },
   };
-  HEADS.neydi = {
+  HEADS.kaan = {
     draw(c, A) {
       const t = tone(A.pal.skin), h = tone(A.pal.hair), face = this.f || (this.f = facePath({ jx: -19, jy: 24, cw: 11, cy: 50, mx: 33, kx: 36, bx: 34 }));
       drawFaceBase(c, face, t, [-21, 3, 1.02]); c.save(); c.clip(face); c.fillStyle = 'rgba(50,46,60,.18)'; c.beginPath(); c.moveTo(-30, 14); c.quadraticCurveTo(0, 28, 10, 21); c.lineTo(42, 20); c.lineTo(42, 60); c.lineTo(-30, 60); c.fill(); c.restore();
@@ -93,11 +93,11 @@
     },
   };
 
-  Object.assign(STATS, { kasket: { wf: 4.2, wb: 3.5, jx: 6.2, def: 1.09, bob: [.13, 1.1], bars: [6, 7] }, neydi: { wf: 4.5, wb: 3.7, jx: 6.6, def: .96, bob: [.1, .8], bars: [7, 6] } });
-  Object.assign(AIP, { kasket: { near: ['sp2', 60, 190], sup: [120, 700] }, neydi: { rush2: ['sp2', 110, 300], near: ['sp2', 100, 250], sup: [90, 620] } });
+  Object.assign(STATS, { zibo: { wf: 4.2, wb: 3.5, jx: 6.2, def: 1.11, bob: [.13, 1.1], bars: [6, 7] }, kaan: { wf: 4.5, wb: 3.7, jx: 6.6, def: 1.05, bob: [.1, .8], bars: [7, 6] } });
+  Object.assign(AIP, { zibo: { near: ['sp2', 60, 190], sup: [120, 700] }, kaan: { rush2: ['sp2', 110, 300], near: ['sp2', 100, 250], sup: [90, 620] } });
 
   const mikrofon = (c, A) => { const h = A.J.fh; c.save(); c.translate(h[0] + 1, h[1]); c.rotate(-.5); bx(c, -2, -4, 4, 14, '#23242c', OUT, 1.5, 1.4); dot(c, OUT, 0, -7, 5); dot(c, '#b8bcc8', 0, -7, 3.9); c.strokeStyle = '#6a6e7c'; c.lineWidth = .6; line(c, -3, -7, 3, -7); line(c, 0, -10, 0, -4); c.restore(); };
-  /* Motor: uzun çatallı, V motorlu. Birim: karakter birimi, yer y = 0. Neydi'nin altında (A.under) çizilir. yol: teker dönüşü */
+  /* Motor: uzun çatallı, V motorlu. Birim: karakter birimi, yer y = 0. Kaan'ın altında (A.under) çizilir. yol: teker dönüşü */
   const motor = (c, yol, far) => {
     c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
     const boru = (w, q, ...p) => { for (const [e, k] of [[w + 2.4, OUT], [w, q]]) { c.strokeStyle = k; c.lineWidth = e; c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); } };
@@ -113,7 +113,7 @@
   const suruyor = { py: 32, lean: -4, bend: 6, head: -2, nhx: 23, nhy: -3, fhx: 27, fhy: -4, nfx: 15, nfy: 9, nfa: 10, ffx: 18, ffy: 9, ffa: 10, nt: 'grab', ft: 'grab', ex: 'shout' };
 
   Object.assign(PROJ, {
-    dize: {                                           // Kasket'in lafı: iri harflerle uçar
+    dize: {                                           // Zibo'nun lafı: iri harflerle uçar
       def: { dmg: 92, vx: 9.4, w: 120, h: 56, kb: 8, st: 22 }, init(p) { p.s = pick(['YAK!', 'KÜL!', 'NAKARAT!', 'FLOW!']); }, tick(p) { p.x += p.vx * p.dir; p.y = p.y0 + Math.sin(p.t * .5) * 4; }, end(p) { FX.ring(p.x, p.y, { col: '#ffb01e', r1: 90, w: 10 }); },
       draw(c, p) { c.translate(p.x, p.y); const k = 1 + Math.sin(p.t * .5) * .08; c.scale(k, k); txt(c, p.s, 0, 0, 52, { it: 1, fill: ['#fff', '#ffe23a', '#ff6a0a'], st: OUT, sw: 11, st2: '#fff', sw2: 17, max: 150 }); },
     },
@@ -125,7 +125,7 @@
       def: { dmg: 46, vx: 11, w: 210, h: 210, hits: 3, gap: 7, kb: 7, st: 26, life: 220, su: 1, mg: 0 }, init(p) { p.y = p.y0 = FLOOR - 105; }, tick(p) { p.x += p.vx * (p.cool > 0 ? .35 : 1) * p.dir; if (p.hits === 1) { p.kd = 1; p.kb = 9; } if (p.t % 2) FX.add({ k: 'drop', x: p.x + rnd(-60, 60), y: FLOOR - rnd(60, 220), vx: rnd(-3, 3), vy: rnd(-5, 0), g: .4, r: rnd(4, 9), col: pick(['#bfe8ff', '#5ab8f0', '#fff']), life: 30 }); },
       draw(c, p) { c.translate(p.x, FLOOR + 6); c.scale(p.dir, 1); const w = Math.sin(p.t * .4) * 12, d = new Path2D(`M-130,0 C-90,-50 -60,-150 0,${-200 + w} C50,${-226 + w} 104,-190 108,-140 C80,-160 58,-146 60,-110 C62,-60 90,-20 120,0 Z`); c.strokeStyle = OUT; c.lineWidth = 9; c.stroke(d); c.fillStyle = vgrad(c, -210, 0, '#d8f4ff', '#5ab8f0', '#1a6ac0'); c.fill(d); c.save(); c.clip(d); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 7; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-120 + i * 26, 0); c.quadraticCurveTo(-30 + i * 24, -90, 20 + i * 26, -200 + w); c.stroke(); } c.restore(); },
     },
-    /* Neydi'nin lafı: değen kişinin adı 6 saniye yanlış yazılır (HUD, f.yanlis) ve süper çubuğu biraz boşalır */
+    /* Kaan'ın lafı: değen kişinin adı 6 saniye yanlış yazılır (HUD, f.yanlis) ve süper çubuğu biraz boşalır */
     soru: {
       def: { dmg: 84, vx: 7.6, w: 76, h: 86, kb: 6, st: 25 }, tick(p) { p.x += p.vx * p.dir; p.y = p.y0 + Math.sin(p.t * .15) * 12; },
       hit(p, v, blok) { if (blok) return; v.meter = Math.max(0, v.meter - 12); v.yanlis = { t: 360, s: pick(YANLIS) }; if (!p.W.headless) p.W.note(p.o.side, `${v.yanlis.s} MIYDI?`); },
@@ -135,7 +135,7 @@
   const YANLIS = ['KEMAL', 'ŞEY', 'SELÇUK', 'NURİ', 'HANİ BU', 'TUNCAY', 'ERCAN', 'BİRİ'];
   window.motorCiz = motor; window.motorPoz = suruyor;
 
-  MOVES.kasket = {
+  MOVES.zibo = {
     sp1: { name: 'DİZE', desc: 'Tek kelime söyler. Yolda harflere dönüşür.', dur: 48, proj: 1, step(f, t, W) { f.over = mikrofon;
       if (t < 14) f.use({ ...P.stand, py: 46, lean: -4, nhx: 6, nhy: 12, fhx: 13, fhy: -13, ft: 'grab', ex: 'grit' }, .4); if (t === 14) { W.fire(f, 'dize', { x: f.x + f.dir * 88, y: f.y - f.H * .74 }); f.voice('ha'); Audio2.sfx('dumL'); }
       if (t >= 14 && t < 34) f.use({ py: 44, lean: 12, head: 4, nhx: 30, nhy: -4, fhx: 14, fhy: -12, nt: 'open', ft: 'grab', ex: 'shout', nfx: -18, ffx: 17 }, .5); if (t === 44) f.over = null; } },
@@ -149,7 +149,7 @@
       if (t === 60) { W.fire(f, 'sondur', { x: f.x + f.dir * 60 }); f.voice('growl'); Audio2.sfx('wave'); FX.word(f.x + f.dir * 60, f.y - f.H - 34, 'SÖNDÜRDÜN!', { size: 60, fill: ['#fff', '#5ab8f0'] }); }
       if (t === 100) f.over = null; } },
   };
-  MOVES.neydi = {
+  MOVES.kaan = {
     sp1: { name: 'SEN KİMDİN?', desc: 'Rakibini unutur. Unuttuğu sürece vuruş işlemez, sonra sorar.', dur: 54, proj: 1, step(f, t, W) {
       if (t < 22) { f.use({ ...P.stand, py: 47, lean: -3, head: 10, nhx: 6, nhy: 20, fhx: 11, fhy: -21, ft: 'open', ex: t % 14 < 7 ? 'flat' : 'saskin' }, .35); if (t >= 5) f.inv = 2; if (t === 6) { Audio2.sfx('pop'); if (!W.headless) FX.laf(f.x + f.dir * 70, f.y - f.H * 1.08, pick(['sen kimdin?', 'adın neydi?', 'tanışıyor muyuz?']), f.dir, 28); } }
       if (t === 22) { W.fire(f, 'soru', { x: f.x + f.dir * 80, y: f.y - f.H * .7 }); f.voice('ha'); Audio2.sfx('whoosh'); } if (t >= 22 && t < 40) f.use('palmsH', .5); } },
@@ -164,7 +164,7 @@
       if (t === 88) { f.vx = 0; f.under = null; FX.dust(f.x, FLOOR + 4, 14); } } },
   };
   Object.assign(WIN, {
-    kasket(f, t) { f.over = mikrofon; f.use({ ...P.stand, py: 47, lean: -3, head: t % 40 < 20 ? 8 : -2, nhx: t % 40 < 20 ? 26 : 12, nhy: -14, fhx: 13, fhy: -13, nt: 'point', ft: 'grab', ex: t % 60 < 34 ? 'konus' : 'flat' }, .25); if (t % 60 === 6 && t < 200) f.voice('laf'); },
-    neydi(f, t) { f.use({ ...P.stand, py: 48, head: t % 90 < 45 ? 12 : -8, nhx: 6, nhy: 22, fhx: 11, fhy: -21, ft: 'open', ex: t % 90 < 60 ? 'saskin' : 'smirk' }, .2); if (t === 30) f.voice('ha'); },
+    zibo(f, t) { f.over = mikrofon; f.use({ ...P.stand, py: 47, lean: -3, head: t % 40 < 20 ? 8 : -2, nhx: t % 40 < 20 ? 26 : 12, nhy: -14, fhx: 13, fhy: -13, nt: 'point', ft: 'grab', ex: t % 60 < 34 ? 'konus' : 'flat' }, .25); if (t % 60 === 6 && t < 200) f.voice('laf'); },
+    kaan(f, t) { f.use({ ...P.stand, py: 48, head: t % 90 < 45 ? 12 : -8, nhx: 6, nhy: 22, fhx: 11, fhy: -21, ft: 'open', ex: t % 90 < 60 ? 'saskin' : 'smirk' }, .2); if (t === 30) f.voice('ha'); },
   });
 }

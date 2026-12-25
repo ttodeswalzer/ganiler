@@ -249,14 +249,16 @@ function goatee(c, col, m, t, full = 1) {
 
 /* ================= OMAR ================= */
 {
-  // hacimli, dalgalı siyah saç; perçem alna düşer, kulağın üstünü örter
+  // taper fade: tepe kısa ve dokulu, yanlar şakaktan enseye doğru tene karışır
   const face = facePath({ jx: -20, jy: 24, cw: 11, cy: 50, mx: 34, kx: 37.5, bx: 36, sx: -39 });
-  const hair = new Path2D('M39,-16 C35,-18 31,-22 29,-28 L24,-20 C20,-26 19,-30 19,-33 C14,-24 6,-19 -3,-18 L2,-25 C-5,-22 -11,-16 -13,-7 L-18,-12 L-20,-3 L-27,-7 L-30,3 L-38,2 C-46,-2 -50,-10 -49,-18 L-57,-20 C-54,-26 -56,-32 -54,-38 L-60,-44 C-52,-46 -52,-54 -46,-60 L-48,-69 C-38,-66 -32,-74 -24,-76 L-22,-84 C-14,-78 -4,-84 6,-82 L12,-88 C16,-80 28,-82 34,-74 L43,-75 C42,-67 50,-60 50,-52 L57,-47 C50,-42 52,-34 48,-28 L50,-20 C46,-20 42,-17 39,-16 Z');
-  const st = [['M29,-30 C36,-44 30,-58 14,-66', 0, 3.2], ['M19,-34 C24,-50 10,-62 -8,-66', 1, 3.2], ['M4,-24 C16,-38 4,-54 -16,-56', 0, 3.2], ['M-12,-12 C0,-28 -10,-46 -32,-48', 1, 3.2], ['M-20,-6 C-14,-20 -26,-34 -44,-32', 0, 2.8], ['M-31,0 C-28,-12 -36,-20 -48,-20', 1, 2.6], ['M46,-32 C48,-50 34,-66 20,-72', 1, 2.8], ['M-4,-74 C-20,-74 -34,-66 -42,-54', 0, 2.6], ['M40,-22 C44,-34 40,-44 34,-50', 0, 2.6]];
+  const hair = new Path2D('M37,-30 C35,-35 31,-37 25,-36 C14,-38 2,-36 -8,-33 C-18,-30 -30,-29 -41,-31 C-45,-38 -44,-46 -39,-51 C-34,-57 -26,-60 -17,-62 C-6,-65 6,-66 16,-65 L24,-69 L27,-64 L35,-66 L36,-60 L43,-58 C45,-50 44,-42 42,-37 L41,-31 Z');
+  const st = [['M34,-36 C37,-44 35,-52 28,-59', 0, 2.6], ['M24,-37 C28,-46 22,-55 12,-60', 1, 2.6], ['M12,-37 C16,-46 8,-54 -4,-58', 0, 2.6], ['M0,-35 C2,-44 -8,-51 -20,-54', 1, 2.6], ['M-13,-32 C-12,-40 -22,-46 -32,-48', 0, 2.4], ['M-26,-30 C-26,-36 -34,-40 -40,-40', 1, 2.2]];
+  const yan = new Path2D('M-60,-60 L8,-60 L6,-32 L-7,-29 L-9,-14 L-12,4 L-21,9 L-60,16 Z');   // şakak, favori ve ense
   HEADS.omar = {
     draw(c, A) {
       const t = tone(A.pal.skin), h = tone(A.pal.hair);
       drawFaceBase(c, face, t, [-21, 5, 1.02]);
+      c.save(); c.clip(face); c.clip(yan); c.fillStyle = h.b; c.globalAlpha = .2; for (let i = 0; i < 11; i++) c.fillRect(-60, -70, 80, 82 - i * 4.4); c.restore();   // geçiş: yukarı çıktıkça koyulaşan şeritler
       c.save(); c.clip(face); c.fillStyle = A.pal.hair; c.globalAlpha = .16; c.beginPath(); c.moveTo(-24, 14); c.quadraticCurveTo(-4, 34, 8, 34); c.lineTo(42, 34); c.lineTo(42, 62); c.lineTo(-28, 62); c.fill(); c.restore();   // çene boyunca kirli sakal
       drawFace(c, A, {
         iris: '#4a2c18', brow: A.pal.hair, bth: 7.2, nose: 1.12, lid: .74, bearded: 1, map: { fight: 'smirk' }, eN: [6, -5, 17, 11.4], eF: [27.6, -5, 11.4, 10.6],

@@ -101,7 +101,7 @@ const Audio2 = (() => {
     dumL(t) { os(t, 'sine', 98, 40, .001, .22, 1.1); nz(t, 'lowpass', 1400, 300, .7, .001, .09, .8); },   // zazalı İlker Abi'nin hafif ve sert vuruşu: derin bas, arkasından üfleme
     dumH(t) { const d = drive('soft', 700, .5); os(t, 'sine', 84, 26, .001, .6, 1.4); os(t, 'sawtooth', 55, 34, .001, .5, .6, d); nz(t, 'lowpass', 2600, 160, .7, .001, .2, 1); nz(t + .06, 'bandpass', 900, 260, .8, .05, .5, .5); },
     motor(t) { const d = drive('soft', 900, .4); os(t, 'sawtooth', 58, 128, .25, .8, .6, d); os(t, 'square', 29, 64, .25, .8, .4, d); nz(t, 'bandpass', 500, 1500, .8, .3, .7, .4); },
-    silah(t) { nz(t, 'highpass', 1800, 900, .6, .001, .05, 1.3); nz(t, 'lowpass', 3800, 160, .7, .001, .26, 1.3); os(t, 'sine', 180, 46, .001, .12, 1); nz(t + .05, 'bandpass', 900, 400, .7, .02, .4, .3, verb); },
+    para(t) { for (let i = 0; i < 9; i++) metal(t + i * .06, 1500 + (i * 397) % 900, [1, 1.51, 2.7], .22, .2); [523, 659, 784, 1047].forEach((f, i) => os(t + i * .07, 'square', f, f, .004, .26, .3)); },   // Can'ın kasası: kazanma zili ve para
     gok(t) { nz(t, 'lowpass', 900, 60, .6, .01, 1.9, 1.1); os(t, 'sine', 62, 30, .02, 1.1, .7); },   // gök gürültüsü
     chug(t) { const d = drive('fuzz', 2600, .34); [0, .1, .2, .4].forEach(s => { os(t + s, 'sawtooth', 82.4, 82, .002, .08, .5, d); os(t + s, 'sawtooth', 123.5, 123, .002, .08, .4, d); }); },
     solo(t) { const d = drive('hard', 3800, .24); d.gain.value = 1; const e = ac.createGain(); e.gain.value = .3; e.connect(verb); 'e4 g4 a4 b4 d5 e5 g5 e5 d5 e5 g5 a5 b5 a5 g5 e5 d5 e5 b4 d5 e5 g5 b5 d6 e6'.split(' ').forEach((n, i) => { const h = hz(midi(n)); os(t + i * .068, 'sawtooth', h * .97, h, .003, .09, .55, d); os(t + i * .068, 'square', h * .97, h * 1.004, .003, .08, .2, d); }); },
@@ -161,7 +161,7 @@ const Audio2 = (() => {
   const VC = {
     mete: { f: 128, s: .97, r: .12 }, omar: { f: 112, s: .92, r: 0 }, anil: { f: 158, s: 1.04, r: .16 }, bora: { f: 106, s: .95, r: .12 },
     ilker: { f: 84, s: .85, r: .5 }, ugur: { f: 122, s: 1, r: 0 }, sezer: { f: 146, s: 1.05, r: 0 },
-    berko: { f: 138, s: 1, r: .2 }, tayfo: { f: 176, s: 1.1, r: .08 }, baron: { f: 88, s: .87, r: .35 }, zeynep: { f: 225, s: 1.18, r: 0 }, can: { f: 116, s: .95, r: .16 }, nihat: { f: 144, s: 1.06, r: .05 }, levan: { f: 100, s: .9, r: .25 }, kasket: { f: 104, s: .93, r: .3 }, neydi: { f: 124, s: .98, r: .14 }, vehbi: { f: 92, s: .84, r: .55 }, deniz: { f: 214, s: 1.16, r: .02 }, belgin: { f: 176, s: 1.02, r: .3 }, hidir: { f: 112, s: .93, r: .4 }, bigo: { f: 98, s: .9, r: .4 }, remi: { f: 134, s: 1.02, r: .1 }, sarp: { f: 118, s: .96, r: .2 }, sevko: { f: 108, s: .92, r: .45 }, cemo: { f: 150, s: 1.05, r: 0 },
+    berko: { f: 138, s: 1, r: .2 }, tayfo: { f: 176, s: 1.1, r: .08 }, baron: { f: 88, s: .87, r: .35 }, gulnaz: { f: 225, s: 1.18, r: 0 }, can: { f: 116, s: .95, r: .16 }, nihat: { f: 144, s: 1.06, r: .05 }, levan: { f: 100, s: .9, r: .25 }, zibo: { f: 104, s: .93, r: .3 }, kaan: { f: 124, s: .98, r: .14 }, vehbi: { f: 92, s: .84, r: .55 }, deniz: { f: 214, s: 1.16, r: .02 }, zeynep: { f: 176, s: 1.02, r: .3 }, hidir: { f: 112, s: .93, r: .4 }, bigo: { f: 98, s: .9, r: .4 }, remi: { f: 134, s: 1.02, r: .1 }, sarp: { f: 118, s: .96, r: .2 }, sevko: { f: 108, s: .92, r: .45 }, cemo: { f: 150, s: 1.05, r: 0 },
   };
   function voice(id, ty) {
     if (!live() || api.mute) return;
@@ -356,6 +356,14 @@ const Audio2 = (() => {
       bpm: 152, spb: 4, order: 'AAB', loop: 1, parts: {
         A: { len: 64, tr: [T('gtr', '!e2 !e2 !e2 e2:3 !e2 !e2 g2:2 f#2:2 !e2 !e2 bb2:2 | !e2 !e2 !e2 e2:3 !e2 !e2 a2:2 g2:2 f#2:2 f2:2 | !e2 !e2 !e2 e2:3 !e2 !e2 g2:2 f#2:2 !e2 !e2 bb2:2 | c3:4 b2:4 bb2:4 f2:4', .95), T('bass', 'e1 e1 e1 e1:3 e1 e1 g1:2 f#1:2 e1 e1 bb1:2 | e1 e1 e1 e1:3 e1 e1 a1:2 g1:2 f#1:2 f1:2 | e1 e1 e1 e1:3 e1 e1 g1:2 f#1:2 e1 e1 bb1:2 | c1:4 b0:4 bb0:4 f1:4'), D({ k: 'XXX.X.XXX.X.XXX.', s: '....X.......X...', o: 'x...x...x...x...', c: 'X...............|................|................|................' })] },
         B: { len: 64, tr: [T('gtr', 'e2:8 g2:8 | a2:8 bb2:8 | e2:8 c3:8 | b2:16', .9), T('bass', 'e1:8 g1:8 | a1:8 bb1:8 | e1:8 c1:8 | b0:16'), T('lead', 'e5:2 g5:2 b5:2 g5:2 e5:2 d5:2 b4:2 d5:2 | c5:2 e5:2 a5:2 e5:2 bb4:2 d5:2 f5:2 d5:2 | e5:4 b4:4 c5:4 g4:4 | f#5:8 d#5:8', .85), D({ k: 'X.X.X.X.X.X.X.X.', s: '........X.......', o: 'x...x...x...x...', c: 'X...............|................|X...............|................' })] },
+      },
+    }),
+    /* Remi'nin son sahnesi: death metal. Kaçış ritmi (blast beat), tremolo rif, sonra yarım tempoda ağır bölüm. Böğürtü ara sahneden gelir (Oyuncu.cal === 2) */
+    death: () => ({
+      bpm: 196, spb: 4, order: 'AABC', loop: 1, parts: {
+        A: { len: 64, tr: [T('gtr', 'e2 e2 e2 e2 f2 f2 e2 e2 e2 e2 bb2 bb2 a2 a2 f2 f2 | e2 e2 e2 e2 f2 f2 e2 e2 g2 g2 f#2 f#2 f2 f2 d#2 d#2 | e2 e2 e2 e2 f2 f2 e2 e2 e2 e2 bb2 bb2 a2 a2 f2 f2 | c3 c3 b2 b2 bb2 bb2 a2 a2 g#2 g#2 g2 g2 f#2 f#2 f2 f2', 1), T('bass', 'e1:4 f1:2 e1:4 bb1:2 a1:2 f1:2 | e1:4 f1:2 e1:2 g1:2 f#1:2 f1:2 d#1:2 | e1:4 f1:2 e1:4 bb1:2 a1:2 f1:2 | c1:2 b0:2 bb0:2 a0:2 g#0:2 g0:2 f#0:2 f0:2', 1.1), D({ k: 'X.X.X.X.X.X.X.X.', s: '.X.X.X.X.X.X.X.X', o: 'x...x...x...x...', c: 'X...............|................|X...............|........X.......' })] },
+        B: { len: 64, tr: [T('gtr', 'e2 e2 e2 e2 e2 e2 e2 e2 f2 f2 f2 f2 f2 f2 f2 f2 | bb2 bb2 bb2 bb2 bb2 bb2 bb2 bb2 a2 a2 a2 a2 a2 a2 a2 a2 | e2 e2 e2 e2 e2 e2 e2 e2 g2 g2 g2 g2 g2 g2 g2 g2 | f#2 f#2 f#2 f#2 f2 f2 f2 f2 d#2 d#2 d#2 d#2 d2 d2 d2 d2', .9), T('bass', 'e1:8 f1:8 | bb1:8 a1:8 | e1:8 g1:8 | f#1:4 f1:4 d#1:4 d1:4', 1.1), T('lead', 'e5:4 f5:4 bb5:4 a5:4 | g#5:6 f5:2 e5:8 | b4 c5 e5 f5 g5 f5 e5 c5 bb4 c5 e5 g5 bb5 g5 e5 c5 | a#5:8 b5:8', .6), D({ k: 'XXXXXXXXXXXXXXXX', s: '....X.......X...', o: 'x...x...x...x...', c: 'X...............|................|X...............|................' })] },
+        C: { len: 64, tr: [T('gtr', '!e2 !e2 . !e2 . !e2 !e2 . e2:4 f2:4 | !e2 !e2 . !e2 . !e2 !e2 . bb2:4 a2:4 | !e2 !e2 . !e2 . !e2 !e2 . e2:4 f2:4 | d2:8 c#2:8', 1.1), T('bass', 'e1 e1 . e1 . e1 e1 . e1:4 f1:4 | e1 e1 . e1 . e1 e1 . bb1:4 a1:4 | e1 e1 . e1 . e1 e1 . e1:4 f1:4 | d1:8 c#1:8', 1.2), D({ k: 'XX.X.XX.X...X...', s: '........X.......', c: 'X...X...X...X...', t: '................|................|................|X.X.X.X.XXXXXXXX' })] },
       },
     }),
     /* Fırtınadaki kule ve öfkeli Bora: çift kros, tremolo rifler, ağır koro */

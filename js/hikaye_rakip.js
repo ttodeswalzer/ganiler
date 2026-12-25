@@ -1,7 +1,7 @@
 'use strict';
-/* GANİLER — hikâyenin ikinci grup rakipleri: HIDIR USTA (6. bölüm, dönerci) ve BELGİN (final boss).
+/* GANİLER — hikâyenin ikinci grup rakipleri: HIDIR USTA (6. bölüm, dönerci) ve ZEYNEP (final boss).
    hikaye_karakter.js ile aynı kural: yalnızca CH'ye eklenirler, seçim ekranında çıkmazlar.
-   Belgin'in kötülüğü davasında değil: kadınları koruduğunu söyleyip Zeynep'in ne istediğini hiç dinlememesinde. Diyalog yazarken bunu koru. */
+   Zeynep'in kötülüğü davasında değil: kadınları koruduğunu söyleyip Gülnaz'ın ne istediğini hiç dinlememesinde. Diyalog yazarken bunu koru. */
 {
   const add = o => { CH[o.id] = o; }, { onKol } = KUMAS;
   add({
@@ -19,7 +19,7 @@
     quotes: ['Sosu kazımayacaktın.', 'Üç yüz altmış lira, nakit.'], ending: [],
   });
   add({
-    id: 'belgin', name: 'BELGİN', full: 'BELGİN', nick: 'MOR BAŞKAN', cm: 178, kg: 124, build: 'KAYA GİBİ', about: 'Herkes adına konuşur. Kimseye sormaz.',
+    id: 'zeynep', name: 'ZEYNEP', full: 'ZEYNEP', nick: 'MOR BAŞKAN', cm: 178, kg: 124, build: 'KAYA GİBİ', about: 'Herkes adına konuşur. Kimseye sormaz.',
     body: BODY({ torso: 29.4, sh: 14.8, chest: 16, waist: 15.4, hip: 15.8, belly: 3.4, delt: 7, rArm: 6.4, rElb: 4.7, rFore: 5.4, rWri: 3.3, rThi: 10.6, rKnee: 6.6, rCalf: 6.8, rAnk: 3.8, neck: 5.4, fist: 1.14, head: 1.08, def: 0 }),
     outfit: { sleeve: 1, slvW: 1.12, legW: 1.06, cuff: 1.4, shoe: 'boot', hem: -.24 },
     pals: [{ skin: '#ebb898', hair: '#8a34d0', shirt: '#24202c', trim: '#c890ff', yelek: '#46608e', pants: '#2a2634', shoe: ['#5a1c7a', '#1a1420'] }],
@@ -43,7 +43,7 @@
       const kep = new Path2D('M-46,-24 C-48,-34 -46,-54 -42,-66 C-16,-76 20,-74 42,-64 C46,-52 47,-40 46,-30 C18,-38 -18,-34 -46,-24 Z'); c.strokeStyle = OUT; c.lineWidth = HW * 2; c.stroke(kep); c.fillStyle = '#f4f1ea'; c.fill(kep); c.save(); c.clip(kep); c.strokeStyle = k.b; c.lineWidth = 9; c.beginPath(); c.moveTo(-48, -29); c.quadraticCurveTo(0, -44, 48, -34); c.stroke(); c.restore();   // aşçı kepi
     },
   };
-  HEADS.belgin = {
+  HEADS.zeynep = {
     draw(c, A) {
       const t = tone(A.pal.skin), h = tone(A.pal.hair), face = this.f || (this.f = facePath({ jx: -24, jy: 26, cx: 18, cw: 17, cy: 51, mx: 38, bx: 36, fx: 31, sx: -38 }));
       drawFaceBase(c, face, t, [-21, 4, .95]); c.strokeStyle = t.l; c.lineWidth = 2; c.globalAlpha = .6; c.beginPath(); c.moveTo(-4, 46); c.quadraticCurveTo(14, 60, 34, 47); c.stroke(); c.globalAlpha = 1;
@@ -55,9 +55,9 @@
       circ(c, -20, 27, 7); c.strokeStyle = OUT; c.lineWidth = 4; c.stroke(); c.strokeStyle = '#ffd23a'; c.lineWidth = 2; c.stroke();                                                                                                                                                  // halka küpe
     },
   };
-  Object.assign(STATS, { hidir: { wf: 4, wb: 3.1, jx: 5.8, def: 1.04, bob: [.1, .9], bars: [5, 7] }, belgin: { wf: 3.8, wb: 2.9, jx: 5.4, def: 1.16, bob: [.08, .8], bars: [4, 10] } });
-  Object.assign(ACC, { hidir: '#d8701c', belgin: '#9a3ae0' }); Object.assign(ACC2, { hidir: '#5a1418', belgin: '#24104a' });
-  Object.assign(AIP, { hidir: { near: ['sp2', 90, 210], sup: [140, 900] }, belgin: { near: ['sp2', 100, 260], sup: [140, 900], keep: 1 } });
+  Object.assign(STATS, { hidir: { wf: 4, wb: 3.1, jx: 5.8, def: 1.04, bob: [.1, .9], bars: [5, 7] }, zeynep: { wf: 3.8, wb: 2.9, jx: 5.4, def: 1.16, bob: [.08, .8], bars: [4, 10] } });
+  Object.assign(ACC, { hidir: '#d8701c', zeynep: '#9a3ae0' }); Object.assign(ACC2, { hidir: '#5a1418', zeynep: '#24104a' });
+  Object.assign(AIP, { hidir: { near: ['sp2', 90, 210], sup: [140, 900] }, zeynep: { near: ['sp2', 100, 260], sup: [140, 900], keep: 1 } });
 
   const tepsi = ac => (c, A) => { const h = A.J.nh; c.save(); c.translate(h[0] + 4, h[1]); c.rotate(ac); c.scale(1, .5); circ(c, 13, 0, 15); c.fillStyle = '#c8ccd6'; c.fill(); c.strokeStyle = OUT; c.lineWidth = 2; c.stroke(); circ(c, 13, 0, 11); c.strokeStyle = '#8a90a0'; c.lineWidth = 1; c.stroke(); c.restore(); };
   const pankart = ac => (c, A) => { const h = A.J.nh; c.save(); c.translate(h[0], h[1]); c.rotate(ac); bx(c, -10, -1.6, 54, 3.2, '#a8743e', OUT, 1.4, 1); bx(c, 34, -15, 24, 30, '#f4eefb', OUT, 1.8, 1); c.save(); c.translate(46, 0); c.rotate(Math.PI / 2); txt(c, 'SUSMA', 0, -4, 7.6, { fill: '#7a1ec0' }); txt(c, 'SUS', 0, 5, 7.6, { fill: '#c8203c' }); c.restore(); c.restore(); };
@@ -79,7 +79,7 @@
       sp2: { name: 'TEPSİ', desc: 'Hesabı getirir.', dur: 50, step(f, t) { if (t < 13) { f.use({ ...P.hpW, nt: 'grab' }, .4); f.over = tepsi(-.6); } if (t === 13) { f.voice('shout'); Audio2.sfx('whooshH'); f.vx = f.dir * 6; } if (t === 21) f.vx = 0; if (t >= 13 && t < 32) { f.use({ ...P.hpH, nt: 'grab' }, .7); f.over = tepsi(0); if (t < 21) f.strike({ x0: 0, x1: 156, y0: f.H * .3, y1: f.H, dmg: 106, st: 23, bs: 17, kb: 11, id: 1, kd: 1, vx: 8, vy: 8 }); if (t === 17) Audio2.sfx('clank'); } if (t >= 32) f.over = tepsi(.6); } },
       su: { name: '360 LİRA', desc: 'Servis ücreti hariç.', dur: 74, step(f, t, W) { if (t < 24) { f.use('heave', .3); f.inv = 2; } if (t === 24) { W.fire(f, 'doner', { x: f.x + f.dir * 60 }); f.voice('shout'); W.shake(9, 34); } if (t >= 24) f.use('toss', .4); } },
     },
-    belgin: {
+    zeynep: {
       sp1: { name: 'MEGAFON', desc: 'Kendi sesinden başkasını duymaz.', dur: 52, proj: 1, step(f, t, W) {
         const meg = (c, A) => { const h = A.J.fh; c.save(); c.translate(h[0], h[1]); fillPoly(c, '#f4eefb', [-4, -3, 14, -9, 14, 9, -4, 3]); c.strokeStyle = OUT; c.lineWidth = 1.8; c.stroke(); fillPoly(c, '#a84af0', [14, -9, 18, -10, 18, 10, 14, 9]); c.stroke(); c.restore(); };
         f.over = meg; if (t < 17) f.use({ ...P.stand, lean: -4, nhx: 6, nhy: 18, fhx: 18, fhy: -10, ft: 'grab', ex: 'grit' }, .4); if (t === 17) { W.fire(f, 'megafon', { x: f.x + f.dir * 100, y: f.y - f.H * .76 }); f.voice('shout'); Audio2.sfx('horn'); } if (t >= 17) f.use({ ...P.stand, lean: 10, nhx: 4, nhy: 20, fhx: 22, fhy: -10, ft: 'grab', ex: 'shout' }, .5); } },
@@ -90,6 +90,6 @@
   });
   Object.assign(WIN, {
     hidir(f, t) { f.use({ py: 48.4, lean: -4, nhx: 12, nhy: 12, fhx: 26, fhy: Math.floor(t / 16) % 2 ? -8 : 0, nt: 'grab', ft: 'open', ex: t % 100 < 50 ? 'laugh' : 'smirk' }, .25); f.over = tepsi(0); if (t === 6) f.voice('laughBig'); },
-    belgin(f, t) { f.use({ py: 48.4, lean: -4, nhx: 13, nhy: 19, fhx: 9, fhy: 17, armFront: 1, ex: t % 120 < 70 ? 'smirk' : 'flat' }, .2); if (t === 8) f.voice('laugh'); },
+    zeynep(f, t) { f.use({ py: 48.4, lean: -4, nhx: 13, nhy: 19, fhx: 9, fhy: 17, armFront: 1, ex: t % 120 < 70 ? 'smirk' : 'flat' }, .2); if (t === 8) f.voice('laugh'); },
   });
 }

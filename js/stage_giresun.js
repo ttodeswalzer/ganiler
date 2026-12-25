@@ -3,7 +3,7 @@
 {
   const OL = '#1c2438', AMB = ['#c85a3a', .1];
   STAGES.giresun = {
-    name: 'GİRESUN', sub: 'Bir balkon', music: 'remi', col: '#c86a4a', amb: AMB,
+    name: 'GİRESUN', sub: 'Bir balkon', music: 'death', col: '#c86a4a', amb: AMB,
     build() {
       return {
         sky: lay(.04, -PAD, 460, c => { c.fillStyle = vgrad(c, -PAD, 420, '#3a4a8a', '#c8708a', '#ffc87a'); c.fillRect(-PAD, -PAD, 1500, 520); glow(c, 860, 350, 260, '#ffe0a0', .8); dot(c, '#fff0c8', 860, 350, 42); }, 1),

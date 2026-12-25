@@ -4,7 +4,7 @@
              Tutturulan her vuruşta dövüşçü zıplayan araba gibi yaylanıp rakibe vurur. Hasarı kendi vermez: isabet oranı süperin
              gücünü belirler (Fighter.ritimK: .75 - 1.35), %80 ve üstünde rakip sersemler ve süper kaçmaz.
              Ayarlar > RİTİMLİ SÜPER ile kapanır. Bilgisayar, gösteri maçı ve denge ölçümü bu ekranı görmez (ritimK = 1).
-   BITIRIS : Bora'nın final maçındaki fatality. Son vuruşta rakip düşmez, sırayla yön tuşu istenir. Belgin ölmez: sonraki sahnede konuşuyor. */
+   BITIRIS : Bora'nın final maçındaki fatality. Son vuruşta rakip düşmez, sırayla yön tuşu istenir. Zeynep ölmez: sonraki sahnede konuşuyor. */
 const YON = [{ b: B_UP, a: 'up', r: -Math.PI / 2, q: '#5ae07a' }, { b: B_DN, a: 'down', r: Math.PI / 2, q: '#ffb01e' }, { b: B_LT, a: 'left', r: Math.PI, q: '#ff4a6a' }, { b: B_RT, a: 'right', r: 0, q: '#3ad0ff' }], YON_HEP = B_UP | B_DN | B_LT | B_RT;
 // yuvarlak içinde ok, altında oyuncunun kendi tuşu
 function okCiz(c, x, y, i, side, r = 34, o = {}) {
